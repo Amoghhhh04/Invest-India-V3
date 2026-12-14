@@ -3,23 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Invest India V3 — 3D Sector & Frontier Explorer</title>
+  <title>Invest India V3 — Alpine Sector & Frontier Explorer</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
+    :root {
+      --bg-alpine: #090b0e;
+      --surface-alpine: rgba(15, 19, 24, 0.8);
+      --border-alpine: rgba(217, 168, 102, 0.2);
+      --accent-gold: #e6b86a;
+      --accent-ridge: #d97736;
+      --accent-seam: #dc2626;
+      --text-primary: #f5f3ef;
+      --text-muted: rgba(235, 229, 218, 0.72);
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #080706;
-      color: #fffbeb;
+      background: var(--bg-alpine);
+      color: var(--text-primary);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-    /* Full-site subtle warping & extruding background grid */
+    /* Full-site subtle warping & extruding grid */
     #warp-grid-canvas {
       position: fixed;
       inset: 0;
@@ -37,65 +48,74 @@
       height: 100%;
       will-change: transform, opacity;
     }
-    #page-landing { z-index: 10; transform: translateY(0%); opacity: 1; }
+    #page-landing {
+      z-index: 10;
+      transform: translateY(0%);
+      opacity: 1;
+      background: radial-gradient(circle at 50% 35%, rgba(77, 107, 60, 0.08), transparent 60%), var(--bg-alpine);
+    }
     #page-frontier {
       z-index: 20;
       transform: translateY(100%);
+      opacity: 0;
       overflow-y: auto;
       background:
-        radial-gradient(circle at 18% 12%, rgba(251, 191, 36, 0.08), transparent 45%),
-        radial-gradient(circle at 85% 18%, rgba(220, 38, 38, 0.07), transparent 45%),
-        rgba(8, 7, 6, 0.94);
+        radial-gradient(circle at 15% 10%, rgba(77, 107, 60, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(217, 119, 54, 0.1), transparent 48%),
+        linear-gradient(180deg, rgba(11, 14, 18, 0.96) 0%, rgba(9, 11, 14, 0.98) 100%);
     }
 
     #topo-stage { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
     #topo-stage.grabbing { cursor: grabbing; }
     #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 12; }
-    .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+    .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 16; }
     .hud-interactive { pointer-events: auto; }
 
     .glass-panel {
-      background: rgba(16, 13, 10, 0.78);
+      background: var(--surface-alpine);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(251, 191, 36, 0.16);
+      border: 1px solid var(--border-alpine);
       border-radius: 14px;
     }
     .glass-btn {
-      background: rgba(20, 16, 12, 0.86);
-      border: 1px solid rgba(251, 191, 36, 0.18);
-      color: #fef3c7;
+      background: rgba(18, 22, 28, 0.88);
+      border: 1px solid var(--border-alpine);
+      color: var(--text-primary);
       border-radius: 9px;
       cursor: pointer;
       transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
     }
     .glass-btn:hover, .glass-btn.active {
-      border-color: rgba(251, 146, 60, 0.75);
+      border-color: rgba(230, 184, 106, 0.72);
       color: #ffffff;
-      background: rgba(38, 28, 18, 0.96);
+      background: rgba(34, 39, 46, 0.95);
     }
 
+    /* Sector labels (hidden at default zoom, appear when zoomed in ~12%) */
     .sector-tag {
       position: absolute;
-      transform: translate(-50%, -50%);
-      display: inline-flex;
+      transform: translate(-50%, -100%);
+      display: none;
       align-items: center;
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(14, 11, 9, 0.86);
-      border: 1px solid rgba(251, 191, 36, 0.24);
+      background: rgba(14, 18, 22, 0.88);
+      border: 1px solid rgba(230, 184, 106, 0.32);
       font-size: 11px;
       font-weight: 700;
-      color: #fef3c7;
+      color: #f7f3eb;
       white-space: nowrap;
       pointer-events: auto;
       cursor: pointer;
-      transition: opacity 0.2s ease, border-color 0.2s ease;
+      opacity: 0;
+      transition: opacity 0.28s ease, border-color 0.18s ease;
     }
-    .sector-tag:hover { border-color: rgba(251, 146, 60, 0.78); }
-    .sector-tag.dimmed { opacity: 0.16; }
-    .sector-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+    .sector-tag:hover { border-color: rgba(217, 119, 54, 0.85); }
+    .sector-tag.dimmed { opacity: 0.15 !important; }
+    .sector-dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; background: #e6b86a; }
 
+    /* Floating company text (never a tile, never dimmed when selected) */
     .peak-node {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -106,34 +126,49 @@
       z-index: 16;
       transition: opacity 0.2s ease;
     }
-    .peak-node.dimmed { opacity: 0.15; }
-    .peak-node.is-focused { z-index: 35; opacity: 1; }
+    .peak-node.dimmed { opacity: 0.16; }
+    .peak-node.is-focused {
+      z-index: 40;
+      opacity: 1 !important;
+    }
 
-    .peak-pill {
+    .peak-floating-text {
       display: inline-flex;
-      align-items: center;
+      align-items: baseline;
       gap: 6px;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: rgba(18, 14, 10, 0.92);
-      border: 1px solid rgba(251, 191, 36, 0.26);
-      font-size: 10.5px;
+      padding: 2px 4px;
+      font-size: 11px;
       font-weight: 700;
-      color: #fffbeb;
+      color: #fffdf8;
       white-space: nowrap;
       cursor: pointer;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
+      transition: color 0.16s ease, transform 0.16s ease;
     }
-    .peak-pill:hover { border-color: rgba(251, 146, 60, 0.78); }
-    .peak-pill-mcap { color: #fbbf24; font-size: 10px; }
+    .peak-floating-text:hover {
+      color: #fcd34d;
+      transform: translateY(-1px);
+    }
+    .peak-node.is-focused .peak-floating-text {
+      color: #fde68a;
+      font-size: 12px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 1), 0 0 8px rgba(230, 184, 106, 0.35);
+    }
+    .peak-floating-mcap {
+      color: #e6b86a;
+      font-size: 10px;
+      font-weight: 600;
+    }
 
     .peak-popdown {
       margin-top: 6px;
-      width: 278px;
+      width: 280px;
       padding: 12px;
       border-radius: 12px;
-      background: rgba(12, 10, 8, 0.97);
-      border: 1px solid rgba(251, 146, 60, 0.52);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+      background: rgba(12, 15, 19, 0.97);
+      border: 1px solid rgba(230, 184, 106, 0.52);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.8);
+      opacity: 1 !important;
     }
     .pop-grid {
       display: grid;
@@ -144,17 +179,18 @@
     .pop-cell {
       padding: 6px 8px;
       border-radius: 8px;
-      background: rgba(251, 191, 36, 0.05);
-      border: 1px solid rgba(251, 191, 36, 0.12);
+      background: rgba(230, 184, 106, 0.05);
+      border: 1px solid rgba(230, 184, 106, 0.14);
     }
 
+    /* Veil sits above terrain & background labels, below focused company node (z-index 40) */
     #company-focus-veil {
       position: fixed;
       inset: 0;
-      background: rgba(4, 3, 2, 0.5);
+      background: rgba(5, 7, 10, 0.54);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.22s ease;
       z-index: 14;
     }
     #company-focus-veil.active { opacity: 1; pointer-events: auto; }
@@ -166,8 +202,8 @@
       align-items: center;
       padding: 16px 18px;
       border-radius: 14px;
-      background: rgba(20, 16, 12, 0.74);
-      border: 1px solid rgba(251, 191, 36, 0.14);
+      background: rgba(18, 22, 28, 0.78);
+      border: 1px solid var(--border-alpine);
     }
     @media (max-width: 768px) {
       .leadership-ribbon { grid-template-columns: auto 1fr; }
@@ -180,8 +216,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(251, 191, 36, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(230, 184, 106, 0.12);
+      border: 1px solid rgba(230, 184, 106, 0.35);
     }
     .dev-rail-btn {
       width: 100%;
@@ -191,13 +227,13 @@
       text-align: left;
       padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(20, 16, 12, 0.74);
-      border: 1px solid rgba(251, 191, 36, 0.14);
+      background: rgba(18, 22, 28, 0.78);
+      border: 1px solid var(--border-alpine);
       cursor: pointer;
     }
     .dev-rail-btn.active {
-      border-color: rgba(251, 146, 60, 0.72);
-      background: rgba(36, 26, 16, 0.92);
+      border-color: rgba(230, 184, 106, 0.75);
+      background: rgba(32, 38, 46, 0.94);
     }
     .startup-capsule {
       display: flex;
@@ -207,8 +243,8 @@
       gap: 12px;
       padding: 14px 16px;
       border-radius: 12px;
-      background: rgba(20, 16, 12, 0.74);
-      border: 1px solid rgba(251, 191, 36, 0.14);
+      background: rgba(18, 22, 28, 0.78);
+      border: 1px solid var(--border-alpine);
     }
   </style>
 </head>
@@ -216,7 +252,7 @@
   <canvas id="warp-grid-canvas"></canvas>
   <div id="company-focus-veil"></div>
 
-  <!-- LANDING: 3D SECTOR TERRAIN -->
+  <!-- LANDING: NATURAL ALPINE SECTOR TERRAIN -->
   <section id="page-landing" class="page-layer">
     <div id="topo-stage"></div>
     <div id="labels-layer"></div>
@@ -224,14 +260,14 @@
     <div class="hud-layer flex flex-col justify-between p-4 sm:p-6">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div class="glass-panel px-4 py-3 hud-interactive max-w-md">
-          <div id="tel-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 mono">
+          <div id="tel-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300 mono">
             OVERVIEW · 24 SECTORS
           </div>
           <div id="tel-title" class="text-sm sm:text-base font-extrabold text-white mt-0.5">
             Click Any Sector or Peak to Focus
           </div>
           <div id="tel-sub" class="text-xs text-amber-100/75 mt-0.5">
-            Left-click drag to orbit · Scroll in to reveal all 15 peaks per sector
+            Drag to orbit · Zoom in ~12% for sector markers · Scroll in for 15 peaks
           </div>
         </div>
 
@@ -265,9 +301,9 @@
   <!-- FRONTIER: LEADERSHIP, ROADMAPS & DEEP TECH -->
   <section id="page-frontier" class="page-layer">
     <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12">
-      <div class="flex items-center justify-between gap-4 flex-wrap border-b border-amber-400/15 pb-5">
+      <div class="flex items-center justify-between gap-4 flex-wrap border-b border-amber-300/15 pb-5">
         <div>
-          <div class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 mono">
+          <div class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300 mono">
             INDIA'S FRONTIER &amp; SCALE
           </div>
           <h1 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">
@@ -280,14 +316,14 @@
       </div>
 
       <div class="space-y-4">
-        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mono">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mono">
           01 · Global Scale Benchmarks
         </div>
         <div id="leadership-list" class="space-y-3"></div>
       </div>
 
       <div class="space-y-4">
-        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mono">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mono">
           02 · Strategic Buildouts
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -298,7 +334,7 @@
 
       <div class="space-y-4 pb-8">
         <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mono">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mono">
             03 · Deep Tech &amp; Emerging Ventures
           </div>
           <div id="startup-filters" class="flex items-center gap-2 flex-wrap"></div>
@@ -311,7 +347,7 @@
   <script src="./data.js"></script>
   <script>
     // =========================================================================
-    // 1. OPTIMIZED FULL-SITE EXTRUDING & WARPING BACKGROUND GRID
+    // 1. CURSOR-LAGGED EXTRUDING & WARPING BACKGROUND GRID
     // =========================================================================
     (function initWarpingGrid() {
       const canvas = document.getElementById("warp-grid-canvas");
@@ -360,42 +396,33 @@
         mouse.active = true;
       }, { passive: true });
 
-      window.addEventListener("pointerleave", () => {
-        mouse.active = false;
-      });
+      window.addEventListener("pointerleave", () => { mouse.active = false; });
 
       function renderGrid() {
         requestAnimationFrame(renderGrid);
 
         if (mouse.active) {
-          const stiffness = 0.085;
-          const damping = 0.76;
-          lag.vx = (lag.vx + (mouse.x - lag.x) * stiffness) * damping;
-          lag.vy = (lag.vy + (mouse.y - lag.y) * stiffness) * damping;
+          lag.vx = (lag.vx + (mouse.x - lag.x) * 0.085) * 0.76;
+          lag.vy = (lag.vy + (mouse.y - lag.y) * 0.085) * 0.76;
           lag.x += lag.vx;
           lag.y += lag.vy;
         }
 
-        // Compute displaced grid vertices once per frame
+        const rSq = INFLUENCE_RADIUS * INFLUENCE_RADIUS;
         for (let r = 0; r < rows; r++) {
           const gy = r * SPACING;
-          const rowOffset = r * cols;
+          const rowOff = r * cols;
           for (let c = 0; c < cols; c++) {
             const gx = c * SPACING;
-            const idx = rowOffset + c;
+            const idx = rowOff + c;
             if (!mouse.active) {
-              ptsX[idx] = gx;
-              ptsY[idx] = gy;
-              ptsLift[idx] = 0;
+              ptsX[idx] = gx; ptsY[idx] = gy; ptsLift[idx] = 0;
               continue;
             }
-            const dx = gx - lag.x;
-            const dy = gy - lag.y;
+            const dx = gx - lag.x, dy = gy - lag.y;
             const distSq = dx * dx + dy * dy;
-            if (distSq >= INFLUENCE_RADIUS * INFLUENCE_RADIUS || distSq < 0.0001) {
-              ptsX[idx] = gx;
-              ptsY[idx] = gy;
-              ptsLift[idx] = 0;
+            if (distSq >= rSq || distSq < 0.0001) {
+              ptsX[idx] = gx; ptsY[idx] = gy; ptsLift[idx] = 0;
               continue;
             }
             const dist = Math.sqrt(distSq);
@@ -412,18 +439,18 @@
         ctx.lineWidth = 1;
 
         for (let r = 0; r < rows; r++) {
-          const rowOffset = r * cols;
+          const rowOff = r * cols;
           let maxLift = 0;
           ctx.beginPath();
           for (let c = 0; c < cols; c++) {
-            const idx = rowOffset + c;
+            const idx = rowOff + c;
             if (ptsLift[idx] > maxLift) maxLift = ptsLift[idx];
             if (c === 0) ctx.moveTo(ptsX[idx], ptsY[idx]);
             else ctx.lineTo(ptsX[idx], ptsY[idx]);
           }
           ctx.strokeStyle = maxLift > 0.02
-            ? `rgba(251, 191, 36, ${(0.032 + maxLift * 0.065).toFixed(3)})`
-            : "rgba(251, 191, 36, 0.032)";
+            ? `rgba(230, 184, 106, ${(0.03 + maxLift * 0.06).toFixed(3)})`
+            : "rgba(230, 184, 106, 0.03)";
           ctx.stroke();
         }
 
@@ -437,8 +464,8 @@
             else ctx.lineTo(ptsX[idx], ptsY[idx]);
           }
           ctx.strokeStyle = maxLift > 0.02
-            ? `rgba(251, 191, 36, ${(0.032 + maxLift * 0.065).toFixed(3)})`
-            : "rgba(251, 191, 36, 0.032)";
+            ? `rgba(230, 184, 106, ${(0.03 + maxLift * 0.06).toFixed(3)})`
+            : "rgba(230, 184, 106, 0.03)";
           ctx.stroke();
         }
       }
@@ -446,7 +473,7 @@
     })();
 
     // =========================================================================
-    // 2. DATA & 24-SECTOR PARTITIONING
+    // 2. DATA, ORGANIC SECTOR WARPING & NATURAL MOUNTAIN ELEVATION PALETTE
     // =========================================================================
     const DATA = window.INVEST_INDIA_DATA || {};
     const SECTOR_SEEDS = DATA.sectorSeeds || [];
@@ -498,6 +525,13 @@
       }));
     }
 
+    // Organic domain warp so sector boundaries follow meandering geological ridges/valleys
+    function warpCoord(x, z) {
+      const wx = x + 0.34 * Math.sin(z * 0.52 + x * 0.18) + 0.14 * Math.cos(z * 1.15 - x * 0.45);
+      const wz = z + 0.34 * Math.cos(x * 0.49 - z * 0.21) + 0.14 * Math.sin(x * 1.08 + z * 0.42);
+      return { wx, wz };
+    }
+
     const regions = buildSectorRegions(SECTORS);
     const maxSectorMcap = Math.max(1, ...SECTORS.map(s => s.mcapCr));
     const maxPeakMcap = Math.max(1, ...SECTORS.flatMap(s => s.companies.map(c => c.mcapCr)));
@@ -505,18 +539,18 @@
     const peakNodes = [];
     const PEAK_SLOTS_15 = [
       { ux: 0.00, uz: 0.00 },
-      { ux: -0.45, uz: -0.42 }, { ux: 0.45, uz: -0.42 },
-      { ux: -0.45, uz: 0.42 },  { ux: 0.45, uz: 0.42 },
-      { ux: 0.00, uz: -0.58 },  { ux: 0.00, uz: 0.58 },
-      { ux: -0.62, uz: 0.00 },  { ux: 0.62, uz: 0.00 },
-      { ux: -0.74, uz: -0.72 }, { ux: 0.74, uz: -0.72 },
-      { ux: -0.74, uz: 0.72 },  { ux: 0.74, uz: 0.72 },
-      { ux: -0.26, uz: -0.76 }, { ux: 0.26, uz: 0.76 }
+      { ux: -0.42, uz: -0.38 }, { ux: 0.42, uz: -0.38 },
+      { ux: -0.42, uz: 0.38 },  { ux: 0.42, uz: 0.38 },
+      { ux: 0.00, uz: -0.54 },  { ux: 0.00, uz: 0.54 },
+      { ux: -0.58, uz: 0.00 },  { ux: 0.58, uz: 0.00 },
+      { ux: -0.68, uz: -0.66 }, { ux: 0.68, uz: -0.66 },
+      { ux: -0.68, uz: 0.66 },  { ux: 0.68, uz: 0.66 },
+      { ux: -0.24, uz: -0.70 }, { ux: 0.24, uz: 0.70 }
     ];
 
     regions.forEach(reg => {
-      const padX = Math.max(0.16, reg.w * 0.14);
-      const padZ = Math.max(0.16, reg.d * 0.14);
+      const padX = Math.max(0.24, reg.w * 0.18);
+      const padZ = Math.max(0.24, reg.d * 0.18);
       const halfSpanX = Math.max(0.10, reg.w * 0.5 - padX);
       const halfSpanZ = Math.max(0.10, reg.d * 0.5 - padZ);
       const top15 = [...reg.sector.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 15);
@@ -525,8 +559,8 @@
         const slot = PEAK_SLOTS_15[idx] || { ux: 0, uz: 0 };
         const px = reg.cx + slot.ux * halfSpanX;
         const pz = reg.cz + slot.uz * halfSpanZ;
-        const sharpHeight = Math.max(0.5, Math.pow(co.mcapCr / maxPeakMcap, 0.74) * 5.0);
-        const sigma = Math.max(0.14, Math.min(reg.w, reg.d) * (idx === 0 ? 0.25 : idx < 5 ? 0.17 : 0.12));
+        const sharpHeight = Math.max(0.55, Math.pow(co.mcapCr / maxPeakMcap, 0.74) * 5.2);
+        const sigma = Math.max(0.15, Math.min(reg.w, reg.d) * (idx === 0 ? 0.26 : idx < 5 ? 0.18 : 0.13));
 
         peakNodes.push({
           company: co,
@@ -543,7 +577,12 @@
       });
     });
 
-    function findHardRegionAt(x, z) {
+    function findOrganicRegionAt(x, z) {
+      const { wx, wz } = warpCoord(x, z);
+      for (let i = 0; i < regions.length; i++) {
+        const r = regions[i];
+        if (wx >= r.x && wx <= r.x + r.w && wz >= r.z && wz <= r.z + r.d) return r;
+      }
       for (let i = 0; i < regions.length; i++) {
         const r = regions[i];
         if (x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) return r;
@@ -551,43 +590,59 @@
       return regions[0] || null;
     }
 
-    // Light golden-orange base + short red seam gradient along sector borders
-    const GOLD_BASE = new THREE.Color(0xfbbf24);
-    const GOLD_HIGH = new THREE.Color(0xfb923c);
-    const SEAM_RED  = new THREE.Color(0xdc2626);
+    // Natural mountain elevation palette
+    const COL_VALLEY = new THREE.Color(0x4b693e);  // Mossy valley / foothill
+    const COL_SLOPE  = new THREE.Color(0x8e7353);  // Warm earth & ochre slope
+    const COL_ROCK   = new THREE.Color(0x6f6c66);  // Alpine granite ridge
+    const COL_SNOW   = new THREE.Color(0xe9eef5);  // High-peak snow cap
+    const COL_SEAM   = new THREE.Color(0xdc2626);  // Short red gradient at sector borders
     const scratchColor = new THREE.Color();
 
-    function evaluateTerrain(x, z, outColor) {
-      const hardReg = findHardRegionAt(x, z);
-      let wSum = 0, elevAcc = 0;
+    function applyMountainPalette(elevation, outColor) {
+      // elevation roughly spans 0.2 .. 6.2
+      const hNorm = Math.max(0, Math.min(1, (elevation - 0.25) / 5.4));
+      if (hNorm < 0.32) {
+        outColor.copy(COL_VALLEY).lerp(COL_SLOPE, hNorm / 0.32);
+      } else if (hNorm < 0.72) {
+        outColor.copy(COL_SLOPE).lerp(COL_ROCK, (hNorm - 0.32) / 0.40);
+      } else {
+        outColor.copy(COL_ROCK).lerp(COL_SNOW, Math.min(1, (hNorm - 0.72) / 0.28));
+      }
+    }
 
+    function evaluateTerrain(x, z, outColor) {
+      const { wx, wz } = warpCoord(x, z);
+      const hardReg = findOrganicRegionAt(x, z);
+
+      let wSum = 0, elevAcc = 0;
       for (let i = 0; i < regions.length; i++) {
         const reg = regions[i];
-        const cx = Math.max(reg.x, Math.min(reg.x + reg.w, x));
-        const cz = Math.max(reg.z, Math.min(reg.z + reg.d, z));
-        const dEdge = Math.hypot(x - cx, z - cz);
-        const weight = Math.exp(-(dEdge * dEdge) / 0.055);
+        const cx = Math.max(reg.x, Math.min(reg.x + reg.w, wx));
+        const cz = Math.max(reg.z, Math.min(reg.z + reg.d, wz));
+        const dEdge = Math.hypot(wx - cx, wz - cz);
+        const weight = Math.exp(-(dEdge * dEdge) / 0.065);
         if (weight < 0.0005) continue;
         wSum += weight;
-        elevAcc += weight * (0.30 + (reg.sector.mcapCr / maxSectorMcap) * 1.25);
+        elevAcc += weight * (0.32 + (reg.sector.mcapCr / maxSectorMcap) * 1.15);
       }
 
-      let edgeFactor = 0;
+      // Short red gradient right along organically warped sector boundaries
+      let seamFactor = 0;
       if (hardReg) {
         const minBorderDist = Math.min(
-          Math.abs(x - hardReg.x),
-          Math.abs(hardReg.x + hardReg.w - x),
-          Math.abs(z - hardReg.z),
-          Math.abs(hardReg.z + hardReg.d - z)
+          Math.abs(wx - hardReg.x),
+          Math.abs(hardReg.x + hardReg.w - wx),
+          Math.abs(wz - hardReg.z),
+          Math.abs(hardReg.z + hardReg.d - wz)
         );
-        const seamWidth = 0.24;
+        const seamWidth = 0.22;
         if (minBorderDist < seamWidth) {
           const t = 1 - minBorderDist / seamWidth;
-          edgeFactor = t * t * 0.68;
+          seamFactor = t * t * 0.72;
         }
       }
 
-      const gentleContour = 0.14 * Math.sin(x * 0.62 + z * 0.44) + 0.09 * Math.cos(x * 1.12 - z * 0.88);
+      const naturalRelief = 0.16 * Math.sin(x * 0.58 + z * 0.42) + 0.10 * Math.cos(x * 1.08 - z * 0.86);
       let mountainHeight = 0, peakBoost = 0;
 
       for (let i = 0; i < peakNodes.length; i++) {
@@ -603,13 +658,15 @@
         }
       }
 
+      const y = Math.max(0.18, (wSum > 0 ? elevAcc / wSum : 0.45) + naturalRelief + mountainHeight);
       const c = outColor || scratchColor;
-      c.copy(GOLD_BASE).lerp(GOLD_HIGH, 0.35);
-      if (edgeFactor > 0.001) c.lerp(SEAM_RED, edgeFactor);
-      else if (peakBoost > 0.06) c.lerp(GOLD_HIGH, peakBoost * 0.55);
+      applyMountainPalette(y, c);
+      if (seamFactor > 0.001) {
+        c.lerp(COL_SEAM, seamFactor);
+      }
 
       return {
-        y: Math.max(0.16, (wSum > 0 ? elevAcc / wSum : 0.4) + gentleContour + mountainHeight),
+        y,
         peakBoost,
         regionIndex: hardReg ? hardReg.index : 0
       };
@@ -621,14 +678,18 @@
     const stageEl = document.getElementById("topo-stage");
     const labelsLayerEl = document.getElementById("labels-layer");
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x080706, 0.012);
+    scene.fog = new THREE.FogExp2(0x090b0e, 0.011);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
     const DEFAULT_TARGET = new THREE.Vector3(0, 1.75, 0);
     let camTarget = DEFAULT_TARGET.clone();
     let camGoalTarget = DEFAULT_TARGET.clone();
 
-    let theta = 0.68, phi = 1.02, radius = 24.5;
+    const DEFAULT_RADIUS = 24.5;
+    // Names + leader lines appear after ~12% zoom-in from default (radius <= 21.5)
+    const SECTOR_LABEL_ZOOM_THRESHOLD = 21.5;
+
+    let theta = 0.68, phi = 1.02, radius = DEFAULT_RADIUS;
     let goalTheta = theta, goalPhi = phi, goalRadius = radius;
     const MIN_PHI = 0.22, MAX_PHI = Math.PI * 0.465, MIN_RADIUS = 4.6, MAX_RADIUS = 34.0;
 
@@ -682,7 +743,7 @@
     surfGeo.setIndex(triIndices);
     surfGeo.computeVertexNormals();
     const terrainMesh = new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({
-      vertexColors: true, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
+      vertexColors: true, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false
     }));
     rootGroup.add(terrainMesh);
 
@@ -698,27 +759,36 @@
     quadGeo.setAttribute("color", surfColorAttr);
     quadGeo.setIndex(quadIndices);
     rootGroup.add(new THREE.LineSegments(quadGeo, new THREE.LineBasicMaterial({
-      vertexColors: true, transparent: true, opacity: 0.66
+      vertexColors: true, transparent: true, opacity: 0.72
     })));
 
+    // Alpine plinth frame
     const corners = [[-BASE_HALF, -BASE_HALF], [BASE_HALF, -BASE_HALF], [BASE_HALF, BASE_HALF], [-BASE_HALF, BASE_HALF]];
     const baseLoop = corners.map(([x, z]) => new THREE.Vector3(x, 0, z));
     baseLoop.push(baseLoop[0].clone());
-    rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(baseLoop), new THREE.LineBasicMaterial({ color: 0x78350f, transparent: true, opacity: 0.55 })));
+    rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(baseLoop), new THREE.LineBasicMaterial({ color: 0x3f4a3c, transparent: true, opacity: 0.55 })));
     corners.forEach(([x, z]) => {
       const topY = evaluateTerrain(x, z).y;
-      rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, topY, z)]), new THREE.LineBasicMaterial({ color: 0x78350f, transparent: true, opacity: 0.5 })));
+      rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, topY, z)]), new THREE.LineBasicMaterial({ color: 0x3f4a3c, transparent: true, opacity: 0.45 })));
     });
 
+    // Organically warped sector seam lines
     const sectorBorderLines = [];
     regions.forEach(reg => {
-      const steps = 20, pts = [];
+      const steps = 24, pts = [];
       const x0 = reg.x, x1 = reg.x + reg.w, z0 = reg.z, z1 = reg.z + reg.d;
-      for (let i = 0; i <= steps; i++) { const px = x0 + (x1 - x0) * (i / steps); pts.push(new THREE.Vector3(px, evaluateTerrain(px, z0).y + 0.02, z0)); }
-      for (let i = 1; i <= steps; i++) { const pz = z0 + (z1 - z0) * (i / steps); pts.push(new THREE.Vector3(x1, evaluateTerrain(x1, pz).y + 0.02, pz)); }
-      for (let i = 1; i <= steps; i++) { const px = x1 - (x1 - x0) * (i / steps); pts.push(new THREE.Vector3(px, evaluateTerrain(px, z1).y + 0.02, z1)); }
-      for (let i = 1; i <= steps; i++) { const pz = z1 - (z1 - z0) * (i / steps); pts.push(new THREE.Vector3(x0, evaluateTerrain(x0, pz).y + 0.02, pz)); }
-      const mat = new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.34 });
+      function pushWarped(ux, uz) {
+        const ix = Math.max(0, Math.min(GRID, Math.round(((ux + BASE_HALF) / BASE_SIZE) * GRID)));
+        const iz = Math.max(0, Math.min(GRID, Math.round(((uz + BASE_HALF) / BASE_SIZE) * GRID)));
+        const y = positions[(iz * stride + ix) * 3 + 1] + 0.025;
+        pts.push(new THREE.Vector3(ux, y, uz));
+      }
+      for (let i = 0; i <= steps; i++) pushWarped(x0 + (x1 - x0) * (i / steps), z0);
+      for (let i = 1; i <= steps; i++) pushWarped(x1, z0 + (z1 - z0) * (i / steps));
+      for (let i = 1; i <= steps; i++) pushWarped(x1 - (x1 - x0) * (i / steps), z1);
+      for (let i = 1; i <= steps; i++) pushWarped(x0, z1 - (z1 - z0) * (i / steps));
+
+      const mat = new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.36 });
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
       rootGroup.add(line);
       sectorBorderLines.push({ reg, line, mat });
@@ -733,23 +803,47 @@
     const peakUIItems = [];
     const peakHitMeshes = [];
 
+    // Sector names + vertical leader lines connecting to the terrain
     regions.forEach(reg => {
-      const centerH = evaluateTerrain(reg.cx, reg.cz).y;
+      const surfaceY = evaluateTerrain(reg.cx, reg.cz).y;
+      const leaderH = 0.62;
+      const leaderMat = new THREE.LineBasicMaterial({ color: 0xe6b86a, transparent: true, opacity: 0.85 });
+      const leaderLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(reg.cx, surfaceY, reg.cz),
+          new THREE.Vector3(reg.cx, surfaceY + leaderH, reg.cz)
+        ]),
+        leaderMat
+      );
+      leaderLine.visible = false;
+      rootGroup.add(leaderLine);
+
       const el = document.createElement("div");
       el.className = "sector-tag";
-      el.innerHTML = `<span class="sector-dot" style="background:#fbbf24; box-shadow:0 0 6px #fb923c;"></span><span class="sector-tag-name">${reg.sector.name}</span>`;
+      el.innerHTML = `<span class="sector-dot"></span><span>${reg.sector.name}</span>`;
       labelsLayerEl.appendChild(el);
-      const item = { reg, anchor: new THREE.Vector3(reg.cx, centerH + 0.55, reg.cz), el };
+
+      const item = {
+        reg,
+        anchor: new THREE.Vector3(reg.cx, surfaceY + leaderH + 0.04, reg.cz),
+        leaderLine,
+        leaderMat,
+        el
+      };
       el.addEventListener("click", (ev) => { ev.stopPropagation(); selectSector(reg); });
       sectorUIItems.push(item);
     });
 
+    // Floating company text + peak stems
     peakNodes.forEach(p => {
       const summitY = evaluateTerrain(p.x, p.z).y;
-      const stemH = p.rankInSector === 1 ? 0.78 : p.rankInSector <= 5 ? 0.58 : 0.42;
+      const stemH = p.rankInSector === 1 ? 0.76 : p.rankInSector <= 5 ? 0.56 : 0.40;
       const stemLine = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p.x, summitY, p.z), new THREE.Vector3(p.x, summitY + stemH, p.z)]),
-        new THREE.LineBasicMaterial({ color: p.rankInSector === 1 ? 0xfb923c : 0xfbbf24, transparent: true, opacity: 0.9 })
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(p.x, summitY, p.z),
+          new THREE.Vector3(p.x, summitY + stemH, p.z)
+        ]),
+        new THREE.LineBasicMaterial({ color: p.rankInSector === 1 ? 0xf59e0b : 0xe6b86a, transparent: true, opacity: 0.9 })
       );
       stemLine.visible = false;
       rootGroup.add(stemLine);
@@ -764,20 +858,21 @@
 
       const nodeEl = document.createElement("div");
       nodeEl.className = "peak-node";
-      const pillEl = document.createElement("div");
-      pillEl.className = "peak-pill";
-      pillEl.innerHTML = `<span class="peak-pill-name">${p.company.name}</span><span class="peak-pill-mcap mono">₹${p.company.mcapCr.toFixed(2)}L Cr</span>`;
-      nodeEl.appendChild(pillEl);
+
+      const textEl = document.createElement("div");
+      textEl.className = "peak-floating-text";
+      textEl.innerHTML = `<span>${p.company.name}</span><span class="peak-floating-mcap mono">₹${p.company.mcapCr.toFixed(2)}L Cr</span>`;
+      nodeEl.appendChild(textEl);
       labelsLayerEl.appendChild(nodeEl);
 
       const item = {
         node: p,
         summitPos: new THREE.Vector3(p.x, summitY, p.z),
-        labelAnchor: new THREE.Vector3(p.x, summitY + stemH + 0.04, p.z),
-        stemLine, hitMesh, nodeEl, pillEl, popdownEl: null
+        labelAnchor: new THREE.Vector3(p.x, summitY + stemH + 0.03, p.z),
+        stemLine, hitMesh, nodeEl, textEl, popdownEl: null
       };
       hitMesh.userData = { item };
-      pillEl.addEventListener("click", (ev) => {
+      textEl.addEventListener("click", (ev) => {
         ev.stopPropagation();
         if (focusedCompanyItem === item) clearAllSelection();
         else focusCompanyCard(item);
@@ -798,20 +893,20 @@
           dynamicColors[i3 + 1] = g;
           dynamicColors[i3 + 2] = b;
         } else if (vertexRegionIdx[i] === selIdx) {
-          const lift = 1.08 + vertexPeakBoost[i] * 0.14;
+          const lift = 1.08 + vertexPeakBoost[i] * 0.12;
           dynamicColors[i3] = Math.min(1, r * lift);
           dynamicColors[i3 + 1] = Math.min(1, g * lift);
           dynamicColors[i3 + 2] = Math.min(1, b * lift);
         } else {
-          dynamicColors[i3] = r * 0.18;
-          dynamicColors[i3 + 1] = g * 0.18;
-          dynamicColors[i3 + 2] = b * 0.18;
+          dynamicColors[i3] = r * 0.16;
+          dynamicColors[i3 + 1] = g * 0.16;
+          dynamicColors[i3 + 2] = b * 0.16;
         }
       }
       surfColorAttr.needsUpdate = true;
 
       sectorBorderLines.forEach(({ reg, mat }) => {
-        if (!hasSelection) mat.opacity = 0.34;
+        if (!hasSelection) mat.opacity = 0.36;
         else if (reg === targetRegion) mat.opacity = 0.72;
         else mat.opacity = 0.08;
       });
@@ -854,21 +949,21 @@
       const pop = document.createElement("div");
       pop.className = "peak-popdown";
       pop.innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-amber-400/15">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-amber-300/15">
           <div>
-            <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-amber-400 mono">${s.name} · RANK #${item.node.rankInSector} OF 15</div>
+            <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-amber-300 mono">${s.name} · RANK #${item.node.rankInSector} OF 15</div>
             <div class="text-xs font-bold text-amber-100/80 mono mt-0.5">${c.ticker} · ${item.node.region.sharePct}% Sector Base</div>
           </div>
           <button type="button" class="glass-btn px-2 py-0.5 text-[10px] font-bold mono" data-close-pop>✕</button>
         </div>
         <div class="pop-grid">
-          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Market Cap</div><div class="text-xs font-extrabold text-amber-400 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
+          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Market Cap</div><div class="text-xs font-extrabold text-amber-300 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
           <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Valuation P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
           <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Revenue YoY</div><div class="text-[11px] font-bold text-amber-50 mono">${c.rev}</div></div>
           <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">PAT YoY</div><div class="text-[11px] font-bold text-orange-300 mono">${c.pat}</div></div>
         </div>
-        <div class="mt-2 flex items-center justify-between text-[10px] mono text-amber-100/80 bg-amber-400/[0.05] px-2.5 py-1.5 rounded-md border border-amber-400/15">
-          <span>Return on Equity (ROE)</span><strong class="text-amber-300">${c.roe}</strong>
+        <div class="mt-2 flex items-center justify-between text-[10px] mono text-amber-100/80 bg-amber-300/[0.05] px-2.5 py-1.5 rounded-md border border-amber-300/15">
+          <span>Return on Equity (ROE)</span><strong class="text-amber-200">${c.roe}</strong>
         </div>
         <p class="text-[11px] text-amber-100/80 leading-relaxed mt-2">${c.thesis}</p>
       `;
@@ -907,18 +1002,18 @@
       refreshTerrainDimming();
 
       camGoalTarget.copy(DEFAULT_TARGET);
-      goalRadius = 24.5;
+      goalRadius = DEFAULT_RADIUS;
 
       btnClearFocus.classList.add("hidden");
       telKickerEl.textContent = "OVERVIEW · 24 SECTORS";
       telTitleEl.textContent = "Click Any Sector or Peak to Focus";
-      telSubEl.textContent = "Left-click drag to orbit · Scroll in to reveal all 15 peaks per sector";
+      telSubEl.textContent = "Drag to orbit · Zoom in ~12% for sector markers · Scroll in for 15 peaks";
     }
 
     btnClearFocus.addEventListener("click", clearAllSelection);
 
     // =========================================================================
-    // 4. CAMERA ORBIT, ACCURATE MESH RAYCASTING & RUBBER-BAND TRANSITION
+    // 4. CAMERA, MESH PICKING & COHESIVE PAGE TRANSITION
     // =========================================================================
     let isLeftDragging = false, dragged = false, lastX = 0, lastY = 0;
     let activePage = "landing", scrollTension = 0, tensionDecayTimer = null;
@@ -933,11 +1028,12 @@
       activePage = "frontier";
       scrollTension = 0;
       tensionFillEl.style.width = "0%";
-      landingEl.style.transition = "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease";
-      frontierEl.style.transition = "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)";
-      landingEl.style.transform = "translateY(-26%) scale(0.96)";
-      landingEl.style.opacity = "0.24";
+      landingEl.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
+      frontierEl.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
+      landingEl.style.transform = "translateY(-18%) scale(0.97)";
+      landingEl.style.opacity = "0";
       frontierEl.style.transform = "translateY(0%)";
+      frontierEl.style.opacity = "1";
       frontierEl.scrollTop = 0;
     }
 
@@ -947,21 +1043,25 @@
       scrollTension = 0;
       tensionFillEl.style.width = "0%";
       tensionLabelEl.textContent = "Zoom Out & Keep Scrolling Down for India's Global Edge ↓";
-      landingEl.style.transition = "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease";
-      frontierEl.style.transition = "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)";
+      landingEl.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
+      frontierEl.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
       landingEl.style.transform = "translateY(0%) scale(1)";
       landingEl.style.opacity = "1";
       frontierEl.style.transform = "translateY(100%)";
+      frontierEl.style.opacity = "0";
     }
 
     function applyRubberBandResistance(deltaY) {
       clearTimeout(tensionDecayTimer);
       scrollTension = Math.min(100, scrollTension + deltaY * 0.22);
-      const pullPx = Math.pow(scrollTension / 100, 0.78) * 66;
+      const ratio = scrollTension / 100;
+      const pullPx = Math.pow(ratio, 0.78) * 56;
       landingEl.style.transition = "none";
       frontierEl.style.transition = "none";
       landingEl.style.transform = `translateY(-${pullPx.toFixed(1)}px)`;
+      landingEl.style.opacity = `${(1 - ratio * 0.35).toFixed(2)}`;
       frontierEl.style.transform = `translateY(calc(100% - ${pullPx.toFixed(1)}px))`;
+      frontierEl.style.opacity = `${(ratio * 0.65).toFixed(2)}`;
       tensionFillEl.style.width = `${scrollTension.toFixed(0)}%`;
       tensionLabelEl.textContent = scrollTension < 85
         ? `Keep Scrolling Down (${Math.round(scrollTension)}% Tension) ↓`
@@ -973,10 +1073,12 @@
           scrollTension = 0;
           tensionFillEl.style.width = "0%";
           tensionLabelEl.textContent = "Zoom Out & Keep Scrolling Down for India's Global Edge ↓";
-          landingEl.style.transition = "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)";
-          frontierEl.style.transition = "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)";
+          landingEl.style.transition = "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease";
+          frontierEl.style.transition = "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease";
           landingEl.style.transform = "translateY(0px)";
+          landingEl.style.opacity = "1";
           frontierEl.style.transform = "translateY(100%)";
+          frontierEl.style.opacity = "0";
         }
       }, 220);
     }
@@ -1002,7 +1104,7 @@
       if (surfHits.length > 0) {
         const pt = surfHits[0].point;
         if (Math.abs(pt.x) <= BASE_HALF && Math.abs(pt.z) <= BASE_HALF) {
-          return { kind: "sector", region: findHardRegionAt(pt.x, pt.z) };
+          return { kind: "sector", region: findOrganicRegionAt(pt.x, pt.z) };
         }
       }
       return { kind: "none" };
@@ -1098,7 +1200,7 @@
       const current = INDIA_DEVELOPING.find(d => d.id === activeDevId) || INDIA_DEVELOPING[0];
       document.getElementById("dev-rail").innerHTML = INDIA_DEVELOPING.map((d, i) => `
         <button type="button" class="dev-rail-btn ${d.id === current.id ? "active" : ""}" data-dev="${d.id}">
-          <div><div class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mono">0${i + 1} · ${d.tag}</div><div class="text-sm font-extrabold text-white mt-0.5">${d.title}</div></div>
+          <div><div class="text-[10px] font-bold uppercase tracking-widest text-amber-300 mono">0${i + 1} · ${d.tag}</div><div class="text-sm font-extrabold text-white mt-0.5">${d.title}</div></div>
           <span class="text-xs text-orange-400 mono">→</span>
         </button>
       `).join("");
@@ -1111,9 +1213,9 @@
           <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-3">${current.title}</h3>
           <p class="text-sm text-amber-100/80 leading-relaxed mt-2.5">${current.summary}</p>
         </div>
-        <div class="space-y-2.5 pt-4 border-t border-amber-400/15">
-          <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mono">Key Engineering Milestones</div>
-          ${current.milestones.map(m => `<div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-50"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span><span>${m}</span></div>`).join("")}
+        <div class="space-y-2.5 pt-4 border-t border-amber-300/15">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-amber-300 mono">Key Engineering Milestones</div>
+          ${current.milestones.map(m => `<div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-50"><span class="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0"></span><span>${m}</span></div>`).join("")}
         </div>
       `;
       document.querySelectorAll("[data-dev]").forEach(btn => btn.addEventListener("click", () => { activeDevId = btn.dataset.dev; renderDevStage(); }));
@@ -1128,7 +1230,7 @@
       document.getElementById("startup-stream").innerHTML = list.map(s => `
         <div class="startup-capsule">
           <div class="flex items-center gap-3.5">
-            <span class="px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/35 text-[10px] font-extrabold text-amber-300 mono">${s.domain.toUpperCase()}</span>
+            <span class="px-3 py-1 rounded-full bg-amber-300/10 border border-amber-300/35 text-[10px] font-extrabold text-amber-300 mono">${s.domain.toUpperCase()}</span>
             <div><span class="text-sm sm:text-base font-extrabold text-white">${s.name}</span><span class="text-xs text-amber-200/60 mono ml-2">· ${s.hub}</span></div>
           </div>
           <div class="text-xs sm:text-sm text-amber-50 font-medium">${s.tech}</div>
@@ -1167,16 +1269,30 @@
       const w = window.innerWidth, h = window.innerHeight;
       const focusRegion = focusedCompanyItem ? focusedCompanyItem.node.region : activeRegion;
 
+      // Sector names + connecting leader lines only show once zoomed in ~12%+ (radius <= 21.5)
+      const zoomFade = Math.max(0, Math.min(1, (SECTOR_LABEL_ZOOM_THRESHOLD - radius) / 2.2));
+      const zoomedEnoughForSectors = zoomFade > 0.02;
+
       sectorUIItems.forEach(sItem => {
         const isSelected = focusRegion === sItem.reg;
         const hideWhenZoomedIntoSector = Boolean(focusRegion && (isSelected || radius < 14.0));
+        const activeByZoom = showLabels && zoomedEnoughForSectors && !hideWhenZoomedIntoSector;
+
+        sItem.leaderLine.visible = activeByZoom;
+        if (activeByZoom) {
+          const dimmed = Boolean(focusRegion && !isSelected);
+          sItem.leaderMat.opacity = dimmed ? 0.12 : zoomFade * 0.85;
+        }
+
         proj.copy(sItem.anchor).project(camera);
-        const vis = showLabels && proj.z <= 1 && !hideWhenZoomedIntoSector;
+        const vis = activeByZoom && proj.z <= 1;
         sItem.el.style.display = vis ? "flex" : "none";
         if (vis) {
           sItem.el.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
           sItem.el.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
-          sItem.el.classList.toggle("dimmed", Boolean(focusRegion && !isSelected));
+          const dimmed = Boolean(focusRegion && !isSelected);
+          sItem.el.classList.toggle("dimmed", dimmed);
+          sItem.el.style.opacity = dimmed ? "" : zoomFade.toFixed(2);
         }
       });
 
@@ -1187,8 +1303,8 @@
         const isHov = hoveredCompanyItem === item;
         item.stemLine.visible = (inActiveSector && (isFoc || isHov || item.node.rankInSector <= rankCap)) || isFoc || isHov;
 
-        const shouldShowPill = isFoc || isHov || (inActiveSector && item.node.rankInSector <= rankCap);
-        if (!shouldShowPill) {
+        const shouldShowText = isFoc || isHov || (inActiveSector && item.node.rankInSector <= rankCap);
+        if (!shouldShowText) {
           item.nodeEl.style.display = "none";
           return;
         }
