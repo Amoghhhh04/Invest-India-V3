@@ -9,13 +9,11 @@
   <style>
     :root {
       --bg-alpine: #090b0e;
-      --surface-alpine: rgba(15, 19, 24, 0.8);
-      --border-alpine: rgba(217, 168, 102, 0.2);
+      --surface-alpine: rgba(14, 18, 23, 0.82);
+      --border-alpine: rgba(230, 184, 106, 0.22);
       --accent-gold: #e6b86a;
       --accent-ridge: #d97736;
-      --accent-seam: #dc2626;
       --text-primary: #f5f3ef;
-      --text-muted: rgba(235, 229, 218, 0.72);
     }
 
     html, body {
@@ -30,7 +28,6 @@
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-    /* Full-site subtle warping & extruding grid */
     #warp-grid-canvas {
       position: fixed;
       inset: 0;
@@ -52,7 +49,7 @@
       z-index: 10;
       transform: translateY(0%);
       opacity: 1;
-      background: radial-gradient(circle at 50% 35%, rgba(77, 107, 60, 0.08), transparent 60%), var(--bg-alpine);
+      background: radial-gradient(circle at 50% 40%, rgba(75, 105, 62, 0.08), transparent 62%), var(--bg-alpine);
     }
     #page-frontier {
       z-index: 20;
@@ -60,7 +57,7 @@
       opacity: 0;
       overflow-y: auto;
       background:
-        radial-gradient(circle at 15% 10%, rgba(77, 107, 60, 0.12), transparent 45%),
+        radial-gradient(circle at 15% 10%, rgba(75, 105, 62, 0.12), transparent 45%),
         radial-gradient(circle at 85% 18%, rgba(217, 119, 54, 0.1), transparent 48%),
         linear-gradient(180deg, rgba(11, 14, 18, 0.96) 0%, rgba(9, 11, 14, 0.98) 100%);
     }
@@ -86,12 +83,12 @@
       transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
     }
     .glass-btn:hover, .glass-btn.active {
-      border-color: rgba(230, 184, 106, 0.72);
+      border-color: rgba(230, 184, 106, 0.75);
       color: #ffffff;
-      background: rgba(34, 39, 46, 0.95);
+      background: rgba(32, 38, 46, 0.95);
     }
 
-    /* Sector labels (hidden at default zoom, appear when zoomed in ~12%) */
+    /* Sector labels (hidden at default zoom, appear when zoomed in ~12%+) */
     .sector-tag {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -100,8 +97,8 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(14, 18, 22, 0.88);
-      border: 1px solid rgba(230, 184, 106, 0.32);
+      background: rgba(13, 17, 21, 0.86);
+      border: 1px solid rgba(230, 184, 106, 0.34);
       font-size: 11px;
       font-weight: 700;
       color: #f7f3eb;
@@ -109,26 +106,27 @@
       pointer-events: auto;
       cursor: pointer;
       opacity: 0;
-      transition: opacity 0.28s ease, border-color 0.18s ease;
+      transition: opacity 0.24s ease, border-color 0.16s ease;
     }
-    .sector-tag:hover { border-color: rgba(217, 119, 54, 0.85); }
-    .sector-tag.dimmed { opacity: 0.15 !important; }
+    .sector-tag:hover, .sector-tag.is-hovered {
+      border-color: rgba(251, 191, 36, 0.9);
+      color: #fde68a;
+    }
+    .sector-tag.dimmed { opacity: 0.16 !important; }
     .sector-dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; background: #e6b86a; }
 
-    /* Floating company text (never a tile, never dimmed when selected) */
+    /* Floating company names: zero background box/tile, non-clickable, never dimmed */
     .peak-node {
       position: absolute;
       transform: translate(-50%, -100%);
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
       pointer-events: auto;
       z-index: 16;
-      transition: opacity 0.2s ease;
     }
-    .peak-node.dimmed { opacity: 0.16; }
-    .peak-node.is-focused {
-      z-index: 40;
+    .peak-node.is-revealed {
+      z-index: 42;
       opacity: 1 !important;
     }
 
@@ -136,23 +134,21 @@
       display: inline-flex;
       align-items: baseline;
       gap: 6px;
-      padding: 2px 4px;
+      padding: 1px 2px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
       font-size: 11px;
       font-weight: 700;
       color: #fffdf8;
       white-space: nowrap;
-      cursor: pointer;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 0.9);
-      transition: color 0.16s ease, transform 0.16s ease;
+      cursor: default;
+      user-select: none;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.96), 0 0 2px rgba(0, 0, 0, 0.95);
+      transition: color 0.14s ease;
     }
     .peak-floating-text:hover {
-      color: #fcd34d;
-      transform: translateY(-1px);
-    }
-    .peak-node.is-focused .peak-floating-text {
-      color: #fde68a;
-      font-size: 12px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 1), 0 0 8px rgba(230, 184, 106, 0.35);
+      color: #fde047;
     }
     .peak-floating-mcap {
       color: #e6b86a;
@@ -160,14 +156,15 @@
       font-weight: 600;
     }
 
-    .peak-popdown {
-      margin-top: 6px;
-      width: 280px;
-      padding: 12px;
+    .peak-hover-card {
+      margin-top: 5px;
+      width: 274px;
+      padding: 11px 12px;
       border-radius: 12px;
-      background: rgba(12, 15, 19, 0.97);
-      border: 1px solid rgba(230, 184, 106, 0.52);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.8);
+      background: rgba(11, 14, 18, 0.96);
+      border: 1px solid rgba(230, 184, 106, 0.55);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.82);
+      pointer-events: none;
       opacity: 1 !important;
     }
     .pop-grid {
@@ -177,23 +174,23 @@
       margin-top: 8px;
     }
     .pop-cell {
-      padding: 6px 8px;
-      border-radius: 8px;
+      padding: 5px 7px;
+      border-radius: 7px;
       background: rgba(230, 184, 106, 0.05);
       border: 1px solid rgba(230, 184, 106, 0.14);
     }
 
-    /* Veil sits above terrain & background labels, below focused company node (z-index 40) */
-    #company-focus-veil {
+    /* Background dim veil: below active sector peaks (z-index 42) */
+    #bg-dim-veil {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 10, 0.54);
+      background: rgba(5, 7, 10, 0.56);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease;
+      transition: opacity 0.2s ease;
       z-index: 14;
     }
-    #company-focus-veil.active { opacity: 1; pointer-events: auto; }
+    #bg-dim-veil.active { opacity: 1; }
 
     .leadership-ribbon {
       display: grid;
@@ -250,7 +247,7 @@
 </head>
 <body>
   <canvas id="warp-grid-canvas"></canvas>
-  <div id="company-focus-veil"></div>
+  <div id="bg-dim-veil"></div>
 
   <!-- LANDING: NATURAL ALPINE SECTOR TERRAIN -->
   <section id="page-landing" class="page-layer">
@@ -264,17 +261,14 @@
             OVERVIEW · 24 SECTORS
           </div>
           <div id="tel-title" class="text-sm sm:text-base font-extrabold text-white mt-0.5">
-            Click Any Sector or Peak to Focus
+            Hover Any Sector to Reveal Company Peaks
           </div>
           <div id="tel-sub" class="text-xs text-amber-100/75 mt-0.5">
-            Drag to orbit · Zoom in ~12% for sector markers · Scroll in for 15 peaks
+            Drag to orbit · Zoom in ~12% for sector labels · Scroll slightly for 45° angle
           </div>
         </div>
 
         <div class="flex items-center gap-2 hud-interactive flex-wrap">
-          <button id="btn-clear-focus" type="button" class="glass-btn px-3 py-2 text-xs font-bold mono hidden">
-            Clear Selection
-          </button>
           <button id="btn-toggle-labels" type="button" class="glass-btn active px-3 py-2 text-xs font-bold mono">
             Labels: On
           </button>
@@ -289,7 +283,7 @@
 
       <div class="flex flex-col items-center gap-1.5 hud-interactive">
         <div id="tension-label" class="text-[11px] font-semibold text-amber-100/80 mono">
-          Zoom Out &amp; Keep Scrolling Down for India's Global Edge ↓
+          Scroll Down Slightly for 45° View · Keep Scrolling for India's Global Edge ↓
         </div>
         <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden">
           <div id="tension-fill" class="h-full w-0 bg-gradient-to-r from-amber-400 to-red-500 transition-all duration-75"></div>
@@ -347,7 +341,7 @@
   <script src="./data.js"></script>
   <script>
     // =========================================================================
-    // 1. CURSOR-LAGGED EXTRUDING & WARPING BACKGROUND GRID
+    // 1. CURSOR-LAGGED WARPING BACKGROUND GRID (TYPED ARRAY BUFFERED)
     // =========================================================================
     (function initWarpingGrid() {
       const canvas = document.getElementById("warp-grid-canvas");
@@ -360,6 +354,7 @@
       const SPACING = 44;
       const INFLUENCE_RADIUS = 175;
       const INV_RADIUS = 1 / INFLUENCE_RADIUS;
+      const RADIUS_SQ = INFLUENCE_RADIUS * INFLUENCE_RADIUS;
       const WARP_STRENGTH = 18;
       const EXTRUDE_Y = 12;
 
@@ -387,20 +382,13 @@
       window.addEventListener("resize", resizeGrid);
 
       window.addEventListener("pointermove", (e) => {
-        if (!mouse.active) {
-          lag.x = e.clientX;
-          lag.y = e.clientY;
-        }
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
-        mouse.active = true;
+        if (!mouse.active) { lag.x = e.clientX; lag.y = e.clientY; }
+        mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
       }, { passive: true });
-
       window.addEventListener("pointerleave", () => { mouse.active = false; });
 
       function renderGrid() {
         requestAnimationFrame(renderGrid);
-
         if (mouse.active) {
           lag.vx = (lag.vx + (mouse.x - lag.x) * 0.085) * 0.76;
           lag.vy = (lag.vy + (mouse.y - lag.y) * 0.085) * 0.76;
@@ -408,24 +396,17 @@
           lag.y += lag.vy;
         }
 
-        const rSq = INFLUENCE_RADIUS * INFLUENCE_RADIUS;
         for (let r = 0; r < rows; r++) {
           const gy = r * SPACING;
           const rowOff = r * cols;
           for (let c = 0; c < cols; c++) {
             const gx = c * SPACING;
             const idx = rowOff + c;
-            if (!mouse.active) {
-              ptsX[idx] = gx; ptsY[idx] = gy; ptsLift[idx] = 0;
-              continue;
-            }
+            if (!mouse.active) { ptsX[idx] = gx; ptsY[idx] = gy; ptsLift[idx] = 0; continue; }
             const dx = gx - lag.x, dy = gy - lag.y;
-            const distSq = dx * dx + dy * dy;
-            if (distSq >= rSq || distSq < 0.0001) {
-              ptsX[idx] = gx; ptsY[idx] = gy; ptsLift[idx] = 0;
-              continue;
-            }
-            const dist = Math.sqrt(distSq);
+            const d2 = dx * dx + dy * dy;
+            if (d2 >= RADIUS_SQ || d2 < 0.0001) { ptsX[idx] = gx; ptsY[idx] = gy; ptsLift[idx] = 0; continue; }
+            const dist = Math.sqrt(d2);
             const t = 1 - dist * INV_RADIUS;
             const ease = t * t * (3 - 2 * t);
             const invDist = 1 / dist;
@@ -473,7 +454,7 @@
     })();
 
     // =========================================================================
-    // 2. DATA, ORGANIC SECTOR WARPING & NATURAL MOUNTAIN ELEVATION PALETTE
+    // 2. NATURAL VORONOI/RIDGE SEGMENTATION & MOUNTAIN ELEVATION PALETTE
     // =========================================================================
     const DATA = window.INVEST_INDIA_DATA || {};
     const SECTOR_SEEDS = DATA.sectorSeeds || [];
@@ -490,82 +471,84 @@
 
     const BASE_SIZE = 16;
     const BASE_HALF = BASE_SIZE * 0.5;
+    const totalSectorMcap = SECTORS.reduce((acc, s) => acc + s.mcapCr, 0) || 1;
 
-    function buildSectorRegions(sectors) {
-      if (!sectors.length) return [];
-      const total = sectors.reduce((s, x) => s + x.mcapCr, 0) || 1;
-      const out = [];
-      function split(list, x, z, w, d) {
-        if (!list.length) return;
-        if (list.length === 1) {
-          out.push({ sector: list[0], x, z, w, d, cx: x + w * 0.5, cz: z + d * 0.5 });
-          return;
-        }
-        const sum = list.reduce((a, b) => a + b.mcapCr, 0);
-        let acc = 0, cut = 1, best = Infinity;
-        for (let i = 0; i < list.length - 1; i++) {
-          acc += list[i].mcapCr;
-          const diff = Math.abs(sum * 0.5 - acc);
-          if (diff < best) { best = diff; cut = i + 1; }
-        }
-        const ratio = list.slice(0, cut).reduce((a, b) => a + b.mcapCr, 0) / sum;
-        if (w >= d) {
-          split(list.slice(0, cut), x, z, w * ratio, d);
-          split(list.slice(cut), x + w * ratio, z, w * (1 - ratio), d);
-        } else {
-          split(list.slice(0, cut), x, z, w, d * ratio);
-          split(list.slice(cut), x, z + d * ratio, w, d * (1 - ratio));
-        }
-      }
-      split(sectors, -BASE_HALF, -BASE_HALF, BASE_SIZE, BASE_SIZE);
-      return out.map((r, index) => ({
-        ...r,
+    // Distribute 24 natural Voronoi basin centers across the 16x16 terrain with organic jitter
+    const sectorBasins = SECTORS.map((sector, index) => {
+      const cols = 6, rows = 4;
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      const cellW = BASE_SIZE / cols;
+      const cellD = BASE_SIZE / rows;
+      const jitterX = Math.sin(index * 2.37 + 0.6) * cellW * 0.34;
+      const jitterZ = Math.cos(index * 1.91 + 1.1) * cellD * 0.34;
+      const cx = -BASE_HALF + (col + 0.5) * cellW + jitterX;
+      const cz = -BASE_HALF + (row + 0.5) * cellD + jitterZ;
+      const radiusScale = 0.84 + Math.sqrt(sector.mcapCr / Math.max(1, totalSectorMcap / SECTORS.length)) * 0.24;
+
+      return {
         index,
-        sharePct: ((r.sector.mcapCr / total) * 100).toFixed(1)
-      }));
-    }
+        sector,
+        cx,
+        cz,
+        radiusScale,
+        sharePct: ((sector.mcapCr / totalSectorMcap) * 100).toFixed(1)
+      };
+    });
 
-    // Organic domain warp so sector boundaries follow meandering geological ridges/valleys
-    function warpCoord(x, z) {
-      const wx = x + 0.34 * Math.sin(z * 0.52 + x * 0.18) + 0.14 * Math.cos(z * 1.15 - x * 0.45);
-      const wz = z + 0.34 * Math.cos(x * 0.49 - z * 0.21) + 0.14 * Math.sin(x * 1.08 + z * 0.42);
+    function warpDomain(x, z) {
+      const wx = x + 0.68 * Math.sin(z * 0.44 + x * 0.22) + 0.28 * Math.cos(z * 0.96 - x * 0.58);
+      const wz = z + 0.68 * Math.cos(x * 0.41 - z * 0.25) + 0.28 * Math.sin(x * 0.92 + z * 0.54);
       return { wx, wz };
     }
 
-    const regions = buildSectorRegions(SECTORS);
-    const maxSectorMcap = Math.max(1, ...SECTORS.map(s => s.mcapCr));
+    // Returns nearest and second-nearest Voronoi basin under warped domain so boundaries are natural curves
+    function findNearestBasins(x, z) {
+      const { wx, wz } = warpDomain(x, z);
+      let firstIdx = 0, secondIdx = 0;
+      let d1 = Infinity, d2 = Infinity;
+
+      for (let i = 0; i < sectorBasins.length; i++) {
+        const b = sectorBasins[i];
+        const dx = wx - b.cx;
+        const dz = wz - b.cz;
+        const dist = Math.sqrt(dx * dx + dz * dz) / b.radiusScale;
+        if (dist < d1) {
+          d2 = d1; secondIdx = firstIdx;
+          d1 = dist; firstIdx = i;
+        } else if (dist < d2) {
+          d2 = dist; secondIdx = i;
+        }
+      }
+      return {
+        primary: sectorBasins[firstIdx],
+        secondary: sectorBasins[secondIdx],
+        boundaryGap: Math.max(0, d2 - d1)
+      };
+    }
+
     const maxPeakMcap = Math.max(1, ...SECTORS.flatMap(s => s.companies.map(c => c.mcapCr)));
-
     const peakNodes = [];
-    const PEAK_SLOTS_15 = [
-      { ux: 0.00, uz: 0.00 },
-      { ux: -0.42, uz: -0.38 }, { ux: 0.42, uz: -0.38 },
-      { ux: -0.42, uz: 0.38 },  { ux: 0.42, uz: 0.38 },
-      { ux: 0.00, uz: -0.54 },  { ux: 0.00, uz: 0.54 },
-      { ux: -0.58, uz: 0.00 },  { ux: 0.58, uz: 0.00 },
-      { ux: -0.68, uz: -0.66 }, { ux: 0.68, uz: -0.66 },
-      { ux: -0.68, uz: 0.66 },  { ux: 0.68, uz: 0.66 },
-      { ux: -0.24, uz: -0.70 }, { ux: 0.24, uz: 0.70 }
-    ];
 
-    regions.forEach(reg => {
-      const padX = Math.max(0.24, reg.w * 0.18);
-      const padZ = Math.max(0.24, reg.d * 0.18);
-      const halfSpanX = Math.max(0.10, reg.w * 0.5 - padX);
-      const halfSpanZ = Math.max(0.10, reg.d * 0.5 - padZ);
-      const top15 = [...reg.sector.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 15);
-
+    // Radial phyllotaxis/organic offsets around each sector's Voronoi center
+    sectorBasins.forEach(basin => {
+      const top15 = [...basin.sector.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 15);
       top15.forEach((co, idx) => {
-        const slot = PEAK_SLOTS_15[idx] || { ux: 0, uz: 0 };
-        const px = reg.cx + slot.ux * halfSpanX;
-        const pz = reg.cz + slot.uz * halfSpanZ;
-        const sharpHeight = Math.max(0.55, Math.pow(co.mcapCr / maxPeakMcap, 0.74) * 5.2);
-        const sigma = Math.max(0.15, Math.min(reg.w, reg.d) * (idx === 0 ? 0.26 : idx < 5 ? 0.18 : 0.13));
+        let px = basin.cx, pz = basin.cz;
+        if (idx > 0) {
+          const ring = idx <= 6 ? 1 : 2;
+          const angle = idx * 2.3999632; // golden angle for natural non-grid distribution
+          const rad = (ring === 1 ? 0.65 + (idx % 3) * 0.18 : 1.25 + (idx % 3) * 0.2);
+          px = basin.cx + Math.cos(angle) * rad;
+          pz = basin.cz + Math.sin(angle) * rad;
+        }
+        const sharpHeight = Math.max(0.55, Math.pow(co.mcapCr / maxPeakMcap, 0.72) * 5.1);
+        const sigma = idx === 0 ? 0.44 : idx <= 5 ? 0.31 : 0.22;
 
         peakNodes.push({
           company: co,
-          sector: reg.sector,
-          region: reg,
+          sector: basin.sector,
+          basin,
           rankInSector: idx + 1,
           x: px,
           z: pz,
@@ -577,74 +560,27 @@
       });
     });
 
-    function findOrganicRegionAt(x, z) {
-      const { wx, wz } = warpCoord(x, z);
-      for (let i = 0; i < regions.length; i++) {
-        const r = regions[i];
-        if (wx >= r.x && wx <= r.x + r.w && wz >= r.z && wz <= r.z + r.d) return r;
-      }
-      for (let i = 0; i < regions.length; i++) {
-        const r = regions[i];
-        if (x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) return r;
-      }
-      return regions[0] || null;
-    }
-
-    // Natural mountain elevation palette
-    const COL_VALLEY = new THREE.Color(0x4b693e);  // Mossy valley / foothill
-    const COL_SLOPE  = new THREE.Color(0x8e7353);  // Warm earth & ochre slope
-    const COL_ROCK   = new THREE.Color(0x6f6c66);  // Alpine granite ridge
-    const COL_SNOW   = new THREE.Color(0xe9eef5);  // High-peak snow cap
-    const COL_SEAM   = new THREE.Color(0xdc2626);  // Short red gradient at sector borders
+    // Natural alpine terrain palette
+    const COL_VALLEY = new THREE.Color(0x4a693d); // Mossy valley floor
+    const COL_SLOPE  = new THREE.Color(0x8d7252); // Warm earth & ochre slope
+    const COL_ROCK   = new THREE.Color(0x6f6c66); // Alpine granite ridge
+    const COL_SNOW   = new THREE.Color(0xeaf0f6); // Snow-dusted high peaks
+    const COL_SEAM   = new THREE.Color(0xdc2626); // Short red seam along sector ridge divides
     const scratchColor = new THREE.Color();
 
     function applyMountainPalette(elevation, outColor) {
-      // elevation roughly spans 0.2 .. 6.2
-      const hNorm = Math.max(0, Math.min(1, (elevation - 0.25) / 5.4));
-      if (hNorm < 0.32) {
-        outColor.copy(COL_VALLEY).lerp(COL_SLOPE, hNorm / 0.32);
-      } else if (hNorm < 0.72) {
-        outColor.copy(COL_SLOPE).lerp(COL_ROCK, (hNorm - 0.32) / 0.40);
-      } else {
-        outColor.copy(COL_ROCK).lerp(COL_SNOW, Math.min(1, (hNorm - 0.72) / 0.28));
-      }
+      const hNorm = Math.max(0, Math.min(1, (elevation - 0.25) / 5.2));
+      if (hNorm < 0.30) outColor.copy(COL_VALLEY).lerp(COL_SLOPE, hNorm / 0.30);
+      else if (hNorm < 0.72) outColor.copy(COL_SLOPE).lerp(COL_ROCK, (hNorm - 0.30) / 0.42);
+      else outColor.copy(COL_ROCK).lerp(COL_SNOW, Math.min(1, (hNorm - 0.72) / 0.28));
     }
 
     function evaluateTerrain(x, z, outColor) {
-      const { wx, wz } = warpCoord(x, z);
-      const hardReg = findOrganicRegionAt(x, z);
+      const { primary, boundaryGap } = findNearestBasins(x, z);
+      const baseElev = 0.34 + Math.min(1.15, (primary.sector.mcapCr / 42) * 1.15);
+      const naturalWave = 0.17 * Math.sin(x * 0.56 + z * 0.41) + 0.11 * Math.cos(x * 1.05 - z * 0.84);
 
-      let wSum = 0, elevAcc = 0;
-      for (let i = 0; i < regions.length; i++) {
-        const reg = regions[i];
-        const cx = Math.max(reg.x, Math.min(reg.x + reg.w, wx));
-        const cz = Math.max(reg.z, Math.min(reg.z + reg.d, wz));
-        const dEdge = Math.hypot(wx - cx, wz - cz);
-        const weight = Math.exp(-(dEdge * dEdge) / 0.065);
-        if (weight < 0.0005) continue;
-        wSum += weight;
-        elevAcc += weight * (0.32 + (reg.sector.mcapCr / maxSectorMcap) * 1.15);
-      }
-
-      // Short red gradient right along organically warped sector boundaries
-      let seamFactor = 0;
-      if (hardReg) {
-        const minBorderDist = Math.min(
-          Math.abs(wx - hardReg.x),
-          Math.abs(hardReg.x + hardReg.w - wx),
-          Math.abs(wz - hardReg.z),
-          Math.abs(hardReg.z + hardReg.d - wz)
-        );
-        const seamWidth = 0.22;
-        if (minBorderDist < seamWidth) {
-          const t = 1 - minBorderDist / seamWidth;
-          seamFactor = t * t * 0.72;
-        }
-      }
-
-      const naturalRelief = 0.16 * Math.sin(x * 0.58 + z * 0.42) + 0.10 * Math.cos(x * 1.08 - z * 0.86);
       let mountainHeight = 0, peakBoost = 0;
-
       for (let i = 0; i < peakNodes.length; i++) {
         const p = peakNodes[i];
         const dx = x - p.x, dz = z - p.z;
@@ -658,40 +594,52 @@
         }
       }
 
-      const y = Math.max(0.18, (wSum > 0 ? elevAcc / wSum : 0.45) + naturalRelief + mountainHeight);
+      const y = Math.max(0.18, baseElev + naturalWave + mountainHeight);
       const c = outColor || scratchColor;
       applyMountainPalette(y, c);
-      if (seamFactor > 0.001) {
-        c.lerp(COL_SEAM, seamFactor);
+
+      // Short red gradient along natural Voronoi sector boundaries
+      const seamBand = 0.14;
+      if (boundaryGap < seamBand) {
+        const t = 1 - boundaryGap / seamBand;
+        c.lerp(COL_SEAM, t * t * 0.72);
       }
 
-      return {
-        y,
-        peakBoost,
-        regionIndex: hardReg ? hardReg.index : 0
-      };
+      return { y, peakBoost, basinIndex: primary.index };
     }
 
     // =========================================================================
-    // 3. THREE.JS SCENE (NO SPOTLIGHT, DIM ONLY WHEN CLICKED)
+    // 3. THREE.JS SCENE (20° ISO ARRIVAL -> 45° SCROLL SHIFT, HOVER-DRIVEN)
     // =========================================================================
     const stageEl = document.getElementById("topo-stage");
     const labelsLayerEl = document.getElementById("labels-layer");
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x090b0e, 0.011);
+    scene.fog = new THREE.FogExp2(0x090b0e, 0.01);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
-    const DEFAULT_TARGET = new THREE.Vector3(0, 1.75, 0);
+    const DEFAULT_TARGET = new THREE.Vector3(0, 1.65, 0);
     let camTarget = DEFAULT_TARGET.clone();
     let camGoalTarget = DEFAULT_TARGET.clone();
 
+    // ~20° isometric elevation angle above horizontal -> phi ≈ 1.22 rad
+    const ISO_20_PHI = 1.22;
+    const ANGLE_45_PHI = 0.785;
     const DEFAULT_RADIUS = 24.5;
-    // Names + leader lines appear after ~12% zoom-in from default (radius <= 21.5)
-    const SECTOR_LABEL_ZOOM_THRESHOLD = 21.5;
+    const ZOOMED_45_RADIUS = 19.6;
+    const SECTOR_LABEL_ZOOM_THRESHOLD = 21.8;
 
-    let theta = 0.68, phi = 1.02, radius = DEFAULT_RADIUS;
-    let goalTheta = theta, goalPhi = phi, goalRadius = radius;
-    const MIN_PHI = 0.22, MAX_PHI = Math.PI * 0.465, MIN_RADIUS = 4.6, MAX_RADIUS = 34.0;
+    let theta = 0.68;
+    let phi = ISO_20_PHI;
+    let radius = DEFAULT_RADIUS;
+    let goalTheta = theta;
+    let goalPhi = phi;
+    let goalRadius = radius;
+    let angleScrollShift = 0; // 0 = ~20° iso, 1 = ~45° slightly zoomed in
+
+    const MIN_PHI = 0.24, MAX_PHI = 1.38, MIN_RADIUS = 6.5, MAX_RADIUS = 33.0;
+
+    // Landing entrance fade from 70% to 100% opacity on arrival/refresh
+    let landingGraphOpacity = 0.70;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -707,7 +655,7 @@
     const positions = new Float32Array(vertCount * 3);
     const baseColors = new Float32Array(vertCount * 3);
     const dynamicColors = new Float32Array(vertCount * 3);
-    const vertexRegionIdx = new Uint8Array(vertCount);
+    const vertexBasinIdx = new Uint8Array(vertCount);
     const vertexPeakBoost = new Float32Array(vertCount);
     const tempColor = new THREE.Color();
 
@@ -720,7 +668,7 @@
         positions[idx * 3] = x;
         positions[idx * 3 + 1] = sample.y;
         positions[idx * 3 + 2] = z;
-        vertexRegionIdx[idx] = sample.regionIndex;
+        vertexBasinIdx[idx] = sample.basinIndex;
         vertexPeakBoost[idx] = sample.peakBoost;
 
         baseColors[idx * 3] = dynamicColors[idx * 3] = tempColor.r;
@@ -742,10 +690,10 @@
     }
     surfGeo.setIndex(triIndices);
     surfGeo.computeVertexNormals();
-    const terrainMesh = new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({
-      vertexColors: true, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false
-    }));
-    rootGroup.add(terrainMesh);
+    const surfMat = new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
+    });
+    rootGroup.add(new THREE.Mesh(surfGeo, surfMat));
 
     const quadIndices = [];
     for (let iz = 0; iz <= GRID; iz++) {
@@ -758,44 +706,25 @@
     quadGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     quadGeo.setAttribute("color", surfColorAttr);
     quadGeo.setIndex(quadIndices);
-    rootGroup.add(new THREE.LineSegments(quadGeo, new THREE.LineBasicMaterial({
+    const wireMat = new THREE.LineBasicMaterial({
       vertexColors: true, transparent: true, opacity: 0.72
-    })));
-
-    // Alpine plinth frame
-    const corners = [[-BASE_HALF, -BASE_HALF], [BASE_HALF, -BASE_HALF], [BASE_HALF, BASE_HALF], [-BASE_HALF, BASE_HALF]];
-    const baseLoop = corners.map(([x, z]) => new THREE.Vector3(x, 0, z));
-    baseLoop.push(baseLoop[0].clone());
-    rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(baseLoop), new THREE.LineBasicMaterial({ color: 0x3f4a3c, transparent: true, opacity: 0.55 })));
-    corners.forEach(([x, z]) => {
-      const topY = evaluateTerrain(x, z).y;
-      rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, topY, z)]), new THREE.LineBasicMaterial({ color: 0x3f4a3c, transparent: true, opacity: 0.45 })));
     });
+    rootGroup.add(new THREE.LineSegments(quadGeo, wireMat));
 
-    // Organically warped sector seam lines
-    const sectorBorderLines = [];
-    regions.forEach(reg => {
-      const steps = 24, pts = [];
-      const x0 = reg.x, x1 = reg.x + reg.w, z0 = reg.z, z1 = reg.z + reg.d;
-      function pushWarped(ux, uz) {
-        const ix = Math.max(0, Math.min(GRID, Math.round(((ux + BASE_HALF) / BASE_SIZE) * GRID)));
-        const iz = Math.max(0, Math.min(GRID, Math.round(((uz + BASE_HALF) / BASE_SIZE) * GRID)));
-        const y = positions[(iz * stride + ix) * 3 + 1] + 0.025;
-        pts.push(new THREE.Vector3(ux, y, uz));
-      }
-      for (let i = 0; i <= steps; i++) pushWarped(x0 + (x1 - x0) * (i / steps), z0);
-      for (let i = 1; i <= steps; i++) pushWarped(x1, z0 + (z1 - z0) * (i / steps));
-      for (let i = 1; i <= steps; i++) pushWarped(x1 - (x1 - x0) * (i / steps), z1);
-      for (let i = 1; i <= steps; i++) pushWarped(x0, z1 - (z1 - z0) * (i / steps));
+    // Natural organic outer contour boundary (not a rigid box)
+    const boundaryPts = [];
+    const segSteps = 96;
+    for (let i = 0; i <= segSteps; i++) {
+      const ang = (i / segSteps) * Math.PI * 2;
+      const rMod = 7.75 + 0.55 * Math.sin(ang * 3 + 0.5) + 0.35 * Math.cos(ang * 5 - 0.8);
+      const bx = Math.max(-BASE_HALF, Math.min(BASE_HALF, Math.cos(ang) * rMod));
+      const bz = Math.max(-BASE_HALF, Math.min(BASE_HALF, Math.sin(ang) * rMod));
+      boundaryPts.push(new THREE.Vector3(bx, evaluateTerrain(bx, bz).y + 0.03, bz));
+    }
+    const contourMat = new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.45 });
+    rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(boundaryPts), contourMat));
 
-      const mat = new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.36 });
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
-      rootGroup.add(line);
-      sectorBorderLines.push({ reg, line, mat });
-    });
-
-    let activeRegion = null;
-    let focusedCompanyItem = null;
+    let hoveredBasin = null;
     let hoveredCompanyItem = null;
     let showLabels = true;
 
@@ -804,14 +733,14 @@
     const peakHitMeshes = [];
 
     // Sector names + vertical leader lines connecting to the terrain
-    regions.forEach(reg => {
-      const surfaceY = evaluateTerrain(reg.cx, reg.cz).y;
+    sectorBasins.forEach(basin => {
+      const surfaceY = evaluateTerrain(basin.cx, basin.cz).y;
       const leaderH = 0.62;
       const leaderMat = new THREE.LineBasicMaterial({ color: 0xe6b86a, transparent: true, opacity: 0.85 });
       const leaderLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(reg.cx, surfaceY, reg.cz),
-          new THREE.Vector3(reg.cx, surfaceY + leaderH, reg.cz)
+          new THREE.Vector3(basin.cx, surfaceY, basin.cz),
+          new THREE.Vector3(basin.cx, surfaceY + leaderH, basin.cz)
         ]),
         leaderMat
       );
@@ -820,24 +749,29 @@
 
       const el = document.createElement("div");
       el.className = "sector-tag";
-      el.innerHTML = `<span class="sector-dot"></span><span>${reg.sector.name}</span>`;
+      el.innerHTML = `<span class="sector-dot"></span><span>${basin.sector.name}</span>`;
       labelsLayerEl.appendChild(el);
 
       const item = {
-        reg,
-        anchor: new THREE.Vector3(reg.cx, surfaceY + leaderH + 0.04, reg.cz),
+        basin,
+        anchor: new THREE.Vector3(basin.cx, surfaceY + leaderH + 0.04, basin.cz),
         leaderLine,
         leaderMat,
         el
       };
-      el.addEventListener("click", (ev) => { ev.stopPropagation(); selectSector(reg); });
+
+      el.addEventListener("pointerenter", () => setHoveredBasin(basin));
+      el.addEventListener("pointerleave", () => {
+        if (hoveredBasin === basin && !hoveredCompanyItem) setHoveredBasin(null);
+      });
+
       sectorUIItems.push(item);
     });
 
-    // Floating company text + peak stems
+    // Floating company text (never a tile, never dimmed, non-clickable, hover reveals details)
     peakNodes.forEach(p => {
       const summitY = evaluateTerrain(p.x, p.z).y;
-      const stemH = p.rankInSector === 1 ? 0.76 : p.rankInSector <= 5 ? 0.56 : 0.40;
+      const stemH = p.rankInSector === 1 ? 0.72 : p.rankInSector <= 5 ? 0.54 : 0.38;
       const stemLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([
           new THREE.Vector3(p.x, summitY, p.z),
@@ -849,7 +783,7 @@
       rootGroup.add(stemLine);
 
       const hitMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.14, 0.36, Math.max(0.65, summitY * 0.48), 8),
+        new THREE.CylinderGeometry(0.14, 0.34, Math.max(0.65, summitY * 0.45), 8),
         new THREE.MeshBasicMaterial({ visible: false })
       );
       hitMesh.position.set(p.x, summitY * 0.72, p.z);
@@ -869,30 +803,36 @@
         node: p,
         summitPos: new THREE.Vector3(p.x, summitY, p.z),
         labelAnchor: new THREE.Vector3(p.x, summitY + stemH + 0.03, p.z),
-        stemLine, hitMesh, nodeEl, textEl, popdownEl: null
+        stemLine, hitMesh, nodeEl, textEl, hoverCardEl: null
       };
       hitMesh.userData = { item };
-      textEl.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        if (focusedCompanyItem === item) clearAllSelection();
-        else focusCompanyCard(item);
-      });
+
+      textEl.addEventListener("pointerenter", () => revealCompanyHover(item));
+      textEl.addEventListener("pointerleave", () => clearCompanyHover(item));
+
       peakUIItems.push(item);
     });
 
+    const bgVeilEl = document.getElementById("bg-dim-veil");
+    const telKickerEl = document.getElementById("tel-kicker");
+    const telTitleEl = document.getElementById("tel-title");
+    const telSubEl = document.getElementById("tel-sub");
+
     function refreshTerrainDimming() {
-      const targetRegion = focusedCompanyItem ? focusedCompanyItem.node.region : activeRegion;
-      const hasSelection = Boolean(targetRegion);
-      const selIdx = hasSelection ? targetRegion.index : -1;
+      const targetBasin = hoveredCompanyItem ? hoveredCompanyItem.node.basin : hoveredBasin;
+      const hasHover = Boolean(targetBasin);
+      const activeIdx = hasHover ? targetBasin.index : -1;
+
+      bgVeilEl.classList.toggle("active", hasHover);
 
       for (let i = 0; i < vertCount; i++) {
         const i3 = i * 3;
         const r = baseColors[i3], g = baseColors[i3 + 1], b = baseColors[i3 + 2];
-        if (!hasSelection) {
+        if (!hasHover) {
           dynamicColors[i3] = r;
           dynamicColors[i3 + 1] = g;
           dynamicColors[i3 + 2] = b;
-        } else if (vertexRegionIdx[i] === selIdx) {
+        } else if (vertexBasinIdx[i] === activeIdx) {
           const lift = 1.08 + vertexPeakBoost[i] * 0.12;
           dynamicColors[i3] = Math.min(1, r * lift);
           dynamicColors[i3 + 1] = Math.min(1, g * lift);
@@ -904,118 +844,85 @@
         }
       }
       surfColorAttr.needsUpdate = true;
-
-      sectorBorderLines.forEach(({ reg, mat }) => {
-        if (!hasSelection) mat.opacity = 0.36;
-        else if (reg === targetRegion) mat.opacity = 0.72;
-        else mat.opacity = 0.08;
-      });
+      contourMat.opacity = hasHover ? 0.15 : 0.45;
     }
 
-    const btnClearFocus = document.getElementById("btn-clear-focus");
-    const telKickerEl = document.getElementById("tel-kicker");
-    const telTitleEl = document.getElementById("tel-title");
-    const telSubEl = document.getElementById("tel-sub");
-    const companyVeilEl = document.getElementById("company-focus-veil");
-
-    function closeCompanyPopdownOnly() {
-      focusedCompanyItem = null;
-      companyVeilEl.classList.remove("active");
-      peakUIItems.forEach(it => {
-        it.nodeEl.classList.remove("is-focused", "dimmed");
-        if (it.popdownEl) { it.popdownEl.remove(); it.popdownEl = null; }
-      });
-    }
-
-    function focusCompanyCard(item) {
-      closeCompanyPopdownOnly();
-      activeRegion = item.node.region;
-      focusedCompanyItem = item;
+    function setHoveredBasin(basin) {
+      if (hoveredBasin === basin) return;
+      hoveredBasin = basin;
       refreshTerrainDimming();
 
-      companyVeilEl.classList.add("active");
-      btnClearFocus.classList.remove("hidden");
-      camGoalTarget.copy(item.summitPos).add(new THREE.Vector3(0, 0.35, 0));
-      goalRadius = Math.min(goalRadius, 7.6);
+      sectorUIItems.forEach(sItem => {
+        sItem.el.classList.toggle("is-hovered", sItem.basin === basin);
+      });
 
-      peakUIItems.forEach(it => { if (it !== item) it.nodeEl.classList.add("dimmed"); });
-      item.nodeEl.classList.add("is-focused");
+      if (basin) {
+        telKickerEl.textContent = `SECTOR HOVER · ${basin.sector.num}`;
+        telTitleEl.textContent = `${basin.sector.name} (₹${basin.sector.mcapCr.toFixed(1)}L Cr)`;
+        telSubEl.textContent = `Hover a company name to inspect metrics · Everything else dimmed`;
+      } else if (!hoveredCompanyItem) {
+        telKickerEl.textContent = "OVERVIEW · 24 SECTORS";
+        telTitleEl.textContent = "Hover Any Sector to Reveal Company Peaks";
+        telSubEl.textContent = "Drag to orbit · Zoom in ~12% for sector labels · Scroll slightly for 45° angle";
+      }
+    }
+
+    function clearCompanyHover(item) {
+      if (item.hoverCardEl) {
+        item.hoverCardEl.remove();
+        item.hoverCardEl = null;
+      }
+      item.nodeEl.classList.remove("is-revealed");
+      if (hoveredCompanyItem === item) {
+        hoveredCompanyItem = null;
+        refreshTerrainDimming();
+      }
+    }
+
+    function revealCompanyHover(item) {
+      if (hoveredCompanyItem && hoveredCompanyItem !== item) {
+        clearCompanyHover(hoveredCompanyItem);
+      }
+      hoveredCompanyItem = item;
+      hoveredBasin = item.node.basin;
+      refreshTerrainDimming();
+      item.nodeEl.classList.add("is-revealed");
 
       const c = item.node.company, s = item.node.sector;
       telKickerEl.textContent = `${s.name.toUpperCase()} · PEAK #${item.node.rankInSector}`;
       telTitleEl.textContent = `${c.name} (${c.ticker})`;
-      telSubEl.textContent = `Market Cap ₹${c.mcapCr.toFixed(2)}L Cr · P/E ${c.pe} · ROE ${c.roe}`;
+      telSubEl.textContent = `M-Cap ₹${c.mcapCr.toFixed(2)}L Cr · P/E ${c.pe} · ROE ${c.roe}`;
 
-      const pop = document.createElement("div");
-      pop.className = "peak-popdown";
-      pop.innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-amber-300/15">
-          <div>
-            <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-amber-300 mono">${s.name} · RANK #${item.node.rankInSector} OF 15</div>
-            <div class="text-xs font-bold text-amber-100/80 mono mt-0.5">${c.ticker} · ${item.node.region.sharePct}% Sector Base</div>
+      if (!item.hoverCardEl) {
+        const card = document.createElement("div");
+        card.className = "peak-hover-card";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-amber-300/15">
+            <div>
+              <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-amber-300 mono">${s.name} · #${item.node.rankInSector}</div>
+              <div class="text-xs font-bold text-amber-100/80 mono">${c.ticker} · ${item.node.basin.sharePct}% Sector Share</div>
+            </div>
           </div>
-          <button type="button" class="glass-btn px-2 py-0.5 text-[10px] font-bold mono" data-close-pop>✕</button>
-        </div>
-        <div class="pop-grid">
-          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Market Cap</div><div class="text-xs font-extrabold text-amber-300 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
-          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Valuation P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
-          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Revenue YoY</div><div class="text-[11px] font-bold text-amber-50 mono">${c.rev}</div></div>
-          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">PAT YoY</div><div class="text-[11px] font-bold text-orange-300 mono">${c.pat}</div></div>
-        </div>
-        <div class="mt-2 flex items-center justify-between text-[10px] mono text-amber-100/80 bg-amber-300/[0.05] px-2.5 py-1.5 rounded-md border border-amber-300/15">
-          <span>Return on Equity (ROE)</span><strong class="text-amber-200">${c.roe}</strong>
-        </div>
-        <p class="text-[11px] text-amber-100/80 leading-relaxed mt-2">${c.thesis}</p>
-      `;
-      pop.addEventListener("click", ev => ev.stopPropagation());
-      pop.querySelector("[data-close-pop]").addEventListener("click", () => {
-        closeCompanyPopdownOnly();
-        refreshTerrainDimming();
-      });
-      item.nodeEl.appendChild(pop);
-      item.popdownEl = pop;
+          <div class="pop-grid">
+            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Market Cap</div><div class="text-xs font-extrabold text-amber-300 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
+            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Valuation P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
+            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Revenue YoY</div><div class="text-[11px] font-bold text-amber-50 mono">${c.rev}</div></div>
+            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">PAT YoY</div><div class="text-[11px] font-bold text-orange-300 mono">${c.pat}</div></div>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[10px] mono text-amber-100/80 bg-amber-300/[0.05] px-2 py-1 rounded border border-amber-300/15">
+            <span>ROE</span><strong class="text-amber-200">${c.roe}</strong>
+          </div>
+          <p class="text-[11px] text-amber-100/80 leading-snug mt-1.5">${c.thesis}</p>
+        `;
+        item.nodeEl.appendChild(card);
+        item.hoverCardEl = card;
+      }
     }
-
-    companyVeilEl.addEventListener("click", () => {
-      closeCompanyPopdownOnly();
-      refreshTerrainDimming();
-    });
-
-    function selectSector(reg) {
-      closeCompanyPopdownOnly();
-      activeRegion = reg;
-      refreshTerrainDimming();
-
-      const centerH = evaluateTerrain(reg.cx, reg.cz).y;
-      camGoalTarget.set(reg.cx, centerH * 0.75 + 0.6, reg.cz);
-      goalRadius = 11.2;
-
-      btnClearFocus.classList.remove("hidden");
-      telKickerEl.textContent = `SECTOR FOCUS · ${reg.sector.num}`;
-      telTitleEl.textContent = `${reg.sector.name} (₹${reg.sector.mcapCr.toFixed(1)}L Cr)`;
-      telSubEl.textContent = `15 company peaks active · Scroll in to reveal all 15 · Click peak for card`;
-    }
-
-    function clearAllSelection() {
-      closeCompanyPopdownOnly();
-      activeRegion = null;
-      refreshTerrainDimming();
-
-      camGoalTarget.copy(DEFAULT_TARGET);
-      goalRadius = DEFAULT_RADIUS;
-
-      btnClearFocus.classList.add("hidden");
-      telKickerEl.textContent = "OVERVIEW · 24 SECTORS";
-      telTitleEl.textContent = "Click Any Sector or Peak to Focus";
-      telSubEl.textContent = "Drag to orbit · Zoom in ~12% for sector markers · Scroll in for 15 peaks";
-    }
-
-    btnClearFocus.addEventListener("click", clearAllSelection);
 
     // =========================================================================
-    // 4. CAMERA, MESH PICKING & COHESIVE PAGE TRANSITION
+    // 4. CAMERA, HOVER PICKING & SCROLL-DRIVEN 45° SHIFT / FRONTIER TRANSITION
     // =========================================================================
-    let isLeftDragging = false, dragged = false, lastX = 0, lastY = 0;
+    let isDragging = false, lastX = 0, lastY = 0;
     let activePage = "landing", scrollTension = 0, tensionDecayTimer = null;
     const landingEl = document.getElementById("page-landing");
     const frontierEl = document.getElementById("page-frontier");
@@ -1024,7 +931,8 @@
 
     function transitionToFrontier() {
       if (activePage === "frontier") return;
-      closeCompanyPopdownOnly();
+      setHoveredBasin(null);
+      if (hoveredCompanyItem) clearCompanyHover(hoveredCompanyItem);
       activePage = "frontier";
       scrollTension = 0;
       tensionFillEl.style.width = "0%";
@@ -1041,8 +949,11 @@
       if (activePage === "landing") return;
       activePage = "landing";
       scrollTension = 0;
+      angleScrollShift = 0;
+      goalPhi = ISO_20_PHI;
+      goalRadius = DEFAULT_RADIUS;
       tensionFillEl.style.width = "0%";
-      tensionLabelEl.textContent = "Zoom Out & Keep Scrolling Down for India's Global Edge ↓";
+      tensionLabelEl.textContent = "Scroll Down Slightly for 45° View · Keep Scrolling for India's Global Edge ↓";
       landingEl.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
       frontierEl.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
       landingEl.style.transform = "translateY(0%) scale(1)";
@@ -1072,7 +983,7 @@
         if (activePage === "landing" && scrollTension > 0) {
           scrollTension = 0;
           tensionFillEl.style.width = "0%";
-          tensionLabelEl.textContent = "Zoom Out & Keep Scrolling Down for India's Global Edge ↓";
+          tensionLabelEl.textContent = "Scroll Down Slightly for 45° View · Keep Scrolling for India's Global Edge ↓";
           landingEl.style.transition = "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease";
           frontierEl.style.transition = "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease";
           landingEl.style.transform = "translateY(0px)";
@@ -1092,19 +1003,21 @@
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
 
-      const candidateMeshes = activeRegion
-        ? peakUIItems.filter(it => it.node.region === activeRegion && it.nodeEl.style.display !== "none").map(it => it.hitMesh)
-        : peakHitMeshes;
-      const pHits = raycaster.intersectObjects(candidateMeshes, false);
-      if (pHits.length > 0 && pHits[0].object.userData?.item) {
-        return { kind: "company", item: pHits[0].object.userData.item };
+      if (hoveredBasin) {
+        const activePeakMeshes = peakUIItems
+          .filter(it => it.node.basin === hoveredBasin && it.nodeEl.style.display !== "none")
+          .map(it => it.hitMesh);
+        const pHits = raycaster.intersectObjects(activePeakMeshes, false);
+        if (pHits.length > 0 && pHits[0].object.userData?.item) {
+          return { kind: "company", item: pHits[0].object.userData.item };
+        }
       }
 
-      const surfHits = raycaster.intersectObject(terrainMesh, false);
+      const surfHits = raycaster.intersectObject(rootGroup.children[0], false);
       if (surfHits.length > 0) {
         const pt = surfHits[0].point;
         if (Math.abs(pt.x) <= BASE_HALF && Math.abs(pt.z) <= BASE_HALF) {
-          return { kind: "sector", region: findOrganicRegionAt(pt.x, pt.z) };
+          return { kind: "sector", basin: findNearestBasins(pt.x, pt.z).primary };
         }
       }
       return { kind: "none" };
@@ -1112,59 +1025,63 @@
 
     renderer.domElement.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      isLeftDragging = true; dragged = false; lastX = e.clientX; lastY = e.clientY;
+      isDragging = true; lastX = e.clientX; lastY = e.clientY;
       stageEl.classList.add("grabbing");
     });
 
     window.addEventListener("pointermove", (e) => {
       if (activePage !== "landing") return;
-      if (isLeftDragging) {
+      if (isDragging) {
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
-        if (Math.hypot(dx, dy) > 4) dragged = true;
         lastX = e.clientX; lastY = e.clientY;
         goalTheta -= dx * 0.0075;
         goalPhi = Math.min(MAX_PHI, Math.max(MIN_PHI, goalPhi - dy * 0.0065));
         return;
       }
-      if (focusedCompanyItem || e.target !== renderer.domElement) {
-        hoveredCompanyItem = null;
-        return;
-      }
+      if (e.target !== renderer.domElement) return;
       const hit = pickScene(e.clientX, e.clientY);
       if (hit.kind === "company") {
-        hoveredCompanyItem = hit.item;
-        telTitleEl.textContent = `${hit.item.node.company.name} (#${hit.item.node.rankInSector})`;
-        telSubEl.textContent = `${hit.item.node.sector.name} · M-Cap ₹${hit.item.node.company.mcapCr.toFixed(2)}L Cr · Click to focus`;
+        revealCompanyHover(hit.item);
       } else if (hit.kind === "sector") {
-        hoveredCompanyItem = null;
-        telTitleEl.textContent = `${hit.region.sector.num}. ${hit.region.sector.name}`;
-        telSubEl.textContent = `₹${hit.region.sector.mcapCr.toFixed(1)}L Cr (${hit.region.sharePct}% base) · Click to focus 15 peaks`;
+        if (hoveredCompanyItem) clearCompanyHover(hoveredCompanyItem);
+        setHoveredBasin(hit.basin);
       } else {
-        hoveredCompanyItem = null;
+        if (hoveredCompanyItem) clearCompanyHover(hoveredCompanyItem);
+        setHoveredBasin(null);
       }
     });
 
-    window.addEventListener("pointerup", (e) => {
-      if (!isLeftDragging) return;
-      isLeftDragging = false;
+    window.addEventListener("pointerup", () => {
+      if (!isDragging) return;
+      isDragging = false;
       stageEl.classList.remove("grabbing");
-      if (!dragged && activePage === "landing" && e.target === renderer.domElement && (e.pointerType !== "mouse" || e.button === 0)) {
-        const hit = pickScene(e.clientX, e.clientY);
-        if (hit.kind === "company") focusCompanyCard(hit.item);
-        else if (hit.kind === "sector") {
-          if (focusedCompanyItem) { closeCompanyPopdownOnly(); refreshTerrainDimming(); }
-          else selectSector(hit.region);
-        } else if (activeRegion || focusedCompanyItem) {
-          clearAllSelection();
-        }
-      }
     });
 
+    // Slight downward scroll moves from 20° isometric view to 45° slightly zoomed-in view;
+    // continued scroll down at outer range triggers Frontier transition
     renderer.domElement.addEventListener("wheel", (e) => {
       e.preventDefault();
       if (activePage !== "landing") return;
-      if (e.deltaY > 0 && goalRadius >= MAX_RADIUS - 0.15 && !focusedCompanyItem) applyRubberBandResistance(e.deltaY);
-      else goalRadius = Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, goalRadius + e.deltaY * 0.015));
+
+      if (e.deltaY > 0) {
+        if (angleScrollShift < 1) {
+          angleScrollShift = Math.min(1, angleScrollShift + e.deltaY * 0.0032);
+          goalPhi = ISO_20_PHI + (ANGLE_45_PHI - ISO_20_PHI) * angleScrollShift;
+          goalRadius = DEFAULT_RADIUS + (ZOOMED_45_RADIUS - DEFAULT_RADIUS) * angleScrollShift;
+          return;
+        }
+        if (goalRadius >= ZOOMED_45_RADIUS - 0.4) {
+          applyRubberBandResistance(e.deltaY);
+          return;
+        }
+      } else if (e.deltaY < 0 && angleScrollShift > 0 && scrollTension <= 0) {
+        angleScrollShift = Math.max(0, angleScrollShift + e.deltaY * 0.0032);
+        goalPhi = ISO_20_PHI + (ANGLE_45_PHI - ISO_20_PHI) * angleScrollShift;
+        goalRadius = DEFAULT_RADIUS + (ZOOMED_45_RADIUS - DEFAULT_RADIUS) * angleScrollShift;
+        return;
+      }
+
+      goalRadius = Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, goalRadius + e.deltaY * 0.015));
     }, { passive: false });
 
     frontierEl.addEventListener("wheel", (e) => {
@@ -1173,7 +1090,15 @@
 
     document.getElementById("btn-jump-frontier").addEventListener("click", transitionToFrontier);
     document.getElementById("btn-return-topo").addEventListener("click", transitionToLanding);
-    document.getElementById("btn-reset-cam").addEventListener("click", () => { clearAllSelection(); goalTheta = 0.68; goalPhi = 1.02; });
+    document.getElementById("btn-reset-cam").addEventListener("click", () => {
+      angleScrollShift = 0;
+      goalTheta = 0.68;
+      goalPhi = ISO_20_PHI;
+      goalRadius = DEFAULT_RADIUS;
+      camGoalTarget.copy(DEFAULT_TARGET);
+      setHoveredBasin(null);
+      if (hoveredCompanyItem) clearCompanyHover(hoveredCompanyItem);
+    });
 
     const btnLabels = document.getElementById("btn-toggle-labels");
     btnLabels.addEventListener("click", () => {
@@ -1241,22 +1166,24 @@
     renderStartups();
 
     // =========================================================================
-    // 6. RENDER LOOP
+    // 6. RENDER LOOP (70% -> 100% ENTRANCE OPACITY & HOVER-ONLY COMPANY NAMES)
     // =========================================================================
     const proj = new THREE.Vector3();
-    function getMaxVisibleCompanyRankForZoom(camRadius) {
-      if (camRadius > 14.5) return 3;
-      if (camRadius > 11.5) return 6;
-      if (camRadius > 9.0) return 10;
-      return 15;
-    }
 
     function animate() {
       requestAnimationFrame(animate);
+
+      if (landingGraphOpacity < 1) {
+        landingGraphOpacity = Math.min(1, landingGraphOpacity + 0.025);
+      }
+
       theta += (goalTheta - theta) * 0.12;
       phi += (goalPhi - phi) * 0.12;
       radius += (goalRadius - radius) * 0.12;
       camTarget.lerp(camGoalTarget, 0.1);
+
+      surfMat.opacity = 0.24 * landingGraphOpacity;
+      wireMat.opacity = 0.72 * landingGraphOpacity;
 
       const safePhi = Math.min(MAX_PHI, Math.max(MIN_PHI, phi));
       camera.position.set(
@@ -1267,21 +1194,20 @@
       camera.lookAt(camTarget);
 
       const w = window.innerWidth, h = window.innerHeight;
-      const focusRegion = focusedCompanyItem ? focusedCompanyItem.node.region : activeRegion;
+      const activeBasin = hoveredCompanyItem ? hoveredCompanyItem.node.basin : hoveredBasin;
 
-      // Sector names + connecting leader lines only show once zoomed in ~12%+ (radius <= 21.5)
+      // Sector labels + leader lines appear only when zoomed in ~12%+ (radius <= 21.8)
       const zoomFade = Math.max(0, Math.min(1, (SECTOR_LABEL_ZOOM_THRESHOLD - radius) / 2.2));
       const zoomedEnoughForSectors = zoomFade > 0.02;
 
       sectorUIItems.forEach(sItem => {
-        const isSelected = focusRegion === sItem.reg;
-        const hideWhenZoomedIntoSector = Boolean(focusRegion && (isSelected || radius < 14.0));
-        const activeByZoom = showLabels && zoomedEnoughForSectors && !hideWhenZoomedIntoSector;
+        const isHovered = activeBasin === sItem.basin;
+        const activeByZoom = showLabels && zoomedEnoughForSectors;
 
         sItem.leaderLine.visible = activeByZoom;
         if (activeByZoom) {
-          const dimmed = Boolean(focusRegion && !isSelected);
-          sItem.leaderMat.opacity = dimmed ? 0.12 : zoomFade * 0.85;
+          const dimmed = Boolean(activeBasin && !isHovered);
+          sItem.leaderMat.opacity = (dimmed ? 0.12 : zoomFade * 0.85) * landingGraphOpacity;
         }
 
         proj.copy(sItem.anchor).project(camera);
@@ -1290,30 +1216,32 @@
         if (vis) {
           sItem.el.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
           sItem.el.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
-          const dimmed = Boolean(focusRegion && !isSelected);
+          const dimmed = Boolean(activeBasin && !isHovered);
           sItem.el.classList.toggle("dimmed", dimmed);
-          sItem.el.style.opacity = dimmed ? "" : zoomFade.toFixed(2);
+          sItem.el.style.opacity = dimmed ? "" : (zoomFade * landingGraphOpacity).toFixed(2);
         }
       });
 
-      const rankCap = getMaxVisibleCompanyRankForZoom(radius);
+      // Company names ONLY appear when their sector is hovered (never otherwise)
       peakUIItems.forEach(item => {
-        const inActiveSector = Boolean(focusRegion && item.node.region === focusRegion);
-        const isFoc = focusedCompanyItem === item;
-        const isHov = hoveredCompanyItem === item;
-        item.stemLine.visible = (inActiveSector && (isFoc || isHov || item.node.rankInSector <= rankCap)) || isFoc || isHov;
+        const showForHoveredSector = Boolean(showLabels && activeBasin && item.node.basin === activeBasin);
+        item.stemLine.visible = showForHoveredSector;
+        if (showForHoveredSector) {
+          item.stemLine.material.opacity = 0.9 * landingGraphOpacity;
+        }
 
-        const shouldShowText = isFoc || isHov || (inActiveSector && item.node.rankInSector <= rankCap);
-        if (!shouldShowText) {
+        if (!showForHoveredSector) {
           item.nodeEl.style.display = "none";
           return;
         }
+
         proj.copy(item.labelAnchor).project(camera);
-        const vis = showLabels && proj.z <= 1;
+        const vis = proj.z <= 1;
         item.nodeEl.style.display = vis ? "flex" : "none";
         if (vis) {
           item.nodeEl.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
           item.nodeEl.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
+          item.nodeEl.style.opacity = String(landingGraphOpacity);
         }
       });
 
