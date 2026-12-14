@@ -13,11 +13,23 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #070a0f;
-      color: #f8fafc;
+      background: #080706;
+      color: #fffbeb;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Full-site subtle warping & extruding background grid */
+    #warp-grid-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+      mix-blend-mode: screen;
+    }
+
     .page-layer {
       position: fixed;
       inset: 0;
@@ -30,34 +42,38 @@
       z-index: 20;
       transform: translateY(100%);
       overflow-y: auto;
-      background: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.12), transparent 45%),
-                  radial-gradient(circle at 85% 20%, rgba(251, 146, 60, 0.12), transparent 45%),
-                  #070a0f;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(251, 191, 36, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(220, 38, 38, 0.07), transparent 45%),
+        rgba(8, 7, 6, 0.94);
     }
+
     #topo-stage { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
     #topo-stage.grabbing { cursor: grabbing; }
     #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 12; }
     .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
     .hud-interactive { pointer-events: auto; }
+
     .glass-panel {
-      background: rgba(11, 16, 26, 0.78);
+      background: rgba(16, 13, 10, 0.78);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.16);
       border-radius: 14px;
     }
     .glass-btn {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
+      background: rgba(20, 16, 12, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      color: #fef3c7;
       border-radius: 9px;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
     }
     .glass-btn:hover, .glass-btn.active {
-      border-color: rgba(251, 146, 60, 0.65);
+      border-color: rgba(251, 146, 60, 0.75);
       color: #ffffff;
-      background: rgba(30, 41, 59, 0.95);
+      background: rgba(38, 28, 18, 0.96);
     }
+
     .sector-tag {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -66,18 +82,20 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(10, 15, 25, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(14, 11, 9, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.24);
       font-size: 11px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #fef3c7;
       white-space: nowrap;
       pointer-events: auto;
       cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
     }
-    .sector-tag.dimmed { opacity: 0.22; }
+    .sector-tag:hover { border-color: rgba(251, 146, 60, 0.78); }
+    .sector-tag.dimmed { opacity: 0.16; }
     .sector-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+
     .peak-node {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -86,32 +104,36 @@
       align-items: center;
       pointer-events: auto;
       z-index: 16;
+      transition: opacity 0.2s ease;
     }
-    .peak-node.dimmed { opacity: 0.2; }
-    .peak-node.is-focused { z-index: 30; opacity: 1; }
+    .peak-node.dimmed { opacity: 0.15; }
+    .peak-node.is-focused { z-index: 35; opacity: 1; }
+
     .peak-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 3px 8px;
       border-radius: 8px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(18, 14, 10, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.26);
       font-size: 10.5px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #fffbeb;
       white-space: nowrap;
       cursor: pointer;
     }
-    .peak-pill-mcap { color: #fb923c; font-size: 10px; }
+    .peak-pill:hover { border-color: rgba(251, 146, 60, 0.78); }
+    .peak-pill-mcap { color: #fbbf24; font-size: 10px; }
+
     .peak-popdown {
       margin-top: 6px;
-      width: 276px;
+      width: 278px;
       padding: 12px;
       border-radius: 12px;
-      background: rgba(9, 13, 22, 0.96);
-      border: 1px solid rgba(251, 146, 60, 0.45);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      background: rgba(12, 10, 8, 0.97);
+      border: 1px solid rgba(251, 146, 60, 0.52);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
     }
     .pop-grid {
       display: grid;
@@ -122,19 +144,21 @@
     .pop-cell {
       padding: 6px 8px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(251, 191, 36, 0.05);
+      border: 1px solid rgba(251, 191, 36, 0.12);
     }
+
     #company-focus-veil {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 15, 0.55);
+      background: rgba(4, 3, 2, 0.5);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
       z-index: 14;
     }
     #company-focus-veil.active { opacity: 1; pointer-events: auto; }
+
     .leadership-ribbon {
       display: grid;
       grid-template-columns: auto minmax(180px, 1.1fr) 2fr auto;
@@ -142,8 +166,8 @@
       align-items: center;
       padding: 16px 18px;
       border-radius: 14px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(20, 16, 12, 0.74);
+      border: 1px solid rgba(251, 191, 36, 0.14);
     }
     @media (max-width: 768px) {
       .leadership-ribbon { grid-template-columns: auto 1fr; }
@@ -156,8 +180,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(45, 212, 191, 0.1);
-      border: 1px solid rgba(45, 212, 191, 0.35);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.35);
     }
     .dev-rail-btn {
       width: 100%;
@@ -167,13 +191,13 @@
       text-align: left;
       padding: 12px 14px;
       border-radius: 12px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(20, 16, 12, 0.74);
+      border: 1px solid rgba(251, 191, 36, 0.14);
       cursor: pointer;
     }
     .dev-rail-btn.active {
-      border-color: rgba(251, 146, 60, 0.65);
-      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(251, 146, 60, 0.72);
+      background: rgba(36, 26, 16, 0.92);
     }
     .startup-capsule {
       display: flex;
@@ -183,12 +207,13 @@
       gap: 12px;
       padding: 14px 16px;
       border-radius: 12px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(20, 16, 12, 0.74);
+      border: 1px solid rgba(251, 191, 36, 0.14);
     }
   </style>
 </head>
 <body>
+  <canvas id="warp-grid-canvas"></canvas>
   <div id="company-focus-veil"></div>
 
   <!-- LANDING: 3D SECTOR TERRAIN -->
@@ -199,20 +224,20 @@
     <div class="hud-layer flex flex-col justify-between p-4 sm:p-6">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <div class="glass-panel px-4 py-3 hud-interactive max-w-md">
-          <div id="tel-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-orange-400 mono">
-            OVERVIEW · CORE SECTORS
+          <div id="tel-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 mono">
+            OVERVIEW · 24 SECTORS
           </div>
           <div id="tel-title" class="text-sm sm:text-base font-extrabold text-white mt-0.5">
-            Click Any Sector to Spotlight Its 15 Peaks
+            Click Any Sector or Peak to Focus
           </div>
-          <div id="tel-sub" class="text-xs text-slate-300 mt-0.5">
-            Left-click drag to orbit · Scroll in to reveal more peaks
+          <div id="tel-sub" class="text-xs text-amber-100/75 mt-0.5">
+            Left-click drag to orbit · Scroll in to reveal all 15 peaks per sector
           </div>
         </div>
 
         <div class="flex items-center gap-2 hud-interactive flex-wrap">
-          <button id="btn-clear-spotlight" type="button" class="glass-btn px-3 py-2 text-xs font-bold mono hidden">
-            Clear Spotlight
+          <button id="btn-clear-focus" type="button" class="glass-btn px-3 py-2 text-xs font-bold mono hidden">
+            Clear Selection
           </button>
           <button id="btn-toggle-labels" type="button" class="glass-btn active px-3 py-2 text-xs font-bold mono">
             Labels: On
@@ -220,18 +245,18 @@
           <button id="btn-reset-cam" type="button" class="glass-btn px-3 py-2 text-xs font-bold mono">
             Reset View
           </button>
-          <button id="btn-jump-frontier" type="button" class="glass-btn px-3.5 py-2 text-xs font-extrabold mono text-orange-300">
+          <button id="btn-jump-frontier" type="button" class="glass-btn px-3.5 py-2 text-xs font-extrabold mono text-amber-300">
             India's Global Edge ↓
           </button>
         </div>
       </div>
 
       <div class="flex flex-col items-center gap-1.5 hud-interactive">
-        <div id="tension-label" class="text-[11px] font-semibold text-slate-300 mono">
+        <div id="tension-label" class="text-[11px] font-semibold text-amber-100/80 mono">
           Zoom Out &amp; Keep Scrolling Down for India's Global Edge ↓
         </div>
         <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden">
-          <div id="tension-fill" class="h-full w-0 bg-gradient-to-r from-teal-400 to-orange-400 transition-all duration-75"></div>
+          <div id="tension-fill" class="h-full w-0 bg-gradient-to-r from-amber-400 to-red-500 transition-all duration-75"></div>
         </div>
       </div>
     </div>
@@ -240,9 +265,9 @@
   <!-- FRONTIER: LEADERSHIP, ROADMAPS & DEEP TECH -->
   <section id="page-frontier" class="page-layer">
     <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12">
-      <div class="flex items-center justify-between gap-4 flex-wrap border-b border-white/10 pb-5">
+      <div class="flex items-center justify-between gap-4 flex-wrap border-b border-amber-400/15 pb-5">
         <div>
-          <div class="text-[11px] font-extrabold uppercase tracking-widest text-teal-300 mono">
+          <div class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 mono">
             INDIA'S FRONTIER &amp; SCALE
           </div>
           <h1 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">
@@ -255,14 +280,14 @@
       </div>
 
       <div class="space-y-4">
-        <div class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mono">
           01 · Global Scale Benchmarks
         </div>
         <div id="leadership-list" class="space-y-3"></div>
       </div>
 
       <div class="space-y-4">
-        <div class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mono">
           02 · Strategic Buildouts
         </div>
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -273,7 +298,7 @@
 
       <div class="space-y-4 pb-8">
         <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-amber-400 mono">
             03 · Deep Tech &amp; Emerging Ventures
           </div>
           <div id="startup-filters" class="flex items-center gap-2 flex-wrap"></div>
@@ -285,6 +310,144 @@
 
   <script src="./data.js"></script>
   <script>
+    // =========================================================================
+    // 1. OPTIMIZED FULL-SITE EXTRUDING & WARPING BACKGROUND GRID
+    // =========================================================================
+    (function initWarpingGrid() {
+      const canvas = document.getElementById("warp-grid-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0, height = 0, dpr = 1;
+
+      const mouse = { x: -9999, y: -9999, active: false };
+      const lag = { x: -9999, y: -9999, vx: 0, vy: 0 };
+
+      const SPACING = 44;
+      const INFLUENCE_RADIUS = 175;
+      const INV_RADIUS = 1 / INFLUENCE_RADIUS;
+      const WARP_STRENGTH = 18;
+      const EXTRUDE_Y = 12;
+
+      let cols = 0, rows = 0;
+      let ptsX = new Float32Array(0);
+      let ptsY = new Float32Array(0);
+      let ptsLift = new Float32Array(0);
+
+      function resizeGrid() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        cols = Math.ceil(width / SPACING) + 2;
+        rows = Math.ceil(height / SPACING) + 2;
+        const count = cols * rows;
+        ptsX = new Float32Array(count);
+        ptsY = new Float32Array(count);
+        ptsLift = new Float32Array(count);
+      }
+      resizeGrid();
+      window.addEventListener("resize", resizeGrid);
+
+      window.addEventListener("pointermove", (e) => {
+        if (!mouse.active) {
+          lag.x = e.clientX;
+          lag.y = e.clientY;
+        }
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      }, { passive: true });
+
+      window.addEventListener("pointerleave", () => {
+        mouse.active = false;
+      });
+
+      function renderGrid() {
+        requestAnimationFrame(renderGrid);
+
+        if (mouse.active) {
+          const stiffness = 0.085;
+          const damping = 0.76;
+          lag.vx = (lag.vx + (mouse.x - lag.x) * stiffness) * damping;
+          lag.vy = (lag.vy + (mouse.y - lag.y) * stiffness) * damping;
+          lag.x += lag.vx;
+          lag.y += lag.vy;
+        }
+
+        // Compute displaced grid vertices once per frame
+        for (let r = 0; r < rows; r++) {
+          const gy = r * SPACING;
+          const rowOffset = r * cols;
+          for (let c = 0; c < cols; c++) {
+            const gx = c * SPACING;
+            const idx = rowOffset + c;
+            if (!mouse.active) {
+              ptsX[idx] = gx;
+              ptsY[idx] = gy;
+              ptsLift[idx] = 0;
+              continue;
+            }
+            const dx = gx - lag.x;
+            const dy = gy - lag.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq >= INFLUENCE_RADIUS * INFLUENCE_RADIUS || distSq < 0.0001) {
+              ptsX[idx] = gx;
+              ptsY[idx] = gy;
+              ptsLift[idx] = 0;
+              continue;
+            }
+            const dist = Math.sqrt(distSq);
+            const t = 1 - dist * INV_RADIUS;
+            const ease = t * t * (3 - 2 * t);
+            const invDist = 1 / dist;
+            ptsX[idx] = gx + dx * invDist * (ease * WARP_STRENGTH);
+            ptsY[idx] = gy + dy * invDist * (ease * WARP_STRENGTH) - ease * EXTRUDE_Y;
+            ptsLift[idx] = ease;
+          }
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.lineWidth = 1;
+
+        for (let r = 0; r < rows; r++) {
+          const rowOffset = r * cols;
+          let maxLift = 0;
+          ctx.beginPath();
+          for (let c = 0; c < cols; c++) {
+            const idx = rowOffset + c;
+            if (ptsLift[idx] > maxLift) maxLift = ptsLift[idx];
+            if (c === 0) ctx.moveTo(ptsX[idx], ptsY[idx]);
+            else ctx.lineTo(ptsX[idx], ptsY[idx]);
+          }
+          ctx.strokeStyle = maxLift > 0.02
+            ? `rgba(251, 191, 36, ${(0.032 + maxLift * 0.065).toFixed(3)})`
+            : "rgba(251, 191, 36, 0.032)";
+          ctx.stroke();
+        }
+
+        for (let c = 0; c < cols; c++) {
+          let maxLift = 0;
+          ctx.beginPath();
+          for (let r = 0; r < rows; r++) {
+            const idx = r * cols + c;
+            if (ptsLift[idx] > maxLift) maxLift = ptsLift[idx];
+            if (r === 0) ctx.moveTo(ptsX[idx], ptsY[idx]);
+            else ctx.lineTo(ptsX[idx], ptsY[idx]);
+          }
+          ctx.strokeStyle = maxLift > 0.02
+            ? `rgba(251, 191, 36, ${(0.032 + maxLift * 0.065).toFixed(3)})`
+            : "rgba(251, 191, 36, 0.032)";
+          ctx.stroke();
+        }
+      }
+      renderGrid();
+    })();
+
+    // =========================================================================
+    // 2. DATA & 24-SECTOR PARTITIONING
+    // =========================================================================
     const DATA = window.INVEST_INDIA_DATA || {};
     const SECTOR_SEEDS = DATA.sectorSeeds || [];
     const LEADERSHIP_METRICS = DATA.leadershipMetrics || [];
@@ -331,8 +494,7 @@
       return out.map((r, index) => ({
         ...r,
         index,
-        sharePct: ((r.sector.mcapCr / total) * 100).toFixed(1),
-        colorObj: new THREE.Color(r.sector.hex || "#38bdf8")
+        sharePct: ((r.sector.mcapCr / total) * 100).toFixed(1)
       }));
     }
 
@@ -353,18 +515,18 @@
     ];
 
     regions.forEach(reg => {
-      const padX = Math.max(0.18, reg.w * 0.14);
-      const padZ = Math.max(0.18, reg.d * 0.14);
-      const halfSpanX = Math.max(0.12, reg.w * 0.5 - padX);
-      const halfSpanZ = Math.max(0.12, reg.d * 0.5 - padZ);
+      const padX = Math.max(0.16, reg.w * 0.14);
+      const padZ = Math.max(0.16, reg.d * 0.14);
+      const halfSpanX = Math.max(0.10, reg.w * 0.5 - padX);
+      const halfSpanZ = Math.max(0.10, reg.d * 0.5 - padZ);
       const top15 = [...reg.sector.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 15);
 
       top15.forEach((co, idx) => {
         const slot = PEAK_SLOTS_15[idx] || { ux: 0, uz: 0 };
         const px = reg.cx + slot.ux * halfSpanX;
         const pz = reg.cz + slot.uz * halfSpanZ;
-        const sharpHeight = Math.max(0.55, Math.pow(co.mcapCr / maxPeakMcap, 0.74) * 5.1);
-        const sigma = Math.max(0.16, Math.min(reg.w, reg.d) * (idx === 0 ? 0.25 : idx < 5 ? 0.17 : 0.12));
+        const sharpHeight = Math.max(0.5, Math.pow(co.mcapCr / maxPeakMcap, 0.74) * 5.0);
+        const sigma = Math.max(0.14, Math.min(reg.w, reg.d) * (idx === 0 ? 0.25 : idx < 5 ? 0.17 : 0.12));
 
         peakNodes.push({
           company: co,
@@ -374,71 +536,92 @@
           x: px,
           z: pz,
           sharpHeight,
-          sigma
+          sigma,
+          cutSq: (sigma * 3.0) * (sigma * 3.0),
+          invTwoSigmaSq: 1 / (2 * sigma * sigma)
         });
       });
     });
 
     function findHardRegionAt(x, z) {
-      for (const r of regions) {
+      for (let i = 0; i < regions.length; i++) {
+        const r = regions[i];
         if (x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) return r;
       }
-      return regions[0];
+      return regions[0] || null;
     }
 
-    function sampleCrispSectorField(x, z) {
-      let wSum = 0, elevAcc = 0, rAcc = 0, gAcc = 0, bAcc = 0;
-      for (const reg of regions) {
+    // Light golden-orange base + short red seam gradient along sector borders
+    const GOLD_BASE = new THREE.Color(0xfbbf24);
+    const GOLD_HIGH = new THREE.Color(0xfb923c);
+    const SEAM_RED  = new THREE.Color(0xdc2626);
+    const scratchColor = new THREE.Color();
+
+    function evaluateTerrain(x, z, outColor) {
+      const hardReg = findHardRegionAt(x, z);
+      let wSum = 0, elevAcc = 0;
+
+      for (let i = 0; i < regions.length; i++) {
+        const reg = regions[i];
         const cx = Math.max(reg.x, Math.min(reg.x + reg.w, x));
         const cz = Math.max(reg.z, Math.min(reg.z + reg.d, z));
         const dEdge = Math.hypot(x - cx, z - cz);
         const weight = Math.exp(-(dEdge * dEdge) / 0.055);
         if (weight < 0.0005) continue;
         wSum += weight;
-        const secBaseLift = 0.32 + (reg.sector.mcapCr / maxSectorMcap) * 1.38;
-        elevAcc += weight * secBaseLift;
-        rAcc += weight * reg.colorObj.r;
-        gAcc += weight * reg.colorObj.g;
-        bAcc += weight * reg.colorObj.b;
+        elevAcc += weight * (0.30 + (reg.sector.mcapCr / maxSectorMcap) * 1.25);
       }
-      const invW = wSum > 0 ? 1 / wSum : 1;
-      return {
-        sectorElevation: elevAcc * invW,
-        color: new THREE.Color(rAcc * invW, gAcc * invW, bAcc * invW)
-      };
-    }
 
-    function evaluateTerrain(x, z) {
-      const hardReg = findHardRegionAt(x, z);
-      const field = sampleCrispSectorField(x, z);
-      const gentleContour = 0.15 * Math.sin(x * 0.62 + z * 0.44) + 0.10 * Math.cos(x * 1.12 - z * 0.88);
-      let mountainHeight = 0, peakBoost = 0;
-
-      for (const p of peakNodes) {
-        const dx = x - p.x, dz = z - p.z;
-        const d2 = dx * dx + dz * dz;
-        const cut = p.sigma * 3.0;
-        if (d2 < cut * cut) {
-          const gauss = Math.exp(-d2 / (2 * p.sigma * p.sigma));
-          const spire = Math.pow(gauss, 1.45);
-          const h = p.sharpHeight * spire;
-          if (h > mountainHeight) mountainHeight = h;
-          peakBoost = Math.max(peakBoost, spire);
+      let edgeFactor = 0;
+      if (hardReg) {
+        const minBorderDist = Math.min(
+          Math.abs(x - hardReg.x),
+          Math.abs(hardReg.x + hardReg.w - x),
+          Math.abs(z - hardReg.z),
+          Math.abs(hardReg.z + hardReg.d - z)
+        );
+        const seamWidth = 0.24;
+        if (minBorderDist < seamWidth) {
+          const t = 1 - minBorderDist / seamWidth;
+          edgeFactor = t * t * 0.68;
         }
       }
 
+      const gentleContour = 0.14 * Math.sin(x * 0.62 + z * 0.44) + 0.09 * Math.cos(x * 1.12 - z * 0.88);
+      let mountainHeight = 0, peakBoost = 0;
+
+      for (let i = 0; i < peakNodes.length; i++) {
+        const p = peakNodes[i];
+        const dx = x - p.x, dz = z - p.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < p.cutSq) {
+          const gauss = Math.exp(-d2 * p.invTwoSigmaSq);
+          const spire = Math.pow(gauss, 1.45);
+          const h = p.sharpHeight * spire;
+          if (h > mountainHeight) mountainHeight = h;
+          if (spire > peakBoost) peakBoost = spire;
+        }
+      }
+
+      const c = outColor || scratchColor;
+      c.copy(GOLD_BASE).lerp(GOLD_HIGH, 0.35);
+      if (edgeFactor > 0.001) c.lerp(SEAM_RED, edgeFactor);
+      else if (peakBoost > 0.06) c.lerp(GOLD_HIGH, peakBoost * 0.55);
+
       return {
-        y: Math.max(0.16, field.sectorElevation + gentleContour + mountainHeight),
-        baseColor: field.color,
+        y: Math.max(0.16, (wSum > 0 ? elevAcc / wSum : 0.4) + gentleContour + mountainHeight),
         peakBoost,
         regionIndex: hardReg ? hardReg.index : 0
       };
     }
 
+    // =========================================================================
+    // 3. THREE.JS SCENE (NO SPOTLIGHT, DIM ONLY WHEN CLICKED)
+    // =========================================================================
     const stageEl = document.getElementById("topo-stage");
     const labelsLayerEl = document.getElementById("labels-layer");
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070a0f, 0.013);
+    scene.fog = new THREE.FogExp2(0x080706, 0.012);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
     const DEFAULT_TARGET = new THREE.Vector3(0, 1.75, 0);
@@ -457,7 +640,7 @@
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    const GRID = 140;
+    const GRID = 160;
     const stride = GRID + 1;
     const vertCount = stride * stride;
     const positions = new Float32Array(vertCount * 3);
@@ -465,25 +648,23 @@
     const dynamicColors = new Float32Array(vertCount * 3);
     const vertexRegionIdx = new Uint8Array(vertCount);
     const vertexPeakBoost = new Float32Array(vertCount);
-    const warmTip = new THREE.Color(0xfb923c);
+    const tempColor = new THREE.Color();
 
     for (let iz = 0; iz <= GRID; iz++) {
       const z = -BASE_HALF + (iz / GRID) * BASE_SIZE;
       for (let ix = 0; ix <= GRID; ix++) {
         const x = -BASE_HALF + (ix / GRID) * BASE_SIZE;
         const idx = iz * stride + ix;
-        const sample = evaluateTerrain(x, z);
+        const sample = evaluateTerrain(x, z, tempColor);
         positions[idx * 3] = x;
         positions[idx * 3 + 1] = sample.y;
         positions[idx * 3 + 2] = z;
         vertexRegionIdx[idx] = sample.regionIndex;
         vertexPeakBoost[idx] = sample.peakBoost;
 
-        const c = sample.baseColor.clone();
-        if (sample.peakBoost > 0.08) c.lerp(warmTip, sample.peakBoost * 0.45);
-        baseColors[idx * 3] = dynamicColors[idx * 3] = c.r;
-        baseColors[idx * 3 + 1] = dynamicColors[idx * 3 + 1] = c.g;
-        baseColors[idx * 3 + 2] = dynamicColors[idx * 3 + 2] = c.b;
+        baseColors[idx * 3] = dynamicColors[idx * 3] = tempColor.r;
+        baseColors[idx * 3 + 1] = dynamicColors[idx * 3 + 1] = tempColor.g;
+        baseColors[idx * 3 + 2] = dynamicColors[idx * 3 + 2] = tempColor.b;
       }
     }
 
@@ -500,9 +681,10 @@
     }
     surfGeo.setIndex(triIndices);
     surfGeo.computeVertexNormals();
-    rootGroup.add(new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({
-      vertexColors: true, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
-    })));
+    const terrainMesh = new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
+    }));
+    rootGroup.add(terrainMesh);
 
     const quadIndices = [];
     for (let iz = 0; iz <= GRID; iz++) {
@@ -516,53 +698,33 @@
     quadGeo.setAttribute("color", surfColorAttr);
     quadGeo.setIndex(quadIndices);
     rootGroup.add(new THREE.LineSegments(quadGeo, new THREE.LineBasicMaterial({
-      vertexColors: true, transparent: true, opacity: 0.62
+      vertexColors: true, transparent: true, opacity: 0.66
     })));
 
     const corners = [[-BASE_HALF, -BASE_HALF], [BASE_HALF, -BASE_HALF], [BASE_HALF, BASE_HALF], [-BASE_HALF, BASE_HALF]];
     const baseLoop = corners.map(([x, z]) => new THREE.Vector3(x, 0, z));
     baseLoop.push(baseLoop[0].clone());
-    rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(baseLoop), new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.6 })));
+    rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(baseLoop), new THREE.LineBasicMaterial({ color: 0x78350f, transparent: true, opacity: 0.55 })));
     corners.forEach(([x, z]) => {
       const topY = evaluateTerrain(x, z).y;
-      rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, topY, z)]), new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.55 })));
+      rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, topY, z)]), new THREE.LineBasicMaterial({ color: 0x78350f, transparent: true, opacity: 0.5 })));
     });
 
     const sectorBorderLines = [];
     regions.forEach(reg => {
       const steps = 20, pts = [];
       const x0 = reg.x, x1 = reg.x + reg.w, z0 = reg.z, z1 = reg.z + reg.d;
-      for (let i = 0; i <= steps; i++) { const px = x0 + (x1 - x0) * (i / steps); pts.push(new THREE.Vector3(px, evaluateTerrain(px, z0).y + 0.025, z0)); }
-      for (let i = 1; i <= steps; i++) { const pz = z0 + (z1 - z0) * (i / steps); pts.push(new THREE.Vector3(x1, evaluateTerrain(x1, pz).y + 0.025, pz)); }
-      for (let i = 1; i <= steps; i++) { const px = x1 - (x1 - x0) * (i / steps); pts.push(new THREE.Vector3(px, evaluateTerrain(px, z1).y + 0.025, z1)); }
-      for (let i = 1; i <= steps; i++) { const pz = z1 - (z1 - z0) * (i / steps); pts.push(new THREE.Vector3(x0, evaluateTerrain(x0, pz).y + 0.025, pz)); }
-      const mat = new THREE.LineBasicMaterial({ color: reg.colorObj, transparent: true, opacity: 0.45 });
+      for (let i = 0; i <= steps; i++) { const px = x0 + (x1 - x0) * (i / steps); pts.push(new THREE.Vector3(px, evaluateTerrain(px, z0).y + 0.02, z0)); }
+      for (let i = 1; i <= steps; i++) { const pz = z0 + (z1 - z0) * (i / steps); pts.push(new THREE.Vector3(x1, evaluateTerrain(x1, pz).y + 0.02, pz)); }
+      for (let i = 1; i <= steps; i++) { const px = x1 - (x1 - x0) * (i / steps); pts.push(new THREE.Vector3(px, evaluateTerrain(px, z1).y + 0.02, z1)); }
+      for (let i = 1; i <= steps; i++) { const pz = z1 - (z1 - z0) * (i / steps); pts.push(new THREE.Vector3(x0, evaluateTerrain(x0, pz).y + 0.02, pz)); }
+      const mat = new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.34 });
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
       rootGroup.add(line);
       sectorBorderLines.push({ reg, line, mat });
     });
 
-    const spotlightGroup = new THREE.Group();
-    spotlightGroup.visible = false;
-    rootGroup.add(spotlightGroup);
-
-    const coneGeo = new THREE.ConeGeometry(1, 1, 32, 1, true);
-    coneGeo.translate(0, -0.5, 0);
-    const coneMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.065, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
-    });
-    const spotlightCone = new THREE.Mesh(coneGeo, coneMat);
-    spotlightGroup.add(spotlightCone);
-
-    const poolGeo = new THREE.RingGeometry(0.01, 1, 36);
-    poolGeo.rotateX(-Math.PI / 2);
-    const poolMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
-    });
-    const spotlightPool = new THREE.Mesh(poolGeo, poolMat);
-    spotlightGroup.add(spotlightPool);
-
-    let spotlightRegion = null;
+    let activeRegion = null;
     let focusedCompanyItem = null;
     let hoveredCompanyItem = null;
     let showLabels = true;
@@ -575,10 +737,10 @@
       const centerH = evaluateTerrain(reg.cx, reg.cz).y;
       const el = document.createElement("div");
       el.className = "sector-tag";
-      el.innerHTML = `<span class="sector-dot" style="background:${reg.sector.hex}; box-shadow:0 0 8px ${reg.sector.hex};"></span><span class="sector-tag-name">${reg.sector.name}</span>`;
+      el.innerHTML = `<span class="sector-dot" style="background:#fbbf24; box-shadow:0 0 6px #fb923c;"></span><span class="sector-tag-name">${reg.sector.name}</span>`;
       labelsLayerEl.appendChild(el);
       const item = { reg, anchor: new THREE.Vector3(reg.cx, centerH + 0.55, reg.cz), el };
-      el.addEventListener("click", (ev) => { ev.stopPropagation(); activateSectorSpotlight(reg); });
+      el.addEventListener("click", (ev) => { ev.stopPropagation(); selectSector(reg); });
       sectorUIItems.push(item);
     });
 
@@ -587,7 +749,7 @@
       const stemH = p.rankInSector === 1 ? 0.78 : p.rankInSector <= 5 ? 0.58 : 0.42;
       const stemLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p.x, summitY, p.z), new THREE.Vector3(p.x, summitY + stemH, p.z)]),
-        new THREE.LineBasicMaterial({ color: p.rankInSector === 1 ? 0xfb923c : 0x5eead4, transparent: true, opacity: 0.9 })
+        new THREE.LineBasicMaterial({ color: p.rankInSector === 1 ? 0xfb923c : 0xfbbf24, transparent: true, opacity: 0.9 })
       );
       stemLine.visible = false;
       rootGroup.add(stemLine);
@@ -617,62 +779,51 @@
       hitMesh.userData = { item };
       pillEl.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        if (focusedCompanyItem === item) unfocusCompanyCard();
+        if (focusedCompanyItem === item) clearAllSelection();
         else focusCompanyCard(item);
       });
       peakUIItems.push(item);
     });
 
-    function refreshTerrainSpotlightShading() {
-      const hasSpot = Boolean(spotlightRegion);
-      const spotIdx = hasSpot ? spotlightRegion.index : -1;
+    function refreshTerrainDimming() {
+      const targetRegion = focusedCompanyItem ? focusedCompanyItem.node.region : activeRegion;
+      const hasSelection = Boolean(targetRegion);
+      const selIdx = hasSelection ? targetRegion.index : -1;
 
       for (let i = 0; i < vertCount; i++) {
-        const r = baseColors[i * 3], g = baseColors[i * 3 + 1], b = baseColors[i * 3 + 2];
-        if (!hasSpot) {
-          dynamicColors[i * 3] = r; dynamicColors[i * 3 + 1] = g; dynamicColors[i * 3 + 2] = b;
-        } else if (vertexRegionIdx[i] === spotIdx) {
-          const lift = 1.15 + vertexPeakBoost[i] * 0.18;
-          dynamicColors[i * 3] = Math.min(1, r * lift);
-          dynamicColors[i * 3 + 1] = Math.min(1, g * lift);
-          dynamicColors[i * 3 + 2] = Math.min(1, b * lift);
+        const i3 = i * 3;
+        const r = baseColors[i3], g = baseColors[i3 + 1], b = baseColors[i3 + 2];
+        if (!hasSelection) {
+          dynamicColors[i3] = r;
+          dynamicColors[i3 + 1] = g;
+          dynamicColors[i3 + 2] = b;
+        } else if (vertexRegionIdx[i] === selIdx) {
+          const lift = 1.08 + vertexPeakBoost[i] * 0.14;
+          dynamicColors[i3] = Math.min(1, r * lift);
+          dynamicColors[i3 + 1] = Math.min(1, g * lift);
+          dynamicColors[i3 + 2] = Math.min(1, b * lift);
         } else {
-          dynamicColors[i * 3] = r * 0.14;
-          dynamicColors[i * 3 + 1] = g * 0.14;
-          dynamicColors[i * 3 + 2] = b * 0.14;
+          dynamicColors[i3] = r * 0.18;
+          dynamicColors[i3 + 1] = g * 0.18;
+          dynamicColors[i3 + 2] = b * 0.18;
         }
       }
       surfColorAttr.needsUpdate = true;
 
       sectorBorderLines.forEach(({ reg, mat }) => {
-        if (!hasSpot) mat.opacity = 0.45;
-        else if (reg === spotlightRegion) mat.opacity = 0.92;
-        else mat.opacity = 0.07;
+        if (!hasSelection) mat.opacity = 0.34;
+        else if (reg === targetRegion) mat.opacity = 0.72;
+        else mat.opacity = 0.08;
       });
-
-      if (hasSpot) {
-        const rSpan = Math.max(spotlightRegion.w, spotlightRegion.d) * 0.62;
-        const baseH = evaluateTerrain(spotlightRegion.cx, spotlightRegion.cz).y;
-        spotlightGroup.visible = true;
-        spotlightCone.position.set(spotlightRegion.cx, baseH + 8.5, spotlightRegion.cz);
-        spotlightCone.scale.set(rSpan * 1.35, 8.8, rSpan * 1.35);
-        coneMat.color.copy(spotlightRegion.colorObj).lerp(new THREE.Color(0xffffff), 0.35);
-
-        spotlightPool.position.set(spotlightRegion.cx, baseH + 0.08, spotlightRegion.cz);
-        spotlightPool.scale.set(rSpan * 1.15, rSpan * 1.15, 1);
-        poolMat.color.copy(spotlightRegion.colorObj).lerp(new THREE.Color(0xffffff), 0.4);
-      } else {
-        spotlightGroup.visible = false;
-      }
     }
 
-    const btnClearSpotlight = document.getElementById("btn-clear-spotlight");
+    const btnClearFocus = document.getElementById("btn-clear-focus");
     const telKickerEl = document.getElementById("tel-kicker");
     const telTitleEl = document.getElementById("tel-title");
     const telSubEl = document.getElementById("tel-sub");
     const companyVeilEl = document.getElementById("company-focus-veil");
 
-    function unfocusCompanyCard() {
+    function closeCompanyPopdownOnly() {
       focusedCompanyItem = null;
       companyVeilEl.classList.remove("active");
       peakUIItems.forEach(it => {
@@ -682,9 +833,13 @@
     }
 
     function focusCompanyCard(item) {
-      unfocusCompanyCard();
+      closeCompanyPopdownOnly();
+      activeRegion = item.node.region;
       focusedCompanyItem = item;
+      refreshTerrainDimming();
+
       companyVeilEl.classList.add("active");
+      btnClearFocus.classList.remove("hidden");
       camGoalTarget.copy(item.summitPos).add(new THREE.Vector3(0, 0.35, 0));
       goalRadius = Math.min(goalRadius, 7.6);
 
@@ -692,64 +847,79 @@
       item.nodeEl.classList.add("is-focused");
 
       const c = item.node.company, s = item.node.sector;
+      telKickerEl.textContent = `${s.name.toUpperCase()} · PEAK #${item.node.rankInSector}`;
+      telTitleEl.textContent = `${c.name} (${c.ticker})`;
+      telSubEl.textContent = `Market Cap ₹${c.mcapCr.toFixed(2)}L Cr · P/E ${c.pe} · ROE ${c.roe}`;
+
       const pop = document.createElement("div");
       pop.className = "peak-popdown";
       pop.innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-white/10">
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-amber-400/15">
           <div>
-            <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-orange-400 mono">${s.name} · RANK #${item.node.rankInSector} OF 15</div>
-            <div class="text-xs font-bold text-slate-300 mono mt-0.5">${c.ticker} · ${item.node.region.sharePct}% Sector Base</div>
+            <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-amber-400 mono">${s.name} · RANK #${item.node.rankInSector} OF 15</div>
+            <div class="text-xs font-bold text-amber-100/80 mono mt-0.5">${c.ticker} · ${item.node.region.sharePct}% Sector Base</div>
           </div>
           <button type="button" class="glass-btn px-2 py-0.5 text-[10px] font-bold mono" data-close-pop>✕</button>
         </div>
         <div class="pop-grid">
-          <div class="pop-cell"><div class="text-[9px] uppercase text-slate-400">Market Cap</div><div class="text-xs font-extrabold text-orange-400 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
-          <div class="pop-cell"><div class="text-[9px] uppercase text-slate-400">Valuation P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
-          <div class="pop-cell"><div class="text-[9px] uppercase text-slate-400">Revenue YoY</div><div class="text-[11px] font-bold text-slate-100 mono">${c.rev}</div></div>
-          <div class="pop-cell"><div class="text-[9px] uppercase text-slate-400">PAT YoY</div><div class="text-[11px] font-bold text-teal-300 mono">${c.pat}</div></div>
+          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Market Cap</div><div class="text-xs font-extrabold text-amber-400 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
+          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Valuation P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
+          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Revenue YoY</div><div class="text-[11px] font-bold text-amber-50 mono">${c.rev}</div></div>
+          <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">PAT YoY</div><div class="text-[11px] font-bold text-orange-300 mono">${c.pat}</div></div>
         </div>
-        <div class="mt-2 flex items-center justify-between text-[10px] mono text-slate-300 bg-white/[0.03] px-2.5 py-1.5 rounded-md border border-white/10">
-          <span>Return on Equity (ROE)</span><strong class="text-orange-300">${c.roe}</strong>
+        <div class="mt-2 flex items-center justify-between text-[10px] mono text-amber-100/80 bg-amber-400/[0.05] px-2.5 py-1.5 rounded-md border border-amber-400/15">
+          <span>Return on Equity (ROE)</span><strong class="text-amber-300">${c.roe}</strong>
         </div>
-        <p class="text-[11px] text-slate-300 leading-relaxed mt-2">${c.thesis}</p>
+        <p class="text-[11px] text-amber-100/80 leading-relaxed mt-2">${c.thesis}</p>
       `;
       pop.addEventListener("click", ev => ev.stopPropagation());
-      pop.querySelector("[data-close-pop]").addEventListener("click", unfocusCompanyCard);
+      pop.querySelector("[data-close-pop]").addEventListener("click", () => {
+        closeCompanyPopdownOnly();
+        refreshTerrainDimming();
+      });
       item.nodeEl.appendChild(pop);
       item.popdownEl = pop;
     }
 
-    companyVeilEl.addEventListener("click", unfocusCompanyCard);
+    companyVeilEl.addEventListener("click", () => {
+      closeCompanyPopdownOnly();
+      refreshTerrainDimming();
+    });
 
-    function activateSectorSpotlight(reg) {
-      unfocusCompanyCard();
-      spotlightRegion = reg;
-      refreshTerrainSpotlightShading();
+    function selectSector(reg) {
+      closeCompanyPopdownOnly();
+      activeRegion = reg;
+      refreshTerrainDimming();
+
       const centerH = evaluateTerrain(reg.cx, reg.cz).y;
       camGoalTarget.set(reg.cx, centerH * 0.75 + 0.6, reg.cz);
       goalRadius = 11.2;
 
-      btnClearSpotlight.classList.remove("hidden");
-      telKickerEl.textContent = `SECTOR SPOTLIGHT · ${reg.sector.num}`;
+      btnClearFocus.classList.remove("hidden");
+      telKickerEl.textContent = `SECTOR FOCUS · ${reg.sector.num}`;
       telTitleEl.textContent = `${reg.sector.name} (₹${reg.sector.mcapCr.toFixed(1)}L Cr)`;
       telSubEl.textContent = `15 company peaks active · Scroll in to reveal all 15 · Click peak for card`;
     }
 
-    function clearSectorSpotlight() {
-      unfocusCompanyCard();
-      spotlightRegion = null;
-      refreshTerrainSpotlightShading();
+    function clearAllSelection() {
+      closeCompanyPopdownOnly();
+      activeRegion = null;
+      refreshTerrainDimming();
+
       camGoalTarget.copy(DEFAULT_TARGET);
       goalRadius = 24.5;
 
-      btnClearSpotlight.classList.add("hidden");
-      telKickerEl.textContent = "OVERVIEW · CORE SECTORS";
-      telTitleEl.textContent = "Click Any Sector to Spotlight Its 15 Peaks";
-      telSubEl.textContent = "Left-click drag to orbit · Scroll in to reveal more peaks";
+      btnClearFocus.classList.add("hidden");
+      telKickerEl.textContent = "OVERVIEW · 24 SECTORS";
+      telTitleEl.textContent = "Click Any Sector or Peak to Focus";
+      telSubEl.textContent = "Left-click drag to orbit · Scroll in to reveal all 15 peaks per sector";
     }
 
-    btnClearSpotlight.addEventListener("click", clearSectorSpotlight);
+    btnClearFocus.addEventListener("click", clearAllSelection);
 
+    // =========================================================================
+    // 4. CAMERA ORBIT, ACCURATE MESH RAYCASTING & RUBBER-BAND TRANSITION
+    // =========================================================================
     let isLeftDragging = false, dragged = false, lastX = 0, lastY = 0;
     let activePage = "landing", scrollTension = 0, tensionDecayTimer = null;
     const landingEl = document.getElementById("page-landing");
@@ -759,7 +929,7 @@
 
     function transitionToFrontier() {
       if (activePage === "frontier") return;
-      unfocusCompanyCard();
+      closeCompanyPopdownOnly();
       activePage = "frontier";
       scrollTension = 0;
       tensionFillEl.style.width = "0%";
@@ -813,8 +983,6 @@
 
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
-    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.0);
-    const planePt = new THREE.Vector3();
 
     function pickScene(clientX, clientY) {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -822,18 +990,19 @@
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
 
-      if (spotlightRegion) {
-        const activeMeshes = peakUIItems
-          .filter(it => it.node.region === spotlightRegion && it.nodeEl.style.display !== "none")
-          .map(it => it.hitMesh);
-        const pHits = raycaster.intersectObjects(activeMeshes, false);
-        if (pHits.length > 0 && pHits[0].object.userData?.item) {
-          return { kind: "company", item: pHits[0].object.userData.item };
-        }
+      const candidateMeshes = activeRegion
+        ? peakUIItems.filter(it => it.node.region === activeRegion && it.nodeEl.style.display !== "none").map(it => it.hitMesh)
+        : peakHitMeshes;
+      const pHits = raycaster.intersectObjects(candidateMeshes, false);
+      if (pHits.length > 0 && pHits[0].object.userData?.item) {
+        return { kind: "company", item: pHits[0].object.userData.item };
       }
-      if (raycaster.ray.intersectPlane(groundPlane, planePt)) {
-        if (Math.abs(planePt.x) <= BASE_HALF && Math.abs(planePt.z) <= BASE_HALF) {
-          return { kind: "sector", region: findHardRegionAt(planePt.x, planePt.z) };
+
+      const surfHits = raycaster.intersectObject(terrainMesh, false);
+      if (surfHits.length > 0) {
+        const pt = surfHits[0].point;
+        if (Math.abs(pt.x) <= BASE_HALF && Math.abs(pt.z) <= BASE_HALF) {
+          return { kind: "sector", region: findHardRegionAt(pt.x, pt.z) };
         }
       }
       return { kind: "none" };
@@ -855,15 +1024,19 @@
         goalPhi = Math.min(MAX_PHI, Math.max(MIN_PHI, goalPhi - dy * 0.0065));
         return;
       }
+      if (focusedCompanyItem || e.target !== renderer.domElement) {
+        hoveredCompanyItem = null;
+        return;
+      }
       const hit = pickScene(e.clientX, e.clientY);
       if (hit.kind === "company") {
         hoveredCompanyItem = hit.item;
         telTitleEl.textContent = `${hit.item.node.company.name} (#${hit.item.node.rankInSector})`;
-        telSubEl.textContent = `${hit.item.node.sector.name} · M-Cap ₹${hit.item.node.company.mcapCr.toFixed(2)}L Cr · Click to inspect`;
+        telSubEl.textContent = `${hit.item.node.sector.name} · M-Cap ₹${hit.item.node.company.mcapCr.toFixed(2)}L Cr · Click to focus`;
       } else if (hit.kind === "sector") {
         hoveredCompanyItem = null;
         telTitleEl.textContent = `${hit.region.sector.num}. ${hit.region.sector.name}`;
-        telSubEl.textContent = `₹${hit.region.sector.mcapCr.toFixed(1)}L Cr (${hit.region.sharePct}% base) · Click to spotlight 15 peaks`;
+        telSubEl.textContent = `₹${hit.region.sector.mcapCr.toFixed(1)}L Cr (${hit.region.sharePct}% base) · Click to focus 15 peaks`;
       } else {
         hoveredCompanyItem = null;
       }
@@ -873,14 +1046,14 @@
       if (!isLeftDragging) return;
       isLeftDragging = false;
       stageEl.classList.remove("grabbing");
-      if (!dragged && activePage === "landing" && (e.pointerType !== "mouse" || e.button === 0)) {
+      if (!dragged && activePage === "landing" && e.target === renderer.domElement && (e.pointerType !== "mouse" || e.button === 0)) {
         const hit = pickScene(e.clientX, e.clientY);
         if (hit.kind === "company") focusCompanyCard(hit.item);
         else if (hit.kind === "sector") {
-          if (focusedCompanyItem) unfocusCompanyCard();
-          else activateSectorSpotlight(hit.region);
-        } else if (spotlightRegion) {
-          clearSectorSpotlight();
+          if (focusedCompanyItem) { closeCompanyPopdownOnly(); refreshTerrainDimming(); }
+          else selectSector(hit.region);
+        } else if (activeRegion || focusedCompanyItem) {
+          clearAllSelection();
         }
       }
     });
@@ -898,7 +1071,7 @@
 
     document.getElementById("btn-jump-frontier").addEventListener("click", transitionToFrontier);
     document.getElementById("btn-return-topo").addEventListener("click", transitionToLanding);
-    document.getElementById("btn-reset-cam").addEventListener("click", () => { clearSectorSpotlight(); goalTheta = 0.68; goalPhi = 1.02; });
+    document.getElementById("btn-reset-cam").addEventListener("click", () => { clearAllSelection(); goalTheta = 0.68; goalPhi = 1.02; });
 
     const btnLabels = document.getElementById("btn-toggle-labels");
     btnLabels.addEventListener("click", () => {
@@ -907,12 +1080,15 @@
       btnLabels.classList.toggle("active", showLabels);
     });
 
+    // =========================================================================
+    // 5. FRONTIER SECTION RENDERING
+    // =========================================================================
     document.getElementById("leadership-list").innerHTML = LEADERSHIP_METRICS.map(m => `
       <div class="leadership-ribbon">
-        <div class="rank-halo"><span class="text-lg font-extrabold text-teal-300 mono">${m.rank}</span><span class="text-[8px] uppercase tracking-widest text-slate-400 mono">WORLD</span></div>
+        <div class="rank-halo"><span class="text-lg font-extrabold text-amber-300 mono">${m.rank}</span><span class="text-[8px] uppercase tracking-widest text-amber-200/60 mono">WORLD</span></div>
         <div><div class="text-base sm:text-lg font-extrabold text-white">${m.metric}</div><div class="text-xs font-bold text-orange-400 mono mt-0.5">${m.stat}</div></div>
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${m.detail}</p>
-        <div class="hidden md:block text-right mono text-xs text-teal-300">VERIFIED SCALE ↗</div>
+        <p class="text-xs sm:text-sm text-amber-100/80 leading-relaxed">${m.detail}</p>
+        <div class="hidden md:block text-right mono text-xs text-amber-300">VERIFIED SCALE ↗</div>
       </div>
     `).join("");
 
@@ -922,7 +1098,7 @@
       const current = INDIA_DEVELOPING.find(d => d.id === activeDevId) || INDIA_DEVELOPING[0];
       document.getElementById("dev-rail").innerHTML = INDIA_DEVELOPING.map((d, i) => `
         <button type="button" class="dev-rail-btn ${d.id === current.id ? "active" : ""}" data-dev="${d.id}">
-          <div><div class="text-[10px] font-bold uppercase tracking-widest text-teal-300 mono">0${i + 1} · ${d.tag}</div><div class="text-sm font-extrabold text-white mt-0.5">${d.title}</div></div>
+          <div><div class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mono">0${i + 1} · ${d.tag}</div><div class="text-sm font-extrabold text-white mt-0.5">${d.title}</div></div>
           <span class="text-xs text-orange-400 mono">→</span>
         </button>
       `).join("");
@@ -930,14 +1106,14 @@
         <div>
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="px-2.5 py-1 rounded-md bg-orange-500/15 border border-orange-500/40 text-[10px] font-extrabold text-orange-300 mono">${current.tag}</span>
-            <span class="text-xs font-bold text-teal-300 mono">${current.horizon}</span>
+            <span class="text-xs font-bold text-amber-300 mono">${current.horizon}</span>
           </div>
           <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-3">${current.title}</h3>
-          <p class="text-sm text-slate-300 leading-relaxed mt-2.5">${current.summary}</p>
+          <p class="text-sm text-amber-100/80 leading-relaxed mt-2.5">${current.summary}</p>
         </div>
-        <div class="space-y-2.5 pt-4 border-t border-white/10">
+        <div class="space-y-2.5 pt-4 border-t border-amber-400/15">
           <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mono">Key Engineering Milestones</div>
-          ${current.milestones.map(m => `<div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span><span>${m}</span></div>`).join("")}
+          ${current.milestones.map(m => `<div class="flex items-center gap-2.5 text-xs sm:text-sm text-amber-50"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span><span>${m}</span></div>`).join("")}
         </div>
       `;
       document.querySelectorAll("[data-dev]").forEach(btn => btn.addEventListener("click", () => { activeDevId = btn.dataset.dev; renderDevStage(); }));
@@ -952,16 +1128,19 @@
       document.getElementById("startup-stream").innerHTML = list.map(s => `
         <div class="startup-capsule">
           <div class="flex items-center gap-3.5">
-            <span class="px-3 py-1 rounded-full bg-teal-400/10 border border-teal-400/35 text-[10px] font-extrabold text-teal-300 mono">${s.domain.toUpperCase()}</span>
-            <div><span class="text-sm sm:text-base font-extrabold text-white">${s.name}</span><span class="text-xs text-slate-400 mono ml-2">· ${s.hub}</span></div>
+            <span class="px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/35 text-[10px] font-extrabold text-amber-300 mono">${s.domain.toUpperCase()}</span>
+            <div><span class="text-sm sm:text-base font-extrabold text-white">${s.name}</span><span class="text-xs text-amber-200/60 mono ml-2">· ${s.hub}</span></div>
           </div>
-          <div class="text-xs sm:text-sm text-slate-200 font-medium">${s.tech}</div>
+          <div class="text-xs sm:text-sm text-amber-50 font-medium">${s.tech}</div>
         </div>
       `).join("");
       document.querySelectorAll("[data-sdom]").forEach(btn => btn.addEventListener("click", () => { activeStartupDomain = btn.dataset.sdom; renderStartups(); }));
     }
     renderStartups();
 
+    // =========================================================================
+    // 6. RENDER LOOP
+    // =========================================================================
     const proj = new THREE.Vector3();
     function getMaxVisibleCompanyRankForZoom(camRadius) {
       if (camRadius > 14.5) return 3;
@@ -986,30 +1165,35 @@
       camera.lookAt(camTarget);
 
       const w = window.innerWidth, h = window.innerHeight;
+      const focusRegion = focusedCompanyItem ? focusedCompanyItem.node.region : activeRegion;
 
       sectorUIItems.forEach(sItem => {
-        const isSpot = spotlightRegion === sItem.reg;
-        const hideWhenZoomedIntoSector = Boolean(spotlightRegion && (isSpot || radius < 14.0));
+        const isSelected = focusRegion === sItem.reg;
+        const hideWhenZoomedIntoSector = Boolean(focusRegion && (isSelected || radius < 14.0));
         proj.copy(sItem.anchor).project(camera);
         const vis = showLabels && proj.z <= 1 && !hideWhenZoomedIntoSector;
         sItem.el.style.display = vis ? "flex" : "none";
         if (vis) {
           sItem.el.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
           sItem.el.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
-          sItem.el.classList.toggle("dimmed", Boolean(spotlightRegion && !isSpot));
+          sItem.el.classList.toggle("dimmed", Boolean(focusRegion && !isSelected));
         }
       });
 
       const rankCap = getMaxVisibleCompanyRankForZoom(radius);
       peakUIItems.forEach(item => {
-        const inActiveSector = Boolean(spotlightRegion && item.node.region === spotlightRegion);
+        const inActiveSector = Boolean(focusRegion && item.node.region === focusRegion);
         const isFoc = focusedCompanyItem === item;
         const isHov = hoveredCompanyItem === item;
-        item.stemLine.visible = inActiveSector && (isFoc || isHov || item.node.rankInSector <= rankCap);
+        item.stemLine.visible = (inActiveSector && (isFoc || isHov || item.node.rankInSector <= rankCap)) || isFoc || isHov;
 
-        if (!inActiveSector) { item.nodeEl.style.display = "none"; return; }
+        const shouldShowPill = isFoc || isHov || (inActiveSector && item.node.rankInSector <= rankCap);
+        if (!shouldShowPill) {
+          item.nodeEl.style.display = "none";
+          return;
+        }
         proj.copy(item.labelAnchor).project(camera);
-        const vis = showLabels && proj.z <= 1 && (isFoc || isHov || item.node.rankInSector <= rankCap);
+        const vis = showLabels && proj.z <= 1;
         item.nodeEl.style.display = vis ? "flex" : "none";
         if (vis) {
           item.nodeEl.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
