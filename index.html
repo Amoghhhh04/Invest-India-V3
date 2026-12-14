@@ -35,7 +35,6 @@
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-    /* Topographic hero section */
     #topo-section {
       position: relative;
       width: 100%;
@@ -117,7 +116,7 @@
       box-shadow: 0 0 18px rgba(232, 195, 126, 0.28);
     }
 
-    /* Clickable floating company text: zero tile/box styling */
+    /* Clickable floating company text: remains un-tiled */
     .peak-node {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -155,33 +154,35 @@
       font-weight: 600;
     }
 
-    /* Tile-free floating dropdown text below clicked company */
-    .peak-dropdown-text {
-      margin-top: 4px;
-      max-width: 260px;
-      text-align: center;
+    /* 15% frosted glass info tile revealed when company name is clicked */
+    .peak-dropdown-tile {
+      margin-top: 6px;
+      width: 264px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      text-align: left;
       font-size: 10.5px;
-      line-height: 1.4;
+      line-height: 1.42;
       color: #f4f1ea;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      padding: 0;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(232, 195, 126, 0.34);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       pointer-events: none;
-      text-shadow: 0 1px 9px rgba(0, 0, 0, 0.98), 0 0 3px rgba(0, 0, 0, 0.98);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
     .peak-dropdown-meta {
       display: block;
       color: #f9dfa8;
-      font-weight: 600;
+      font-weight: 700;
     }
     .peak-dropdown-thesis {
       display: block;
-      color: rgba(244, 241, 234, 0.88);
-      margin-top: 2px;
+      color: rgba(244, 241, 234, 0.95);
+      margin-top: 3px;
     }
 
-    /* Lower scrollable editorial section */
     #frontier-section {
       position: relative;
       z-index: 15;
@@ -343,7 +344,6 @@
       return Math.max(0.2, y);
     }
 
-    // Three.js Setup with richer alpine palette
     const stageEl = document.getElementById("topo-stage");
     const labelsEl = document.getElementById("labels-layer");
     const scene = new THREE.Scene();
@@ -491,14 +491,14 @@
       item.el.classList.add("is-open");
 
       const c = item.node.company;
-      const drop = document.createElement("div");
-      drop.className = "peak-dropdown-text";
-      drop.innerHTML = `
+      const tile = document.createElement("div");
+      tile.className = "peak-dropdown-tile";
+      tile.innerHTML = `
         <span class="peak-dropdown-meta mono">${c.ticker} · P/E ${c.pe} · Rev ${c.rev} · PAT ${c.pat} · ROE ${c.roe}</span>
         <span class="peak-dropdown-thesis">${c.thesis}</span>
       `;
-      item.el.appendChild(drop);
-      item.dropdownEl = drop;
+      item.el.appendChild(tile);
+      item.dropdownEl = tile;
       syncUI();
     }
 
