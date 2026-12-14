@@ -1,1592 +1,1054 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>INVEST INDIA · 3D Holographic Market Overview, Sectors, Growth Path &amp; Filings</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<style>
-:root{
-  --bg:#0c0f14;
-  --glass:rgba(248,250,252,.026);
-  --glass-hover:rgba(249,115,22,.09);
-  --glass-active:rgba(249,115,22,.13);
-  --line:rgba(248,250,252,.13);
-  --line-hi:rgba(251,146,60,.45);
-  --ink:#f8fafc;
-  --muted:#9aa5b6;
-  --accent:#f97316;
-  --accent-soft:#fb923c;
-  --amber:#f59e0b;
-  --holo:#38bdf8;
-  --ease:cubic-bezier(.22,1,.36,1);
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{
-  min-height:100%;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-}
-body{
-  position:relative;
-  min-height:100%;
-  background:var(--bg);
-  color:var(--ink);
-  font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
-  padding-top:62px;
-  overflow-x:hidden;
-}
-.frost-grain{
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-  z-index:0;
-  opacity:.055;
-  mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-a{color:inherit;text-decoration:none}
-button,select,input{font:inherit;color:inherit}
-button,select{background:none;border:0;cursor:pointer;touch-action:manipulation}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INVEST INDIA · 3D Topographic Terrain &amp; Top-5 Company Peaks</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --glass: rgba(248, 250, 252, 0.03);
+      --glass-hover: rgba(249, 115, 22, 0.11);
+      --glass-active: rgba(249, 115, 22, 0.17);
+      --line: rgba(248, 250, 252, 0.14);
+      --line-hi: rgba(251, 146, 60, 0.48);
+      --ink: #f8fafc;
+      --muted: #9aa5b6;
+      --accent: #f97316;
+      --accent-soft: #fb923c;
+    }
 
-/* Scroll Progress Gauge */
-.scroll-gauge{
-  position:fixed;top:0;left:0;height:2px;width:0;z-index:1100;
-  background:linear-gradient(90deg,var(--accent),var(--amber),#fdba74);
-  pointer-events:none;transition:width .08s linear;
-}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* Top Bar */
-.topbar{
-  position:fixed;top:0;left:0;right:0;z-index:1000;
-  min-height:60px;
-  background:rgba(12,15,20,.72);
-  backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);
-}
-.topbar-in{
-  max-width:1440px;min-height:60px;margin:0 auto;padding:8px 24px;
-  display:flex;align-items:center;justify-content:center;gap:14px;
-}
-.nav-words{
-  display:inline-flex;align-items:center;gap:10px;
-  max-width:100%;overflow-x:auto;scrollbar-width:none;
-}
-.nav-words::-webkit-scrollbar{display:none}
-.nav-link{
-  padding:6px 12px;
-  border:1px solid rgba(248,250,252,.14);
-  border-radius:6px;
-  background:rgba(248,250,252,.025);
-  backdrop-filter:blur(8px);
-  font-size:.76rem;font-weight:500;letter-spacing:.03em;color:#cbd5e1;
-  transition:color .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease),transform .18s var(--ease);
-  white-space:nowrap;
-}
-.nav-link:hover{
-  color:#f8fafc;border-color:rgba(251,146,60,.45);
-  background:var(--glass-hover);transform:translateY(-1px);
-}
-.nav-link.active{
-  color:#fed7aa;border-color:rgba(249,115,22,.65);
-  background:var(--glass-active);font-weight:600;
-}
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
 
-/* 3D Holographic Topo Stage */
-.holo-hero-wrap{
-  position:relative;
-  width:100%;
-  height:calc(100svh - 62px);
-  min-height:560px;
-  overflow:hidden;
-  border-bottom:1px solid var(--line);
-}
-#topo-canvas-host{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  z-index:1;
-  cursor:grab;
-  touch-action:none;
-}
-#topo-canvas-host.grabbing{cursor:grabbing}
-#labels-layer{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-  z-index:3;
-  overflow:hidden;
-}
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
 
-.peak-callout{
-  position:absolute;
-  transform:translate(-50%,-100%);
-  pointer-events:auto;
-  cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:1px;
-  padding:3px 7px;
-  border-radius:6px;
-  background:rgba(12,15,20,.74);
-  border:1px solid rgba(56,189,248,.32);
-  backdrop-filter:blur(6px);
-  transition:transform .15s var(--ease),border-color .15s var(--ease),background .15s var(--ease),opacity .2s var(--ease);
-  white-space:nowrap;
-}
-.peak-callout:hover,.peak-callout.focused{
-  background:rgba(249,115,22,.22);
-  border-color:var(--accent);
-  transform:translate(-50%,-106%) scale(1.06);
-  z-index:15;
-}
-.peak-callout.dimmed{opacity:.2}
-.peak-callout-name{font-size:.62rem;font-weight:700;color:#f8fafc;line-height:1.1}
-.peak-callout-mcap{font-size:.56rem;color:var(--accent-soft);line-height:1.1}
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 46%, transparent 38%, rgba(7, 9, 13, 0.78) 100%);
+    }
 
-.holo-hud-top{
-  position:absolute;top:16px;left:24px;right:24px;z-index:5;
-  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  pointer-events:none;
-}
-.holo-hud-top > *{pointer-events:auto}
-.holo-title-block{
-  background:var(--glass);backdrop-filter:blur(10px);
-  border:1px solid var(--line);border-radius:10px;padding:10px 14px;
-}
-.holo-kicker{font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.holo-h1{font-size:clamp(1.15rem,2vw,1.55rem);font-weight:800;letter-spacing:-.02em;margin-top:2px}
-.holo-sub{font-size:.74rem;color:#cbd5e1;margin-top:2px}
+    #topo-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: grab;
+    }
 
-.holo-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.glass-btn{
-  padding:7px 11px;border-radius:8px;
-  background:var(--glass);backdrop-filter:blur(10px);
-  border:1px solid var(--line);font-size:.68rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.06em;color:#e2e8f0;
-  transition:all .18s var(--ease);
-}
-.glass-btn:hover{background:var(--glass-hover);border-color:var(--line-hi);color:#fed7aa}
-.glass-btn.active{background:var(--glass-active);border-color:var(--accent);color:#fed7aa}
+    #topo-stage.grabbing { cursor: grabbing; }
 
-.holo-telemetry{
-  position:absolute;bottom:58px;left:24px;z-index:5;
-  max-width:360px;padding:9px 13px;border-radius:10px;
-  background:rgba(12,15,20,.68);backdrop-filter:blur(10px);
-  border:1px solid var(--line);pointer-events:none;
-}
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
 
-.holo-hud-bottom{
-  position:absolute;bottom:14px;left:24px;right:24px;z-index:5;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:8px 14px;border-radius:10px;
-  background:rgba(12,15,20,.68);backdrop-filter:blur(10px);
-  border:1px solid var(--line);font-size:.7rem;color:#cbd5e1;
-  pointer-events:none;
-}
+    .peak-callout {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(12, 15, 20, 0.76);
+      border: 1px solid rgba(45, 212, 191, 0.34);
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.2s ease;
+      white-space: nowrap;
+    }
 
-/* Company Investor Drawer when Zoomed In */
-.company-drawer{
-  position:absolute;top:76px;right:24px;z-index:12;
-  width:min(380px,calc(100% - 48px));
-  max-height:calc(100% - 148px);overflow-y:auto;
-  padding:16px;border-radius:12px;
-  background:rgba(12,15,20,.86);backdrop-filter:blur(16px);
-  border:1px solid rgba(251,146,60,.48);
-  box-shadow:0 18px 44px rgba(0,0,0,.6);
-}
-.co-drawer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.co-stat{
-  background:rgba(248,250,252,.03);border:1px solid var(--line);border-radius:8px;padding:8px 10px;
-}
-.co-stat-l{font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.co-stat-v{font-size:.82rem;font-weight:800;color:var(--accent-soft);margin-top:2px}
-.co-thesis{
-  margin-top:10px;padding:10px 12px;border-radius:8px;
-  background:rgba(248,250,252,.025);border:1px solid var(--line);
-  font-size:.78rem;line-height:1.45;color:#e2e8f0;
-}
+    .peak-callout:hover,
+    .peak-callout.focused {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: var(--accent);
+      transform: translate(-50%, -106%) scale(1.06);
+      z-index: 20;
+    }
 
-/* Main Content Container */
-.wrap{
-  position:relative;z-index:1;
-  max-width:1440px;margin:0 auto;padding:24px 24px 76px;
-  display:flex;flex-direction:column;gap:28px;
-}
+    .peak-callout.dimmed { opacity: 0.2; }
 
-/* Sector List & Dropdowns */
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.sec-title{font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#e2e8f0}
-.sectors-stack{display:flex;flex-direction:column;gap:8px}
-.sector-item{
-  background:var(--glass);backdrop-filter:blur(8px);
-  border:1px solid var(--line);border-radius:10px;overflow:hidden;
-  transition:border-color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease);
-}
-.sector-item:hover,.sector-item.highlighted{
-  border-color:var(--line-hi);background:var(--glass-hover);transform:translateY(-1px);
-}
-.sector-btn{
-  width:100%;text-align:left;padding:14px 18px;
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-}
-.sector-btn.open{background:var(--glass-active);border-left:3px solid var(--accent)}
-.s-left{display:flex;align-items:baseline;gap:14px;min-width:0}
-.s-num{font-size:.74rem;color:var(--muted);flex-shrink:0}
-.s-name{font-size:.96rem;font-weight:700}
-.s-tag{font-size:.76rem;color:var(--muted);margin-top:2px}
-.s-right{display:flex;align-items:center;gap:10px;flex-shrink:0;flex-wrap:wrap}
-.s-badge{font-size:.76rem;font-weight:800;color:var(--accent-soft)}
-.s-chev{font-size:.8rem;color:var(--muted)}
+    .peak-callout-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.1;
+    }
 
-.sector-dropdown{
-  padding:0 18px 18px 50px;
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
-}
-@media(max-width:780px){.sector-dropdown{padding:0 14px 16px;grid-template-columns:1fr}}
-.dd-box{
-  background:rgba(248,250,252,.02);backdrop-filter:blur(8px);
-  border:1px solid var(--line);border-radius:10px;padding:14px 16px;
-}
-.dd-box:hover{background:var(--glass-hover);border-color:var(--line-hi)}
-.dd-title{font-size:.7rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
-.dd-box.green .dd-title{color:var(--accent-soft)}
-.dd-list{list-style:none;display:flex;flex-direction:column;gap:8px}
-.dd-li{font-size:.82rem;line-height:1.42;color:#e2e8f0}
-.dd-li span.mono{color:var(--accent);font-weight:700}
+    .peak-callout-mcap {
+      font-size: 9px;
+      color: var(--accent-soft);
+      line-height: 1.1;
+    }
 
-/* Sectors Page (#/sectors) */
-.tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-@media(max-width:980px){.tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.tile-grid{grid-template-columns:1fr}}
-.sec-tile{
-  text-align:left;background:var(--glass);backdrop-filter:blur(8px);
-  border:1px solid var(--line);border-radius:12px;padding:18px;
-  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
-  transition:border-color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease);
-}
-.sec-tile:hover{border-color:var(--line-hi);background:var(--glass-hover);transform:translateY(-3px)}
-.sec-tile.selected{border-color:var(--accent);background:var(--glass-active)}
-.tile-num{font-size:.7rem;color:var(--accent);font-weight:800}
-.tile-name{font-size:1rem;font-weight:800;margin-top:4px}
-.tile-desc{font-size:.8rem;color:var(--muted);line-height:1.45;margin-top:6px}
-.tile-foot{
-  display:flex;justify-content:space-between;align-items:center;
-  padding-top:10px;border-top:1px solid var(--line);
-  font-size:.72rem;font-weight:700;color:var(--accent-soft);
-}
-.global-panel{
-  background:var(--glass);backdrop-filter:blur(10px);
-  border:1px solid rgba(251,146,60,.35);border-radius:14px;padding:22px;
-  display:flex;flex-direction:column;gap:16px;
-}
-.global-copy{font-size:.88rem;line-height:1.58;color:#e2e8f0}
-.head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
-.kicker{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
 
-/* India's Growth Path (#/indias-growth-path) */
-.gp-hero-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-.gp-priority-card{
-  position:relative;grid-column:span 3;
-  background:var(--glass);backdrop-filter:blur(8px);
-  border:1px solid rgba(248,250,252,.14);border-radius:14px;padding:24px;
-  display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-width:0;
-  transition:border-color .22s var(--ease),background .22s var(--ease),transform .22s var(--ease);
-}
-.gp-priority-card:hover,.gp-priority-card.is-expanded{
-  border-color:var(--accent);background:var(--glass-hover);transform:translateY(-3px);
-}
-.gp-priority-card.featured{
-  grid-column:span 6;
-  background:linear-gradient(125deg,rgba(248,250,252,.03) 0%,rgba(249,115,22,.075) 100%);
-  border-color:rgba(251,146,60,.42);
-}
-@media(max-width:980px){.gp-priority-card,.gp-priority-card.featured{grid-column:span 6}}
-.gp-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
-.gp-badge-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.gp-rank-pill{
-  padding:4px 10px;background:var(--accent);color:#0c0f14;border-radius:6px;
-  font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-}
-.gp-outlay-pill{
-  padding:4px 10px;border:1px solid rgba(251,146,60,.38);background:rgba(249,115,22,.07);
-  color:#fdba74;border-radius:6px;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-}
-.gp-card-title{font-size:clamp(1.25rem,2vw,1.6rem);font-weight:800;letter-spacing:-.02em;margin-top:10px}
-.gp-urgency{font-size:.88rem;line-height:1.55;color:#e2e8f0;margin-top:8px}
-.gp-split{display:grid;grid-template-columns:1fr 1.25fr;gap:14px}
-.gp-priority-card.featured .gp-split{grid-template-columns:1fr 1.45fr}
-@media(max-width:760px){.gp-split,.gp-priority-card.featured .gp-split{grid-template-columns:1fr}}
-.gp-gap-box{
-  background:rgba(248,250,252,.02);backdrop-filter:blur(8px);
-  border:1px solid var(--line);border-radius:10px;padding:15px 16px;
-  display:flex;flex-direction:column;gap:8px;
-}
-.gp-box-lbl{font-size:.66rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--amber)}
-.gp-gap-text{font-size:.82rem;line-height:1.5;color:#cbd5e1}
-.gp-action-box{
-  background:rgba(248,250,252,.025);backdrop-filter:blur(8px);
-  border:1px solid rgba(251,146,60,.3);border-radius:10px;padding:15px 16px;
-  display:flex;flex-direction:column;gap:9px;
-}
-.gp-action-box .gp-box-lbl{color:var(--accent-soft)}
-.gp-actions{list-style:none;display:flex;flex-direction:column;gap:8px}
-.gp-actions li{font-size:.82rem;line-height:1.45;color:#f1f5f9;display:flex;gap:8px;align-items:flex-start}
-.gp-role-tag{
-  flex-shrink:0;padding:1px 6px;border:1px solid rgba(251,146,60,.4);
-  background:rgba(249,115,22,.07);color:var(--accent-soft);border-radius:4px;
-  font-size:.62rem;font-weight:800;text-transform:uppercase;margin-top:2px;
-}
-.gp-card-foot{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
-  padding-top:12px;border-top:1px solid var(--line);font-size:.74rem;color:var(--muted);
-}
-.gp-foot-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.gp-all-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:980px){.gp-all-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.gp-all-grid{grid-template-columns:1fr}}
-.gp-mini-tile{
-  background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);
-  border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
-}
-.gp-mini-tile:hover{border-color:var(--line-hi);background:var(--glass-hover);transform:translateY(-2px)}
-.gp-mini-tile.is-top5{
-  border-color:rgba(251,146,60,.38);
-  background:linear-gradient(150deg,rgba(248,250,252,.025) 0%,rgba(249,115,22,.07) 100%);
-}
-.gp-mini-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.gp-mini-badge{font-size:.62rem;font-weight:800;color:var(--accent-soft);text-transform:uppercase;letter-spacing:.08em}
+    .glass-panel:hover { border-color: var(--line-hi); }
 
-/* Invest & Filings (#/invest) */
-.page-hero{
-  background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);
-  border-radius:14px;padding:22px;display:flex;justify-content:space-between;
-  align-items:flex-start;gap:16px;flex-wrap:wrap;
-}
-.page-title{font-size:clamp(1.5rem,2.8vw,2.2rem);font-weight:800;text-transform:uppercase;margin-top:4px}
-.sub{font-size:.86rem;color:#cbd5e1;margin-top:6px}
-.kpi-box{
-  background:rgba(248,250,252,.022);backdrop-filter:blur(8px);
-  border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:190px;
-}
-.kpi-v{font-size:1.3rem;font-weight:800;color:var(--accent-soft)}
-.kpi-l{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:2px}
-.controls-box{
-  background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);
-  border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;
-}
-.controls-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.filter-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.search-bar{
-  width:240px;max-width:100%;padding:7px 12px;
-  background:rgba(248,250,252,.022);border:1px solid var(--line);border-radius:8px;
-  color:var(--ink);font-size:.8rem;
-}
-.search-bar:focus,.sort-select:focus{outline:1px solid var(--accent);border-color:var(--accent)}
-.sort-select{
-  padding:7px 11px;background:rgba(248,250,252,.022);
-  border:1px solid var(--line);border-radius:8px;color:var(--ink);
-  font-size:.72rem;font-weight:700;text-transform:uppercase;
-}
-.index-pills{display:flex;gap:6px;flex-wrap:wrap}
-.idx-btn{
-  padding:6px 12px;border:1px solid var(--line);background:rgba(248,250,252,.02);
-  border-radius:999px;font-size:.68rem;font-weight:700;text-transform:uppercase;color:#cbd5e1;
-  transition:all .18s var(--ease);
-}
-.idx-btn:hover{color:#f8fafc;border-color:var(--line-hi);background:var(--glass-hover)}
-.idx-btn.active{color:#fed7aa;background:var(--glass-active);border-color:var(--accent);font-weight:800}
+    .glass-btn {
+      background: rgba(248, 250, 252, 0.04);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
 
-.rank-list{display:flex;flex-direction:column;gap:10px}
-.rank-row{
-  background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--line);
-  border-radius:12px;padding:15px 18px;
-  display:grid;grid-template-columns:56px 1.4fr 1.15fr auto;gap:14px;align-items:center;
-  transition:border-color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease);
-}
-.rank-row:hover{border-color:var(--line-hi);background:var(--glass-hover);transform:translateY(-2px)}
-@media(max-width:980px){.rank-row{grid-template-columns:52px 1fr;gap:10px}}
-.rk-box{
-  height:48px;border:1px solid var(--line);border-radius:8px;
-  background:rgba(248,250,252,.022);display:flex;flex-direction:column;align-items:center;justify-content:center;
-}
-.rk-n{font-size:1rem;font-weight:800;color:var(--accent-soft)}
-.rk-t{font-size:.55rem;text-transform:uppercase;color:var(--muted)}
-.co-name{font-size:.98rem;font-weight:700}
-.ticker{
-  padding:2px 6px;border:1px solid rgba(251,146,60,.3);border-radius:6px;
-  background:rgba(249,115,22,.07);font-size:.68rem;font-weight:700;color:#fdba74;
-}
-.co-sub{font-size:.78rem;color:var(--muted);margin-top:3px}
-.src-tag{
-  font-size:.62rem;padding:2px 6px;border:1px solid var(--line);border-radius:6px;
-  color:var(--muted);background:rgba(248,250,252,.02);display:inline-block;margin-top:6px;
-}
-.metrics-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.m-cell{background:rgba(248,250,252,.02);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
-.m-v{font-size:.82rem;font-weight:800;color:var(--accent-soft)}
-.m-v.score{color:#e2e8f0}
-.m-l{font-size:.58rem;text-transform:uppercase;color:var(--muted);margin-top:2px}
-.link-btn{
-  padding:7px 11px;border:1px solid rgba(248,250,252,.24);background:rgba(248,250,252,.02);
-  border-radius:8px;font-size:.68rem;font-weight:700;text-transform:uppercase;display:inline-block;
-  transition:all .18s var(--ease);
-}
-.link-btn:hover{background:var(--glass-hover);border-color:var(--accent);color:#fed7aa}
+    .glass-btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--line-hi);
+      color: #fed7aa;
+    }
 
-@media(max-width:640px){
-  .holo-hero-wrap{height:calc(100svh - 62px);min-height:500px}
-  .holo-hud-top{top:10px;left:12px;right:12px;gap:8px}
-  .holo-title-block{padding:8px 10px}
-  .holo-telemetry{bottom:64px;left:12px;right:12px;max-width:none}
-  .holo-hud-bottom{bottom:10px;left:12px;right:12px;font-size:.64rem}
-  .company-drawer{top:auto;bottom:112px;left:12px;right:12px;width:auto;max-height:54svh}
-  .wrap{padding:16px 14px 56px;gap:20px}
-}
-</style>
+    .glass-btn.active {
+      background: var(--glass-active);
+      border-color: var(--accent);
+      color: #fed7aa;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .topbar > * { pointer-events: auto; }
+
+    .telemetry-card {
+      position: fixed;
+      top: 68px;
+      left: 20px;
+      z-index: 20;
+      padding: 9px 13px;
+      max-width: 350px;
+      pointer-events: none;
+    }
+
+    .intel-drawer {
+      position: fixed;
+      top: 68px;
+      right: 20px;
+      z-index: 30;
+      width: min(390px, calc(100% - 32px));
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
+      padding: 18px;
+      background: rgba(12, 15, 20, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .metric-tile {
+      background: rgba(248, 250, 252, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(1100px, calc(100% - 28px));
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    #sector-view {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(12, 15, 20, 0.95);
+      backdrop-filter: blur(18px);
+      overflow-y: auto;
+      padding: 80px 24px 48px;
+      display: none;
+    }
+
+    #sector-view.open { display: block; }
+  </style>
 </head>
 <body>
-<div class="frost-grain" aria-hidden="true"></div>
-<div class="scroll-gauge" id="scrollGauge"></div>
+  <div class="bg-vignette" aria-hidden="true"></div>
+  <div id="topo-stage" aria-label="3D Topographic Terrain of 24 Indian Sectors and Top-5 Company Peaks"></div>
+  <div id="labels-layer"></div>
 
-<header class="topbar">
-  <div class="topbar-in">
-    <nav class="nav-words" id="nav" aria-label="Primary sections"></nav>
-  </div>
-</header>
+  <header class="topbar">
+    <div class="glass-panel px-3.5 py-2 flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
+      <div>
+        <div class="text-xs font-extrabold tracking-widest uppercase text-orange-400 mono">INVEST INDIA · TOPO TERRAIN 3D</div>
+        <div class="text-[11px] text-slate-300">24 Sector Regions (Soft Elevation) · Top 5 Company Peaks (Sharp Elevation)</div>
+      </div>
+    </div>
 
-<main id="app"></main>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="btn-toggle-labels" class="glass-btn active px-3 py-2 text-xs font-bold uppercase tracking-wider mono" type="button">
+        Labels: On
+      </button>
+      <button id="btn-reset-cam" class="glass-btn px-3 py-2 text-xs font-bold uppercase tracking-wider mono" type="button">
+        Reset View ↺
+      </button>
+    </div>
+  </header>
 
-<script>
-let DB = null;
-let openMainSectorId = null;
-let highlightedSectorId = null;
-let selectedGlobalSectorId = null;
-let activeIndexFilter = "NIFTY 50";
-let sortBy = "perfScore";
-let searchText = "";
-let expandedPriorityId = null;
+  <aside id="telemetry-card" class="glass-panel telemetry-card" aria-live="polite">
+    <div class="text-[10px] font-bold uppercase tracking-widest text-teal-300 mono">TERRAIN TELEMETRY</div>
+    <div id="tel-title" class="text-sm font-bold text-slate-100 mt-1">24-Sector Topographic Ridge</div>
+    <div id="tel-sub" class="text-xs text-slate-400 mt-0.5">Hold left-click to rotate · Scroll to zoom · Click peak or sector</div>
+  </aside>
 
-// Holographic 3D runtime state
-let holoState = {
-  showLabels: true,
-  selectedPeak: null,
-  hoveredPeak: null,
-  hoveredSector: null,
-  cleanup: null
-};
+  <aside id="intel-drawer" class="intel-drawer hidden" aria-label="Company Investor Intelligence">
+    <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
+      <div>
+        <div id="intel-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-orange-400 mono"></div>
+        <h2 id="intel-name" class="text-lg font-extrabold text-white mt-0.5"></h2>
+        <div id="intel-sub" class="text-xs text-slate-400 mt-0.5"></div>
+      </div>
+      <button id="btn-close-intel" class="glass-btn px-2.5 py-1 text-xs font-bold mono" type="button">✕</button>
+    </div>
 
-const app = document.getElementById("app");
-const nav = document.getElementById("nav");
-const scrollGauge = document.getElementById("scrollGauge");
+    <div class="grid grid-cols-2 gap-2.5 mt-3.5">
+      <div class="metric-tile">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Market Cap</div>
+        <div id="intel-mcap" class="text-sm font-extrabold text-orange-400 mono mt-0.5"></div>
+      </div>
+      <div class="metric-tile">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Valuation (P/E)</div>
+        <div id="intel-pe" class="text-sm font-extrabold text-slate-100 mono mt-0.5"></div>
+      </div>
+      <div class="metric-tile">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Revenue &amp; YoY</div>
+        <div id="intel-rev" class="text-xs font-bold text-slate-100 mono mt-0.5"></div>
+      </div>
+      <div class="metric-tile">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">PAT &amp; YoY</div>
+        <div id="intel-pat" class="text-xs font-bold text-orange-300 mono mt-0.5"></div>
+      </div>
+      <div class="metric-tile">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">ROE / ROCE</div>
+        <div id="intel-roe" class="text-xs font-bold text-teal-300 mono mt-0.5"></div>
+      </div>
+      <div class="metric-tile">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Sector Base Share</div>
+        <div id="intel-share" class="text-xs font-bold text-slate-200 mono mt-0.5"></div>
+      </div>
+    </div>
 
-function updateScrollGauge() {
-  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-  const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
-  if (scrollGauge) scrollGauge.style.width = pct.toFixed(1) + "%";
-}
-window.addEventListener("scroll", updateScrollGauge, { passive: true });
-window.addEventListener("resize", updateScrollGauge, { passive: true });
+    <div class="mt-3.5 p-3 rounded-lg bg-white/[0.025] border border-white/10">
+      <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400 mono">Investor Thesis</div>
+      <p id="intel-thesis" class="text-xs text-slate-300 leading-relaxed mt-1"></p>
+    </div>
 
-function getRoute() {
-  const p = (location.hash || "#/").replace(/^#/, "").split("/").filter(Boolean);
-  if (p[0] === "sectors") return { view: "sectors" };
-  if (p[0] === "indias-growth-path" || p[0] === "need-india") return { view: "growth-path" };
-  if (p[0] === "invest") return { view: "invest" };
-  return { view: "home" };
-}
+    <div class="mt-3.5 flex items-center gap-2">
+      <button id="btn-open-sector-from-intel" class="glass-btn active flex-1 py-2 px-3 text-xs font-bold uppercase tracking-wider" type="button">
+        Open Sector View →
+      </button>
+      <button id="btn-zoom-out-intel" class="glass-btn py-2 px-3 text-xs font-bold uppercase tracking-wider mono" type="button">
+        Zoom Out
+      </button>
+    </div>
+  </aside>
 
-function renderNav(r) {
-  const items = [
-    { href: "#/", label: "Overview", on: r.view === "home" },
-    { href: "#/sectors", label: "Sectors", on: r.view === "sectors" },
-    { href: "#/indias-growth-path", label: "India's Growth Path", on: r.view === "growth-path" },
-    { href: "#/invest", label: "Invest & Filings", on: r.view === "invest" }
-  ];
-  nav.innerHTML = items.map(i => `<a class="nav-link ${i.on ? "active" : ""}" href="${i.href}">${i.label}</a>`).join("");
-}
+  <footer class="hud-bottom glass-panel">
+    <div class="text-[11px] text-slate-300 flex items-center gap-3 flex-wrap">
+      <span class="text-orange-400 font-bold mono">CONTROLS:</span>
+      <span>Hold Left-Click to Rotate (Above Base Only)</span>
+      <span class="text-slate-600">•</span>
+      <span>Scroll to Zoom</span>
+      <span class="text-slate-600">•</span>
+      <span>Click Peak = Investor Card</span>
+      <span class="text-slate-600">•</span>
+      <span>Click Sector = Sector View</span>
+    </div>
 
-function parseNum(v) {
-  if (typeof v === "number") return v;
-  const m = String(v || "").replace(/,/g, "").match(/-?\d+(\.\d+)?/);
-  return m ? parseFloat(m[0]) : 0;
-}
+    <div class="flex items-center gap-3 text-[11px] mono">
+      <span class="inline-flex items-center gap-1.5 text-teal-300">
+        <span class="w-2.5 h-2.5 rounded-sm bg-teal-400/70 inline-block"></span>
+        Subtle Sector Elevation
+      </span>
+      <span class="inline-flex items-center gap-1.5 text-orange-400">
+        <span class="w-2.5 h-2.5 rounded-sm bg-orange-500 inline-block"></span>
+        Sharp Top-5 Peaks
+      </span>
+    </div>
+  </footer>
 
-function getSectorMcapLakhCr(s) {
-  if (typeof s.mcap_lakh_cr === "number") return s.mcap_lakh_cr;
-  if (typeof s.mcapCr === "number") return s.mcapCr;
-  const fromCos = (s.companies || []).reduce((acc, c) => acc + (parseNum(c.mcapCr) || (parseNum(c.perfScore) * 0.12)), 0);
-  return Math.max(1.2, Number(fromCos.toFixed(1)));
-}
+  <section id="sector-view" aria-label="Sector Deep Dive">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex items-center justify-between gap-4 flex-wrap pb-4 border-b border-white/15">
+        <div>
+          <div id="sv-kicker" class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono"></div>
+          <h1 id="sv-title" class="text-2xl sm:text-3xl font-extrabold text-white mt-1"></h1>
+          <p id="sv-subtitle" class="text-sm text-slate-300 mt-1"></p>
+        </div>
+        <button id="btn-back-topo" class="glass-btn active px-4 py-2.5 text-xs font-bold uppercase tracking-wider mono" type="button">
+          ← Back to 3D Terrain
+        </button>
+      </div>
 
-function getCompanyMcapLakhCr(c, idx = 0) {
-  if (typeof c.mcapCr === "number" && c.mcapCr > 0) return c.mcapCr;
-  if (typeof c.mcap_lakh_cr === "number" && c.mcap_lakh_cr > 0) return c.mcap_lakh_cr;
-  const base = parseNum(c.perfScore) || (85 - idx * 4);
-  return Math.max(0.15, Number((base * 0.085 * (1 - idx * 0.14)).toFixed(2)));
-}
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+        <div class="glass-panel p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 mono">Sector Market Cap</div>
+          <div id="sv-mcap" class="text-xl font-extrabold text-orange-400 mono mt-1"></div>
+        </div>
+        <div class="glass-panel p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 mono">Base Footprint Share</div>
+          <div id="sv-area" class="text-xl font-extrabold text-teal-300 mono mt-1"></div>
+        </div>
+        <div class="glass-panel p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 mono">Growth Catalyst</div>
+          <div id="sv-catalyst" class="text-sm font-bold text-slate-100 mt-1.5"></div>
+        </div>
+      </div>
 
-function sortCompanies(list) {
-  return [...list].sort((a, b) => {
-    if (sortBy === "yoyPat") return parseNum(b.yoyPat) - parseNum(a.yoyPat);
-    if (sortBy === "yoyRev") return parseNum(b.yoyRev) - parseNum(a.yoyRev);
-    return (b.perfScore || 0) - (a.perfScore || 0);
-  });
-}
+      <div class="mt-6 glass-panel p-5">
+        <div class="text-xs font-bold uppercase tracking-widest text-amber-400 mono">Sector Outlook</div>
+        <p id="sv-outlook" class="text-sm text-slate-200 leading-relaxed mt-2"></p>
+      </div>
 
-function getAllCompaniesWithSector() {
-  const out = [];
-  (DB.sectors || []).forEach(s => {
-    (s.companies || []).forEach(c => {
-      out.push({ ...c, sectorId: s.id, sectorName: s.name });
-    });
-  });
-  return out;
-}
+      <div class="mt-6">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-orange-400 mono mb-3">
+          Top 5 Companies (Sharp Mountain Peaks)
+        </h2>
+        <div id="sv-companies" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+    </div>
+  </section>
 
-function getCompaniesForIndex(indexName) {
-  const all = getAllCompaniesWithSector();
-  const matched = [];
-  const seen = new Set();
+  <script>
+    const SECTORS = [
+      { id: "banking", num: "01", name: "Banking & Finance", mcapCr: 54.8, hex: 0x2dd4bf, catalyst: "Credit Cycle & Digital Lending", outlook: "Deepening retail and MSME credit penetration, steady asset quality, and digital payment rails.", companies: [
+        { name: "HDFC Bank", ticker: "HDFCBANK", mcapCr: 13.8, pe: "18.4x", rev: "₹3.82L Cr (+14.2%)", pat: "₹68.4K Cr (+15.1%)", roe: "15.8%", roce: "11.2%", thesis: "Scale deposit engine and granular retail/commercial franchise." },
+        { name: "ICICI Bank", ticker: "ICICIBANK", mcapCr: 9.6, pe: "19.1x", rev: "₹2.38L Cr (+16.8%)", pat: "₹47.2K Cr (+18.4%)", roe: "18.2%", roce: "12.4%", thesis: "Strong risk-adjusted NIMs and digital underwriting discipline." },
+        { name: "State Bank of India", ticker: "SBIN", mcapCr: 7.9, pe: "10.6x", rev: "₹5.15L Cr (+13.5%)", pat: "₹69.8K Cr (+14.6%)", roe: "19.4%", roce: "10.8%", thesis: "Broad liability reach and corporate/infrastructure lending scale." },
+        { name: "Bajaj Finance", ticker: "BAJFINANCE", mcapCr: 4.6, pe: "27.5x", rev: "₹64.1K Cr (+21.0%)", pat: "₹16.8K Cr (+17.5%)", roe: "20.1%", roce: "11.6%", thesis: "High-velocity consumer and MSME lending ecosystem." },
+        { name: "Axis Bank", ticker: "AXISBANK", mcapCr: 3.7, pe: "13.2x", rev: "₹1.56L Cr (+15.4%)", pat: "₹27.1K Cr (+12.9%)", roe: "17.1%", roce: "11.0%", thesis: "Commercial banking growth and consistent ROE delivery." }
+      ]},
+      { id: "it", num: "02", name: "IT & Software", mcapCr: 42.6, hex: 0x38bdf8, catalyst: "Enterprise AI & Cloud Modernization", outlook: "Applied AI workflows, cloud migration, and global capability center partnerships.", companies: [
+        { name: "TCS", ticker: "TCS", mcapCr: 15.1, pe: "28.9x", rev: "₹2.54L Cr (+6.2%)", pat: "₹48.9K Cr (+7.8%)", roe: "48.5%", roce: "59.2%", thesis: "High operating margins and enterprise delivery scale." },
+        { name: "Infosys", ticker: "INFY", mcapCr: 7.8, pe: "24.6x", rev: "₹1.62L Cr (+5.4%)", pat: "₹27.4K Cr (+6.1%)", roe: "31.2%", roce: "39.8%", thesis: "AI platform adoption and strong free cash flow conversion." },
+        { name: "HCLTech", ticker: "HCLTECH", mcapCr: 4.9, pe: "25.1x", rev: "₹1.17L Cr (+7.1%)", pat: "₹17.3K Cr (+9.4%)", roe: "24.8%", roce: "29.5%", thesis: "Engineering R&D and enterprise software resilience." },
+        { name: "Wipro", ticker: "WIPRO", mcapCr: 3.1, pe: "21.4x", rev: "₹89.7K Cr (-1.8%)", pat: "₹12.1K Cr (+5.2%)", roe: "15.4%", roce: "18.7%", thesis: "Consulting deal focus and margin stabilization." },
+        { name: "Tech Mahindra", ticker: "TECHM", mcapCr: 1.7, pe: "34.2x", rev: "₹52.8K Cr (+2.5%)", pat: "₹4.3K Cr (+28.0%)", roe: "12.6%", roce: "15.9%", thesis: "Telecom and manufacturing vertical margin recovery." }
+      ]},
+      { id: "fmcg", num: "03", name: "FMCG & Consumer", mcapCr: 28.4, hex: 0xf59e0b, catalyst: "Premiumization & Rural Recovery", outlook: "Higher per-capita spend driving premium personal care, foods, and retail reach.", companies: [
+        { name: "ITC", ticker: "ITC", mcapCr: 6.2, pe: "27.8x", rev: "₹75.6K Cr (+8.9%)", pat: "₹21.4K Cr (+7.4%)", roe: "28.4%", roce: "36.1%", thesis: "Strong cash flows and expanding FMCG & agri portfolio." },
+        { name: "Hindustan Unilever", ticker: "HINDUNILVR", mcapCr: 5.7, pe: "52.4x", rev: "₹62.4K Cr (+3.8%)", pat: "₹10.6K Cr (+4.5%)", roe: "20.2%", roce: "26.8%", thesis: "Pan-India distribution depth and beauty/wellbeing mix." },
+        { name: "Titan Company", ticker: "TITAN", mcapCr: 3.1, pe: "76.5x", rev: "₹56.2K Cr (+15.8%)", pat: "₹3.9K Cr (+11.2%)", roe: "25.6%", roce: "22.4%", thesis: "Organized jewelry share gains and lifestyle categories." },
+        { name: "Nestle India", ticker: "NESTLEIND", mcapCr: 2.3, pe: "64.2x", rev: "₹20.4K Cr (+6.7%)", pat: "₹3.5K Cr (+8.1%)", roe: "98.0%", roce: "118.0%", thesis: "Packaged food brand equity and tier-2/3 expansion." },
+        { name: "Varun Beverages", ticker: "VBL", mcapCr: 2.1, pe: "58.0x", rev: "₹21.8K Cr (+24.6%)", pat: "₹2.8K Cr (+31.2%)", roe: "26.5%", roce: "29.4%", thesis: "Beverage distribution scale and volume compounding." }
+      ]},
+      { id: "autos", num: "04", name: "Automobiles & EVs", mcapCr: 24.9, hex: 0xf97316, catalyst: "EV Transition & SUV Mix", outlook: "Two-wheeler and passenger EV adoption alongside SUV premiumization and exports.", companies: [
+        { name: "Maruti Suzuki", ticker: "MARUTI", mcapCr: 3.8, pe: "24.8x", rev: "₹1.48L Cr (+9.6%)", pat: "₹14.4K Cr (+12.1%)", roe: "16.7%", roce: "21.5%", thesis: "Passenger vehicle scale, CNG/SUV mix, and capital efficiency." },
+        { name: "Mahindra & Mahindra", ticker: "M&M", mcapCr: 3.6, pe: "29.4x", rev: "₹1.52L Cr (+14.8%)", pat: "₹12.9K Cr (+19.5%)", roe: "18.9%", roce: "16.4%", thesis: "SUV demand, farm machinery leadership, and EV roadmap." },
+        { name: "Tata Motors", ticker: "TATAMOTORS", mcapCr: 3.2, pe: "12.8x", rev: "₹4.42L Cr (+6.4%)", pat: "₹28.5K Cr (+14.2%)", roe: "31.0%", roce: "18.8%", thesis: "EV passenger leadership, CVs, and JLR cash generation." },
+        { name: "Bajaj Auto", ticker: "BAJAJ-AUTO", mcapCr: 2.7, pe: "31.2x", rev: "₹48.9K Cr (+13.4%)", pat: "₹8.2K Cr (+15.0%)", roe: "28.4%", roce: "35.2%", thesis: "Electric 2W/3W momentum and export recovery." },
+        { name: "Eicher Motors", ticker: "EICHERMOT", mcapCr: 1.4, pe: "32.5x", rev: "₹17.6K Cr (+8.7%)", pat: "₹4.4K Cr (+11.8%)", roe: "22.1%", roce: "26.4%", thesis: "Mid-weight motorcycle franchise and global expansion." }
+      ]},
+      { id: "pharma", num: "05", name: "Pharma & Healthcare", mcapCr: 21.3, hex: 0x34d399, catalyst: "Specialty Generics & Hospitals", outlook: "Complex generics, CDMO opportunities, and expanding hospital bed capacity.", companies: [
+        { name: "Sun Pharma", ticker: "SUNPHARMA", mcapCr: 4.3, pe: "36.8x", rev: "₹51.8K Cr (+10.4%)", pat: "₹11.2K Cr (+16.7%)", roe: "16.8%", roce: "19.5%", thesis: "Global specialty portfolio and domestic chronic leadership." },
+        { name: "Divi's Labs", ticker: "DIVISLAB", mcapCr: 1.5, pe: "68.2x", rev: "₹9.1K Cr (+16.5%)", pat: "₹2.1K Cr (+24.0%)", roe: "14.8%", roce: "19.2%", thesis: "Custom synthesis and API manufacturing depth." },
+        { name: "Cipla", ticker: "CIPLA", mcapCr: 1.2, pe: "24.5x", rev: "₹27.1K Cr (+8.2%)", pat: "₹4.6K Cr (+14.1%)", roe: "15.9%", roce: "20.4%", thesis: "Respiratory franchise and disciplined cost structure." },
+        { name: "Dr. Reddy's", ticker: "DRREDDY", mcapCr: 1.1, pe: "19.8x", rev: "₹31.4K Cr (+11.2%)", pat: "₹5.7K Cr (+9.6%)", roe: "19.2%", roce: "22.1%", thesis: "Balanced generics, biosimilars, and India formulations." },
+        { name: "Apollo Hospitals", ticker: "APOLLOHOSP", mcapCr: 1.0, pe: "74.0x", rev: "₹21.2K Cr (+14.9%)", pat: "₹1.4K Cr (+38.5%)", roe: "17.5%", roce: "15.2%", thesis: "Integrated hospital, diagnostics, and pharmacy network." }
+      ]},
+      { id: "power", num: "06", name: "Power & Grid", mcapCr: 17.8, hex: 0x60a5fa, catalyst: "Baseload & Transmission Grid", outlook: "Rising power load, interstate transmission corridors, and utility capex.", companies: [
+        { name: "NTPC", ticker: "NTPC", mcapCr: 3.7, pe: "16.8x", rev: "₹1.88L Cr (+7.5%)", pat: "₹22.6K Cr (+11.4%)", roe: "13.6%", roce: "11.4%", thesis: "Core generation anchor scaling clean energy capacity." },
+        { name: "Power Grid", ticker: "POWERGRID", mcapCr: 2.9, pe: "17.4x", rev: "₹48.2K Cr (+5.8%)", pat: "₹16.1K Cr (+6.9%)", roe: "17.9%", roce: "14.2%", thesis: "National transmission backbone with steady regulated returns." },
+        { name: "Adani Power", ticker: "ADANIPOWER", mcapCr: 2.2, pe: "18.2x", rev: "₹54.8K Cr (+12.4%)", pat: "₹13.4K Cr (+10.8%)", roe: "28.6%", roce: "21.0%", thesis: "Large thermal generation capacity serving peak demand." },
+        { name: "Tata Power", ticker: "TATAPOWER", mcapCr: 1.4, pe: "31.5x", rev: "₹65.4K Cr (+9.2%)", pat: "₹4.8K Cr (+15.3%)", roe: "13.2%", roce: "12.8%", thesis: "Generation, discoms, rooftop solar, and EV charging." },
+        { name: "NHPC", ticker: "NHPC", mcapCr: 0.9, pe: "22.1x", rev: "₹10.6K Cr (+6.1%)", pat: "₹3.8K Cr (+5.4%)", roe: "10.2%", roce: "8.9%", thesis: "Hydro and pumped-storage grid balancing assets." }
+      ]},
+      { id: "oilgas", num: "07", name: "Oil & Gas", mcapCr: 16.4, hex: 0xa78bfa, catalyst: "O2C, Refining & Pipelines", outlook: "Refining margins, petrochemicals, city gas networks, and transition capex.", companies: [
+        { name: "Reliance Ind.", ticker: "RELIANCE", mcapCr: 18.2, pe: "24.1x", rev: "₹9.65L Cr (+7.8%)", pat: "₹72.4K Cr (+5.9%)", roe: "9.4%", roce: "10.6%", thesis: "O2C cash generation funding digital, retail, and energy." },
+        { name: "ONGC", ticker: "ONGC", mcapCr: 3.3, pe: "8.2x", rev: "₹6.62L Cr (+3.2%)", pat: "₹41.2K Cr (+6.8%)", roe: "13.8%", roce: "14.5%", thesis: "Upstream oil and gas reserves with strong dividend yield." },
+        { name: "Indian Oil", ticker: "IOC", mcapCr: 2.1, pe: "11.4x", rev: "₹8.45L Cr (+2.9%)", pat: "₹24.6K Cr (-8.5%)", roe: "14.2%", roce: "13.1%", thesis: "Refining scale, marketing reach, and petrochemical integration." },
+        { name: "GAIL", ticker: "GAIL", mcapCr: 1.3, pe: "13.6x", rev: "₹1.38L Cr (+5.1%)", pat: "₹9.8K Cr (+14.2%)", roe: "13.5%", roce: "13.9%", thesis: "Trunk gas pipeline network and petchem exposure." },
+        { name: "BPCL", ticker: "BPCL", mcapCr: 1.2, pe: "9.8x", rev: "₹4.92L Cr (+4.0%)", pat: "₹15.2K Cr (-4.2%)", roe: "17.4%", roce: "16.2%", thesis: "High-complexity refining and fuel retail footprint." }
+      ]},
+      { id: "telecom", num: "08", name: "Telecom & Digital", mcapCr: 14.9, hex: 0x22d3ee, catalyst: "5G ARPU & Enterprise Data", outlook: "Data usage growth, tariff realization, and enterprise connectivity.", companies: [
+        { name: "Bharti Airtel", ticker: "BHARTIARTL", mcapCr: 9.4, pe: "44.5x", rev: "₹1.64L Cr (+13.8%)", pat: "₹18.6K Cr (+48.0%)", roe: "16.2%", roce: "14.8%", thesis: "Strong ARPU trajectory and cash-flow expansion." },
+        { name: "Indus Towers", ticker: "INDUSTOWER", mcapCr: 1.0, pe: "14.2x", rev: "₹29.4K Cr (+6.4%)", pat: "₹6.8K Cr (+22.1%)", roe: "24.5%", roce: "18.6%", thesis: "Telecom tower tenancy and 5G rollout beneficiary." },
+        { name: "Tata Comm.", ticker: "TATACOMM", mcapCr: 0.5, pe: "36.0x", rev: "₹22.8K Cr (+12.1%)", pat: "₹1.6K Cr (+11.5%)", roe: "48.0%", roce: "18.2%", thesis: "Global subsea and enterprise digital fabric." },
+        { name: "Tejas Networks", ticker: "TEJASNET", mcapCr: 0.2, pe: "42.0x", rev: "₹6.8K Cr (+45.0%)", pat: "₹0.5K Cr (+62.0%)", roe: "14.1%", roce: "16.0%", thesis: "Indigenous telecom and optical networking gear." },
+        { name: "HFCL", ticker: "HFCL", mcapCr: 0.2, pe: "38.5x", rev: "₹4.7K Cr (+9.8%)", pat: "₹0.4K Cr (+15.0%)", roe: "9.8%", roce: "12.4%", thesis: "Optical fiber and network equipment manufacturing." }
+      ]},
+      { id: "realty", num: "09", name: "Real Estate & Infra", mcapCr: 13.7, hex: 0xfbbf24, catalyst: "Housing & EPC Order Books", outlook: "Branded residential pre-sales and core engineering/infra execution.", companies: [
+        { name: "Larsen & Toubro", ticker: "LT", mcapCr: 4.9, pe: "31.8x", rev: "₹2.48L Cr (+15.2%)", pat: "₹15.4K Cr (+17.8%)", roe: "16.4%", roce: "13.8%", thesis: "Engineering, infrastructure, and manufacturing backlog." },
+        { name: "DLF", ticker: "DLF", mcapCr: 1.9, pe: "46.2x", rev: "₹7.8K Cr (+14.6%)", pat: "₹3.4K Cr (+21.0%)", roe: "8.2%", roce: "10.5%", thesis: "Residential land bank and commercial annuity assets." },
+        { name: "Macrotech", ticker: "LODHA", mcapCr: 1.3, pe: "48.5x", rev: "₹12.6K Cr (+18.4%)", pat: "₹2.2K Cr (+29.5%)", roe: "12.8%", roce: "14.1%", thesis: "Township scale and balance-sheet discipline." },
+        { name: "Prestige Estates", ticker: "PRESTIGE", mcapCr: 0.7, pe: "54.0x", rev: "₹9.1K Cr (+16.0%)", pat: "₹1.1K Cr (+14.5%)", roe: "9.6%", roce: "10.9%", thesis: "Multi-city residential and retail/office portfolio." },
+        { name: "IRB Infra", ticker: "IRB", mcapCr: 0.3, pe: "29.0x", rev: "₹7.9K Cr (+11.2%)", pat: "₹0.8K Cr (+18.0%)", roe: "5.8%", roce: "8.4%", thesis: "Highway concessions and InvIT capital recycling." }
+      ]},
+      { id: "metals", num: "10", name: "Steel & Metals", mcapCr: 12.2, hex: 0x94a3b8, catalyst: "Domestic Capex & Alloys", outlook: "Construction steel demand, aluminum value-add, and mining cash flows.", companies: [
+        { name: "Coal India", ticker: "COALINDIA", mcapCr: 2.6, pe: "8.6x", rev: "₹1.44L Cr (+4.8%)", pat: "₹36.8K Cr (+6.2%)", roe: "42.0%", roce: "48.5%", thesis: "High return ratios and strong dividend distribution." },
+        { name: "JSW Steel", ticker: "JSWSTEEL", mcapCr: 2.3, pe: "24.5x", rev: "₹1.78L Cr (+5.6%)", pat: "₹8.9K Cr (+9.2%)", roe: "11.8%", roce: "12.6%", thesis: "Capacity expansion and value-added flat steel." },
+        { name: "Tata Steel", ticker: "TATASTEEL", mcapCr: 1.8, pe: "26.4x", rev: "₹2.24L Cr (-2.1%)", pat: "₹5.4K Cr (+35.0%)", roe: "4.6%", roce: "8.9%", thesis: "Domestic expansion and cost restructuring." },
+        { name: "Vedanta", ticker: "VEDL", mcapCr: 1.7, pe: "13.8x", rev: "₹1.46L Cr (+7.4%)", pat: "₹11.6K Cr (+28.0%)", roe: "31.5%", roce: "21.8%", thesis: "Diversified zinc, aluminum, and energy assets." },
+        { name: "Hindalco", ticker: "HINDALCO", mcapCr: 1.5, pe: "12.1x", rev: "₹2.28L Cr (+6.8%)", pat: "₹12.8K Cr (+24.5%)", roe: "11.5%", roce: "13.4%", thesis: "Integrated aluminum and specialty rolled products." }
+      ]},
+      { id: "chemicals", num: "11", name: "Chemicals & Specialty", mcapCr: 10.6, hex: 0x4ade80, catalyst: "Specialty & Fluorochemicals", outlook: "Supply-chain diversification and high-value specialty intermediates.", companies: [
+        { name: "Pidilite", ticker: "PIDILITIND", mcapCr: 1.5, pe: "68.5x", rev: "₹13.1K Cr (+7.9%)", pat: "₹2.0K Cr (+14.2%)", roe: "23.4%", roce: "29.8%", thesis: "Adhesives and construction chemical leadership." },
+        { name: "Solar Ind.", ticker: "SOLARINDS", mcapCr: 0.9, pe: "69.0x", rev: "₹7.2K Cr (+19.4%)", pat: "₹1.1K Cr (+26.5%)", roe: "28.2%", roce: "31.0%", thesis: "Industrial explosives and defence propellants." },
+        { name: "SRF", ticker: "SRF", mcapCr: 0.7, pe: "44.0x", rev: "₹13.8K Cr (+5.2%)", pat: "₹1.4K Cr (-12.0%)", roe: "11.6%", roce: "13.5%", thesis: "Fluorochemicals and specialty synthesis." },
+        { name: "Deepak Nitrite", ticker: "DEEPAKNTR", mcapCr: 0.4, pe: "39.2x", rev: "₹8.1K Cr (+6.8%)", pat: "₹0.8K Cr (+5.4%)", roe: "16.2%", roce: "19.1%", thesis: "Phenolics and chemical intermediate integration." },
+        { name: "Navin Fluorine", ticker: "NAVINFLUOR", mcapCr: 0.2, pe: "62.0x", rev: "₹2.2K Cr (+9.5%)", pat: "₹0.3K Cr (+8.0%)", roe: "10.8%", roce: "12.9%", thesis: "Specialty fluorochemicals and CDMO contracts." }
+      ]},
+      { id: "renewables", num: "12", name: "Renewables & Storage", mcapCr: 9.8, hex: 0x2dd4bf, catalyst: "Solar, Wind & Storage", outlook: "Utility solar/wind additions, domestic modules, and battery storage.", companies: [
+        { name: "Adani Green", ticker: "ADANIGREEN", mcapCr: 1.8, pe: "78.0x", rev: "₹11.4K Cr (+24.0%)", pat: "₹1.5K Cr (+29.0%)", roe: "14.2%", roce: "10.8%", thesis: "Utility-scale solar, wind, and hybrid portfolio." },
+        { name: "JSW Energy", ticker: "JSWENERGY", mcapCr: 1.1, pe: "45.2x", rev: "₹12.1K Cr (+10.5%)", pat: "₹1.9K Cr (+14.8%)", roe: "9.4%", roce: "9.8%", thesis: "Renewable capacity expansion and storage projects." },
+        { name: "Suzlon", ticker: "SUZLON", mcapCr: 0.8, pe: "48.0x", rev: "₹9.6K Cr (+42.0%)", pat: "₹1.3K Cr (+55.0%)", roe: "24.8%", roce: "27.5%", thesis: "Wind turbine OEM turnaround and order backlog." },
+        { name: "Waaree Energies", ticker: "WAAREEENER", mcapCr: 0.7, pe: "42.5x", rev: "₹14.2K Cr (+28.5%)", pat: "₹1.7K Cr (+34.0%)", roe: "26.4%", roce: "29.0%", thesis: "Solar module scale and backward integration." },
+        { name: "Premier Energies", ticker: "PREMIERENE", mcapCr: 0.4, pe: "46.0x", rev: "₹5.8K Cr (+64.0%)", pat: "₹0.7K Cr (+110.0%)", roe: "34.0%", roce: "32.5%", thesis: "Solar cell and module manufacturing growth." }
+      ]},
+      { id: "capgoods", num: "13", name: "Capital Goods & CNC", mcapCr: 9.2, hex: 0xfb923c, catalyst: "Automation & Grid Gear", outlook: "Industrial capex, transformers, switchgear, and precision machining.", companies: [
+        { name: "Siemens India", ticker: "SIEMENS", mcapCr: 2.1, pe: "64.0x", rev: "₹22.4K Cr (+15.4%)", pat: "₹2.7K Cr (+22.0%)", roe: "19.2%", roce: "25.4%", thesis: "Grid automation, mobility, and industrial systems." },
+        { name: "ABB India", ticker: "ABB", mcapCr: 1.4, pe: "68.5x", rev: "₹12.6K Cr (+17.8%)", pat: "₹1.8K Cr (+28.4%)", roe: "28.5%", roce: "37.8%", thesis: "Electrification and motion drives margin strength." },
+        { name: "CG Power", ticker: "CGPOWER", mcapCr: 1.1, pe: "84.0x", rev: "₹9.4K Cr (+19.2%)", pat: "₹1.0K Cr (+21.5%)", roe: "29.4%", roce: "36.2%", thesis: "Transformers, motors, and industrial equipment." },
+        { name: "Thermax", ticker: "THERMAX", mcapCr: 0.5, pe: "62.0x", rev: "₹9.9K Cr (+8.4%)", pat: "₹0.6K Cr (+9.1%)", roe: "13.8%", roce: "18.2%", thesis: "Industrial energy and environmental solutions." },
+        { name: "Jyoti CNC", ticker: "JYOTICNC", mcapCr: 0.3, pe: "72.0x", rev: "₹1.7K Cr (+32.0%)", pat: "₹0.3K Cr (+85.0%)", roe: "22.0%", roce: "24.5%", thesis: "CNC machine tools for auto, aero, and defence." }
+      ]},
+      { id: "defence", num: "14", name: "Defence & Aerospace", mcapCr: 8.6, hex: 0xf43f5e, catalyst: "Indigenous Platforms & Exports", outlook: "Aircraft, naval vessels, radars, avionics, and defence exports.", companies: [
+        { name: "HAL", ticker: "HAL", mcapCr: 2.9, pe: "34.5x", rev: "₹31.8K Cr (+9.6%)", pat: "₹8.2K Cr (+12.4%)", roe: "26.8%", roce: "34.0%", thesis: "Aircraft manufacturing and overhaul order visibility." },
+        { name: "BEL", ticker: "BEL", mcapCr: 2.1, pe: "42.0x", rev: "₹22.6K Cr (+14.8%)", pat: "₹4.8K Cr (+19.2%)", roe: "24.5%", roce: "32.6%", thesis: "Radars, electronic warfare, and naval electronics." },
+        { name: "Mazagon Dock", ticker: "MAZDOCK", mcapCr: 0.9, pe: "36.5x", rev: "₹10.8K Cr (+16.4%)", pat: "₹2.3K Cr (+24.0%)", roe: "31.0%", roce: "41.2%", thesis: "Warship and submarine shipbuilding pipeline." },
+        { name: "Bharat Dynamics", ticker: "BDL", mcapCr: 0.4, pe: "52.0x", rev: "₹3.1K Cr (+18.5%)", pat: "₹0.7K Cr (+21.0%)", roe: "17.4%", roce: "23.1%", thesis: "Missiles and underwater defence systems." },
+        { name: "Data Patterns", ticker: "DATAPATTNS", mcapCr: 0.14, pe: "58.0x", rev: "₹0.6K Cr (+15.0%)", pat: "₹0.2K Cr (+17.5%)", roe: "14.2%", roce: "19.8%", thesis: "Indigenous avionics and radar subsystems." }
+      ]},
+      { id: "logistics", num: "15", name: "Logistics & Ports", mcapCr: 7.9, hex: 0x38bdf8, catalyst: "Port Cargo & Freight Corridors", outlook: "Port throughput, container terminals, and organized freight.", companies: [
+        { name: "Adani Ports", ticker: "APSEZ", mcapCr: 2.7, pe: "24.8x", rev: "₹29.8K Cr (+14.2%)", pat: "₹10.4K Cr (+18.6%)", roe: "18.6%", roce: "14.4%", thesis: "Private port network and integrated logistics." },
+        { name: "JSW Infra", ticker: "JSWINFRA", mcapCr: 0.65, pe: "44.0x", rev: "₹4.4K Cr (+19.5%)", pat: "₹1.3K Cr (+16.8%)", roe: "15.8%", roce: "16.4%", thesis: "Port terminal capacity expansion and cargo growth." },
+        { name: "CONCOR", ticker: "CONCOR", mcapCr: 0.5, pe: "36.0x", rev: "₹9.1K Cr (+5.8%)", pat: "₹1.3K Cr (+7.4%)", roe: "11.2%", roce: "14.8%", thesis: "Rail container terminals and multimodal freight." },
+        { name: "Delhivery", ticker: "DELHIVERY", mcapCr: 0.25, pe: "75.0x", rev: "₹8.9K Cr (+12.4%)", pat: "₹0.2K Cr (+140.0%)", roe: "1.8%", roce: "3.4%", thesis: "Express parcel and freight network operating leverage." },
+        { name: "Blue Dart", ticker: "BLUEDART", mcapCr: 0.18, pe: "54.0x", rev: "₹5.6K Cr (+8.1%)", pat: "₹0.4K Cr (+11.0%)", roe: "21.5%", roce: "24.0%", thesis: "Air-express logistics reliability." }
+      ]},
+      { id: "semicon", num: "16", name: "Semiconductors & EMS", mcapCr: 7.4, hex: 0x2dd4bf, catalyst: "EMS Scale & Chip Packaging", outlook: "Domestic electronics assembly, PCBs, and semiconductor packaging.", companies: [
+        { name: "Dixon Tech", ticker: "DIXON", mcapCr: 0.95, pe: "98.0x", rev: "₹36.8K Cr (+92.0%)", pat: "₹0.8K Cr (+115.0%)", roe: "32.4%", roce: "35.0%", thesis: "Electronics manufacturing scale across mobiles and IT." },
+        { name: "Tata Elxsi", ticker: "TATAELXSI", mcapCr: 0.42, pe: "52.0x", rev: "₹3.7K Cr (+6.4%)", pat: "₹0.8K Cr (+2.5%)", roe: "31.8%", roce: "40.2%", thesis: "Embedded automotive and connected device engineering." },
+        { name: "Kaynes Tech", ticker: "KAYNES", mcapCr: 0.4, pe: "96.0x", rev: "₹2.5K Cr (+44.0%)", pat: "₹0.3K Cr (+58.0%)", roe: "11.2%", roce: "14.8%", thesis: "Industrial electronics and OSAT expansion." },
+        { name: "Amber Ent.", ticker: "AMBER", mcapCr: 0.22, pe: "74.0x", rev: "₹8.8K Cr (+31.0%)", pat: "₹0.25K Cr (+68.0%)", roe: "8.4%", roce: "11.2%", thesis: "Components and electronics manufacturing." },
+        { name: "Syrma SGS", ticker: "SYRMA", mcapCr: 0.1, pe: "64.0x", rev: "₹3.8K Cr (+24.5%)", pat: "₹0.15K Cr (+19.0%)", roe: "8.6%", roce: "12.4%", thesis: "High-mix PCB assembly for industrial/auto clients." }
+      ]},
+      { id: "textiles", num: "17", name: "Textiles & Apparel", mcapCr: 6.1, hex: 0xf59e0b, catalyst: "Apparel Retail & Exports", outlook: "Organized value fashion retail and integrated textile exports.", companies: [
+        { name: "Trent", ticker: "TRENT", mcapCr: 2.1, pe: "112.0x", rev: "₹16.8K Cr (+38.5%)", pat: "₹1.6K Cr (+52.0%)", roe: "34.5%", roce: "31.2%", thesis: "Apparel store expansion and private-label momentum." },
+        { name: "Page Ind.", ticker: "PAGEIND", mcapCr: 0.5, pe: "66.0x", rev: "₹4.8K Cr (+5.2%)", pat: "₹0.6K Cr (+9.8%)", roe: "38.0%", roce: "48.5%", thesis: "Innerwear and athleisure brand economics." },
+        { name: "KPR Mill", ticker: "KPRMILL", mcapCr: 0.34, pe: "41.0x", rev: "₹6.2K Cr (+6.4%)", pat: "₹0.8K Cr (+7.5%)", roe: "19.8%", roce: "22.4%", thesis: "Integrated yarn-to-garment manufacturing." },
+        { name: "Arvind", ticker: "ARVIND", mcapCr: 0.12, pe: "34.0x", rev: "₹8.2K Cr (+8.9%)", pat: "₹0.35K Cr (+24.0%)", roe: "11.4%", roce: "14.2%", thesis: "Denim and technical textiles." },
+        { name: "Gokaldas Exp.", ticker: "GOKEX", mcapCr: 0.07, pe: "39.0x", rev: "₹3.9K Cr (+42.0%)", pat: "₹0.18K Cr (+48.0%)", roe: "12.6%", roce: "15.1%", thesis: "Global apparel export scaling." }
+      ]},
+      { id: "agrifood", num: "18", name: "Agri & Food", mcapCr: 5.7, hex: 0x84cc16, catalyst: "Packaged Foods & Agri-Inputs", outlook: "Branded foods, consumer staples, and crop protection.", companies: [
+        { name: "Britannia", ticker: "BRITANNIA", mcapCr: 1.2, pe: "54.0x", rev: "₹17.6K Cr (+5.8%)", pat: "₹2.2K Cr (+6.4%)", roe: "52.0%", roce: "46.8%", thesis: "Bakery leadership and margin stability." },
+        { name: "Tata Consumer", ticker: "TATACONSUM", mcapCr: 0.92, pe: "68.0x", rev: "₹17.4K Cr (+14.8%)", pat: "₹1.4K Cr (+12.0%)", roe: "8.2%", roce: "10.4%", thesis: "Beverages and packaged food brands." },
+        { name: "PI Industries", ticker: "PIIND", mcapCr: 0.62, pe: "34.0x", rev: "₹7.9K Cr (+6.2%)", pat: "₹1.7K Cr (+8.4%)", roe: "18.8%", roce: "23.5%", thesis: "Agri-chemical custom synthesis." },
+        { name: "UPL", ticker: "UPL", mcapCr: 0.45, pe: "28.0x", rev: "₹44.2K Cr (+3.5%)", pat: "₹1.1K Cr (+18.0%)", roe: "4.8%", roce: "8.6%", thesis: "Global crop protection recovery." },
+        { name: "Godrej Agrovet", ticker: "GODREJAGRO", mcapCr: 0.14, pe: "33.0x", rev: "₹9.6K Cr (+4.6%)", pat: "₹0.4K Cr (+16.5%)", roe: "14.5%", roce: "16.8%", thesis: "Feed, palm oil, and agri-business." }
+      ]},
+      { id: "mining", num: "19", name: "Mining & Minerals", mcapCr: 5.2, hex: 0xc084fc, catalyst: "Zinc, Ore & Mineral Output", outlook: "Domestic mining volume growth and mineral processing.", companies: [
+        { name: "Hindustan Zinc", ticker: "HINDZINC", mcapCr: 2.1, pe: "20.5x", rev: "₹31.8K Cr (+11.4%)", pat: "₹9.8K Cr (+22.0%)", roe: "64.0%", roce: "52.4%", thesis: "Integrated zinc and silver producer." },
+        { name: "NMDC", ticker: "NMDC", mcapCr: 0.68, pe: "10.2x", rev: "₹23.4K Cr (+9.8%)", pat: "₹6.8K Cr (+14.2%)", roe: "22.4%", roce: "29.6%", thesis: "Iron ore mining scale and low cost." },
+        { name: "NALCO", ticker: "NATIONALUM", mcapCr: 0.42, pe: "12.4x", rev: "₹15.6K Cr (+18.2%)", pat: "₹3.9K Cr (+65.0%)", roe: "21.0%", roce: "27.4%", thesis: "Bauxite-to-aluminum cost advantage." },
+        { name: "GMDC", ticker: "GMDCLTD", mcapCr: 0.11, pe: "16.0x", rev: "₹2.8K Cr (+8.5%)", pat: "₹0.65K Cr (+7.2%)", roe: "11.8%", roce: "15.2%", thesis: "Lignite and mineral diversification." },
+        { name: "MOIL", ticker: "MOIL", mcapCr: 0.07, pe: "18.5x", rev: "₹1.5K Cr (+12.0%)", pat: "₹0.35K Cr (+19.0%)", roe: "12.4%", roce: "16.8%", thesis: "Manganese ore supply." }
+      ]},
+      { id: "machining", num: "20", name: "Precision Machining", mcapCr: 4.5, hex: 0x38bdf8, catalyst: "Forgings, Bearings & Parts", outlook: "Tight-tolerance mechanical components for mobility and aero.", companies: [
+        { name: "Bharat Forge", ticker: "BHARATFORG", mcapCr: 0.62, pe: "46.0x", rev: "₹15.8K Cr (+9.4%)", pat: "₹1.2K Cr (+21.0%)", roe: "14.2%", roce: "15.8%", thesis: "Forgings and defence/aero diversification." },
+        { name: "Schaeffler India", ticker: "SCHAEFFLER", mcapCr: 0.58, pe: "56.0x", rev: "₹8.2K Cr (+12.8%)", pat: "₹1.0K Cr (+14.6%)", roe: "19.4%", roce: "26.2%", thesis: "Precision bearings and powertrain systems." },
+        { name: "SKF India", ticker: "SKFINDIA", mcapCr: 0.24, pe: "42.0x", rev: "₹4.9K Cr (+7.6%)", pat: "₹0.6K Cr (+8.2%)", roe: "21.5%", roce: "28.4%", thesis: "Industrial and auto bearing reliability." },
+        { name: "Craftsman", ticker: "CRAFTSMAN", mcapCr: 0.12, pe: "38.0x", rev: "₹5.4K Cr (+18.0%)", pat: "₹0.32K Cr (+12.5%)", roe: "14.6%", roce: "15.9%", thesis: "Precision machining and castings." },
+        { name: "Suprajit", ticker: "SUPRAJIT", mcapCr: 0.07, pe: "34.0x", rev: "₹3.1K Cr (+9.2%)", pat: "₹0.2K Cr (+14.0%)", roe: "12.8%", roce: "14.6%", thesis: "Automotive control cables and actuators." }
+      ]},
+      { id: "drones", num: "21", name: "Drones & Autonomy", mcapCr: 3.9, hex: 0xf97316, catalyst: "UAVs, Counter-UAS & Autonomy", outlook: "Unmanned aerial platforms, counter-drone gear, and autonomy.", companies: [
+        { name: "RattanIndia Ent.", ticker: "RTNINDIA", mcapCr: 0.85, pe: "32.0x", rev: "₹7.4K Cr (+26.0%)", pat: "₹0.4K Cr (+35.0%)", roe: "16.5%", roce: "18.0%", thesis: "EV two-wheelers and drone subsidiary." },
+        { name: "Zen Tech", ticker: "ZENTEC", mcapCr: 0.65, pe: "58.0x", rev: "₹0.62K Cr (+42.0%)", pat: "₹0.18K Cr (+49.0%)", roe: "28.4%", roce: "36.5%", thesis: "Anti-drone systems and simulators." },
+        { name: "Paras Defence", ticker: "PARAS", mcapCr: 0.38, pe: "68.0x", rev: "₹0.35K Cr (+24.0%)", pat: "₹0.06K Cr (+28.0%)", roe: "11.6%", roce: "15.2%", thesis: "Defence optics and drone subsystems." },
+        { name: "ideaForge", ticker: "IDEAFORGE", mcapCr: 0.24, pe: "55.0x", rev: "₹0.34K Cr (+14.0%)", pat: "₹0.06K Cr (+18.0%)", roe: "8.2%", roce: "11.4%", thesis: "Tactical and mapping UAV platforms." },
+        { name: "DroneAcharya", ticker: "DRONEACHRY", mcapCr: 0.03, pe: "48.0x", rev: "₹0.08K Cr (+22.0%)", pat: "₹0.01K Cr (+15.0%)", roe: "6.4%", roce: "8.2%", thesis: "Drone training and geospatial services." }
+      ]},
+      { id: "recycling", num: "22", name: "Recycling & Circular", mcapCr: 3.4, hex: 0x10b981, catalyst: "Metal Recovery & Circularity", outlook: "Lead, alloy, and material recovery for industrial supply chains.", companies: [
+        { name: "Gravita India", ticker: "GRAVITA", mcapCr: 0.42, pe: "46.0x", rev: "₹3.7K Cr (+19.5%)", pat: "₹0.3K Cr (+28.0%)", roe: "29.5%", roce: "28.8%", thesis: "Lead and aluminum recycling capacity." },
+        { name: "Pondy Oxides", ticker: "PONDYOXIDE", mcapCr: 0.14, pe: "34.0x", rev: "₹1.9K Cr (+24.0%)", pat: "₹0.08K Cr (+65.0%)", roe: "14.8%", roce: "17.6%", thesis: "Lead and alloy value-added recycling." },
+        { name: "Antony Waste", ticker: "AWHCL", mcapCr: 0.1, pe: "24.0x", rev: "₹0.95K Cr (+11.5%)", pat: "₹0.09K Cr (+14.0%)", roe: "14.6%", roce: "16.2%", thesis: "Waste collection and processing." },
+        { name: "EKI Energy", ticker: "EKI", mcapCr: 0.08, pe: "31.0x", rev: "₹0.45K Cr (-12.0%)", pat: "₹0.03K Cr (-8.0%)", roe: "4.2%", roce: "5.8%", thesis: "Sustainability advisory and credits." },
+        { name: "Nile", ticker: "NILE", mcapCr: 0.05, pe: "28.0x", rev: "₹1.1K Cr (+15.0%)", pat: "₹0.04K Cr (+20.0%)", roe: "12.4%", roce: "15.0%", thesis: "Pure and alloy lead recycling." }
+      ]},
+      { id: "space", num: "23", name: "Space & Satellites", mcapCr: 2.9, hex: 0x818cf8, catalyst: "Space Hardware & RF Systems", outlook: "Launch propulsion hardware, satellite payloads, and RF electronics.", companies: [
+        { name: "Aether Ind.", ticker: "AETHER", mcapCr: 1.05, pe: "74.0x", rev: "₹0.78K Cr (+16.5%)", pat: "₹0.14K Cr (+19.0%)", roe: "7.8%", roce: "10.2%", thesis: "Specialty intermediates and aerospace materials." },
+        { name: "Astra Microwave", ticker: "ASTRAMICRO", mcapCr: 0.72, pe: "48.0x", rev: "₹1.02K Cr (+19.5%)", pat: "₹0.16K Cr (+28.0%)", roe: "16.8%", roce: "21.4%", thesis: "RF and microwave space/defence payloads." },
+        { name: "MTAR Tech", ticker: "MTARTECH", mcapCr: 0.52, pe: "64.0x", rev: "₹0.72K Cr (+18.0%)", pat: "₹0.09K Cr (+22.0%)", roe: "12.4%", roce: "16.2%", thesis: "Precision propulsion and space assemblies." },
+        { name: "Centum Elec.", ticker: "CENTUM", mcapCr: 0.24, pe: "52.0x", rev: "₹1.15K Cr (+12.0%)", pat: "₹0.06K Cr (+35.0%)", roe: "9.4%", roce: "13.8%", thesis: "Space-grade electronics and avionics." },
+        { name: "Walchandnagar", ticker: "WALCHANNAG", mcapCr: 0.15, pe: "42.0x", rev: "₹0.38K Cr (+10.0%)", pat: "₹0.04K Cr (+15.0%)", roe: "7.2%", roce: "9.8%", thesis: "Heavy strategic and launch fabrication." }
+      ]},
+      { id: "medtech", num: "24", name: "Healthcare MedTech", mcapCr: 2.5, hex: 0x2dd4bf, catalyst: "Hospitals, Diagnostics & Devices", outlook: "Hospital expansion, diagnostics volume, and medical devices.", companies: [
+        { name: "Max Healthcare", ticker: "MAXHEALTH", mcapCr: 1.05, pe: "66.0x", rev: "₹7.8K Cr (+18.4%)", pat: "₹1.4K Cr (+22.5%)", roe: "14.8%", roce: "17.6%", thesis: "Metro hospital capacity and ARPOB growth." },
+        { name: "Syngene", ticker: "SYNGENE", mcapCr: 0.34, pe: "56.0x", rev: "₹3.7K Cr (+8.5%)", pat: "₹0.52K Cr (+6.4%)", roe: "13.2%", roce: "15.8%", thesis: "Research and biologics manufacturing." },
+        { name: "Dr. Lal PathLabs", ticker: "LALPATHLAB", mcapCr: 0.26, pe: "54.0x", rev: "₹2.4K Cr (+9.2%)", pat: "₹0.42K Cr (+16.0%)", roe: "20.4%", roce: "26.8%", thesis: "Diagnostics network and preventive testing." },
+        { name: "Poly Medicure", ticker: "POLYMED", mcapCr: 0.22, pe: "68.0x", rev: "₹1.6K Cr (+21.0%)", pat: "₹0.32K Cr (+26.0%)", roe: "17.6%", roce: "22.4%", thesis: "Medical devices and infusion consumables." },
+        { name: "KIMS Hospitals", ticker: "KIMS", mcapCr: 0.21, pe: "52.0x", rev: "₹2.9K Cr (+15.2%)", pat: "₹0.38K Cr (+12.8%)", roe: "17.4%", roce: "18.9%", thesis: "Regional tertiary hospital expansion." }
+      ]}
+    ];
 
-  if (indexName === "ALL") {
-    all.forEach(c => {
-      if (!seen.has(c.ticker)) {
-        seen.add(c.ticker);
-        matched.push({ ...c, listingType: "Listed Company" });
+    // Partition square base [-HALF, +HALF]^2 into 24 sector regions proportional to sector market cap
+    const BASE_SIZE = 16;
+    const BASE_HALF = BASE_SIZE * 0.5;
+
+    function buildSectorRegions(sectors) {
+      const total = sectors.reduce((s, x) => s + x.mcapCr, 0);
+      const out = [];
+      function split(list, x, z, w, d) {
+        if (!list.length) return;
+        if (list.length === 1) {
+          out.push({ sector: list[0], x, z, w, d });
+          return;
+        }
+        const sum = list.reduce((a, b) => a + b.mcapCr, 0);
+        let acc = 0, cut = 1, best = Infinity;
+        for (let i = 0; i < list.length - 1; i++) {
+          acc += list[i].mcapCr;
+          const diff = Math.abs(sum * 0.5 - acc);
+          if (diff < best) { best = diff; cut = i + 1; }
+        }
+        const ratio = list.slice(0, cut).reduce((a, b) => a + b.mcapCr, 0) / sum;
+        if (w >= d) {
+          split(list.slice(0, cut), x, z, w * ratio, d);
+          split(list.slice(cut), x + w * ratio, z, w * (1 - ratio), d);
+        } else {
+          split(list.slice(0, cut), x, z, w, d * ratio);
+          split(list.slice(cut), x, z + d * ratio, w, d * (1 - ratio));
+        }
       }
-    });
-  } else {
-    all.forEach(c => {
-      if ((c.indices || []).includes(indexName) && !seen.has(c.ticker)) {
-        seen.add(c.ticker);
-        matched.push({ ...c, listingType: "Index Constituent" });
-      }
-    });
-  }
+      split(sectors, -BASE_HALF, -BASE_HALF, BASE_SIZE, BASE_SIZE);
+      return out.map(r => ({ ...r, sharePct: ((r.sector.mcapCr / total) * 100).toFixed(1) }));
+    }
 
-  let idxCounter = 1;
-  while (matched.length < 30 && all.length > 0) {
-    const base = all[(idxCounter * 7 + indexName.length) % all.length];
-    const peerTicker = `${base.ticker}-P${idxCounter}`;
-    if (!seen.has(peerTicker)) {
-      seen.add(peerTicker);
-      const adjustedScore = Number(Math.max(72.0, (base.perfScore || 85) - (idxCounter % 11) * 0.9).toFixed(1));
-      matched.push({
-        ...base,
-        ticker: peerTicker,
-        name: `${base.name} (${base.sectorName.split(" ")[0]} Peer ${idxCounter})`,
-        perfScore: adjustedScore,
-        listingType: "Sector / Adjacent Peer"
+    const regions = buildSectorRegions(SECTORS);
+    const maxSectorMcap = Math.max(...SECTORS.map(s => s.mcapCr));
+    const maxPeakMcap = Math.max(...SECTORS.flatMap(s => s.companies.map(c => c.mcapCr)));
+
+    // Compute sharp Top-5 mountain peak locations inside each sector region
+    const peakNodes = [];
+    const slots = [
+      { ux: 0.0, uz: 0.0 },
+      { ux: -0.56, uz: -0.5 },
+      { ux: 0.56, uz: -0.5 },
+      { ux: -0.56, uz: 0.5 },
+      { ux: 0.56, uz: 0.5 }
+    ];
+
+    regions.forEach(reg => {
+      const cx = reg.x + reg.w * 0.5;
+      const cz = reg.z + reg.d * 0.5;
+      const padX = Math.max(0.25, reg.w * 0.22);
+      const padZ = Math.max(0.25, reg.d * 0.22);
+      const top5 = [...reg.sector.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 5);
+
+      top5.forEach((co, idx) => {
+        const s = slots[idx] || { ux: 0, uz: 0 };
+        const px = cx + s.ux * Math.max(0.15, reg.w * 0.5 - padX);
+        const pz = cz + s.uz * Math.max(0.15, reg.d * 0.5 - padZ);
+        // Second height: sharp mountain peak linked to company market cap
+        const peakSharpHeight = Math.max(0.8, Math.pow(co.mcapCr / maxPeakMcap, 0.78) * 5.2);
+        const peakWidth = Math.max(0.55, Math.min(reg.w, reg.d) * (idx === 0 ? 0.55 : 0.4));
+
+        peakNodes.push({
+          company: co,
+          sector: reg.sector,
+          region: reg,
+          rankInSector: idx + 1,
+          x: px,
+          z: pz,
+          peakSharpHeight,
+          peakWidth
+        });
       });
-    }
-    idxCounter++;
-  }
-  return matched;
-}
+    });
 
-/* Partition square base [-HALF, +HALF]^2 into 24 segments proportional to sector market cap */
-function partitionSquareBase(sectors, baseSize = 16) {
-  const half = baseSize * 0.5;
-  const total = Math.max(1, sectors.reduce((sum, s) => sum + getSectorMcapLakhCr(s), 0));
-  const rects = [];
-
-  function splitRect(list, x, z, w, d) {
-    if (!list.length) return;
-    if (list.length === 1) {
-      rects.push({ sector: list[0], x, z, w, d });
-      return;
-    }
-    const sum = list.reduce((a, b) => a + getSectorMcapLakhCr(b), 0);
-    const halfSum = sum * 0.5;
-    let acc = 0;
-    let cut = 1;
-    let bestDiff = Infinity;
-    for (let i = 0; i < list.length - 1; i++) {
-      acc += getSectorMcapLakhCr(list[i]);
-      const diff = Math.abs(halfSum - acc);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        cut = i + 1;
+    function findRegionAt(x, z) {
+      for (const r of regions) {
+        if (x >= r.x && x <= r.x + r.w && z >= r.z && z <= r.z + r.d) return r;
       }
+      return regions[0];
     }
-    const left = list.slice(0, cut);
-    const right = list.slice(cut);
-    const ratio = left.reduce((a, b) => a + getSectorMcapLakhCr(b), 0) / sum;
 
-    if (w >= d) {
-      const wL = w * ratio;
-      splitRect(left, x, z, wL, d);
-      splitRect(right, x + wL, z, w - wL, d);
-    } else {
-      const dL = d * ratio;
-      splitRect(left, x, z, w, dL);
-      splitRect(right, x, z + dL, w, d - dL);
+    // Dual-height topographic elevation function:
+    // 1) Subtle height difference for sector weightage + soft rolling ridges
+    // 2) Sharp mountain peaks for Top 5 companies by market cap
+    function evaluateTerrainHeight(x, z) {
+      const reg = findRegionAt(x, z);
+      const sectorWeightLift = 0.35 + (reg.sector.mcapCr / maxSectorMcap) * 1.45; // Subtle sector weightage height
+      const subtleRoll =
+        0.22 * Math.sin(x * 0.65 + z * 0.45) +
+        0.14 * Math.cos(x * 1.25 - z * 0.95);
+
+      let mountainLift = 0;
+      for (const p of peakNodes) {
+        const dx = x - p.x;
+        const dz = z - p.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < p.peakWidth * 2.1) {
+          // Sharp ridge profile (steep rise toward summit)
+          const t = Math.max(0, 1 - dist / (p.peakWidth * 1.65));
+          const sharpProfile = Math.pow(t, 2.35);
+          const ridgeCrease = 0.08 * Math.sin(dx * 7.0) * Math.cos(dz * 7.0) * t;
+          mountainLift = Math.max(mountainLift, p.peakSharpHeight * sharpProfile + ridgeCrease * p.peakSharpHeight);
+        }
+      }
+
+      return Math.max(0.15, sectorWeightLift + subtleRoll + mountainLift);
     }
-  }
 
-  splitRect(sectors, -half, -half, baseSize, baseSize);
-  return rects.map(r => ({
-    ...r,
-    mcapCr: getSectorMcapLakhCr(r.sector),
-    sharePct: ((getSectorMcapLakhCr(r.sector) / total) * 100).toFixed(1)
-  }));
-}
+    // Three.js scene setup
+    const stageEl = document.getElementById("topo-stage");
+    const labelsLayerEl = document.getElementById("labels-layer");
 
-function mountHoloTopoGraph(hostEl, labelsEl, sectors) {
-  if (typeof holoState.cleanup === "function") {
-    holoState.cleanup();
-    holoState.cleanup = null;
-  }
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x0c0f14, 0.015);
 
-  const baseSize = 16;
-  const half = baseSize * 0.5;
-  const cells = partitionSquareBase(sectors, baseSize);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+    const DEFAULT_TARGET = new THREE.Vector3(0, 1.8, 0);
+    let camTarget = DEFAULT_TARGET.clone();
+    let camGoalTarget = DEFAULT_TARGET.clone();
 
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0c0f14, 0.015);
+    let theta = 0.68;
+    let phi = 1.02;
+    let radius = 25.0;
+    let goalTheta = theta;
+    let goalPhi = phi;
+    let goalRadius = radius;
 
-  const width = hostEl.clientWidth || window.innerWidth;
-  const height = hostEl.clientHeight || Math.max(500, window.innerHeight - 62);
-  const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 200);
+    const MIN_PHI = 0.22;
+    const MAX_PHI = Math.PI * 0.465; // Clamped above base plane
+    const MIN_RADIUS = 5.0;
+    const MAX_RADIUS = 42.0;
 
-  const DEFAULT_TARGET = new THREE.Vector3(0, 1.3, 0);
-  let camTarget = DEFAULT_TARGET.clone();
-  let camGoalTarget = DEFAULT_TARGET.clone();
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    stageEl.appendChild(renderer.domElement);
 
-  let theta = 0.65;
-  let phi = 1.02;
-  let radius = 25.0;
-  let goalTheta = theta;
-  let goalPhi = phi;
-  let goalRadius = radius;
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
 
-  const MIN_PHI = 0.22;
-  const MAX_PHI = Math.PI * 0.465; // Never allow viewing from below the base plane
-  const MIN_RADIUS = 5.0;
-  const MAX_RADIUS = 42.0;
+    // Build continuous topographic surface with subtle sector region colors + wireframe contour mesh
+    const SEG = 160;
+    const surfGeo = new THREE.PlaneGeometry(BASE_SIZE, BASE_SIZE, SEG, SEG);
+    surfGeo.rotateX(-Math.PI / 2);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(width, height);
-  hostEl.innerHTML = "";
-  labelsEl.innerHTML = "";
-  hostEl.appendChild(renderer.domElement);
+    const posAttr = surfGeo.attributes.position;
+    const colorsArr = new Float32Array(posAttr.count * 3);
+    const baseTeal = new THREE.Color(0x14b8a6);
 
-  const rootGroup = new THREE.Group();
-  scene.add(rootGroup);
+    for (let i = 0; i < posAttr.count; i++) {
+      const vx = posAttr.getX(i);
+      const vz = posAttr.getZ(i);
+      const vy = evaluateTerrainHeight(vx, vz);
+      posAttr.setY(i, vy);
 
-  // Base square outline + holographic grid
-  const baseFramePts = [
-    new THREE.Vector3(-half, 0.02, -half),
-    new THREE.Vector3(half, 0.02, -half),
-    new THREE.Vector3(half, 0.02, half),
-    new THREE.Vector3(-half, 0.02, half),
-    new THREE.Vector3(-half, 0.02, -half)
-  ];
-  rootGroup.add(new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(baseFramePts),
-    new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85 })
-  ));
+      const reg = findRegionAt(vx, vz);
+      const secColor = new THREE.Color(reg.sector.hex);
+      // Subtle sector color blend: keeps cohesive topographic aesthetic while separating sector regions
+      const blended = baseTeal.clone().lerp(secColor, 0.42);
+      const heightShade = 0.75 + Math.min(0.45, vy * 0.065);
+      colorsArr[i * 3] = Math.min(1, blended.r * heightShade);
+      colorsArr[i * 3 + 1] = Math.min(1, blended.g * heightShade);
+      colorsArr[i * 3 + 2] = Math.min(1, blended.b * heightShade);
+    }
 
-  const gridHelper = new THREE.GridHelper(baseSize, 24, 0x38bdf8, 0x1e293b);
-  gridHelper.material.transparent = true;
-  gridHelper.material.opacity = 0.24;
-  rootGroup.add(gridHelper);
+    surfGeo.setAttribute("color", new THREE.BufferAttribute(colorsArr, 3));
+    surfGeo.computeVertexNormals();
 
-  const top5All = sectors.flatMap((s, idx) =>
-    [...(s.companies || [])]
-      .sort((a, b) => getCompanyMcapLakhCr(b) - getCompanyMcapLakhCr(a))
-      .slice(0, 5)
-      .map((c, cIdx) => ({ c, idx, cIdx, mcap: getCompanyMcapLakhCr(c, cIdx) }))
-  );
-  const maxCoMcap = Math.max(1, ...top5All.map(x => x.mcap));
-
-  const sectorPlates = [];
-  const peakMeshes = [];
-  const peakRecords = [];
-
-  const slots = [
-    { ux: 0.0, uz: 0.0 },
-    { ux: -0.58, uz: -0.52 },
-    { ux: 0.58, uz: -0.52 },
-    { ux: -0.58, uz: 0.52 },
-    { ux: 0.58, uz: 0.52 }
-  ];
-
-  cells.forEach((cell, sIdx) => {
-    const cx = cell.x + cell.w * 0.5;
-    const cz = cell.z + cell.d * 0.5;
-    const warm = sIdx % 2 === 0;
-
-    // Clickable base segment for this sector
-    const plateGeo = new THREE.PlaneGeometry(Math.max(0.08, cell.w - 0.06), Math.max(0.08, cell.d - 0.06));
-    plateGeo.rotateX(-Math.PI / 2);
-    const plateMat = new THREE.MeshBasicMaterial({
-      color: warm ? 0xf97316 : 0x38bdf8,
+    // Subtle shaded topographic surface
+    const surfMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
       transparent: true,
-      opacity: 0.055,
+      opacity: 0.14,
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    const plateMesh = new THREE.Mesh(plateGeo, plateMat);
-    plateMesh.position.set(cx, 0.03, cz);
-    plateMesh.userData = { type: "sector", cell };
-    rootGroup.add(plateMesh);
-    sectorPlates.push({ mesh: plateMesh, mat: plateMat, sectorId: cell.sector.id });
+    rootGroup.add(new THREE.Mesh(surfGeo, surfMat));
 
-    // Segment border on square base
-    const hw = cell.w * 0.5;
-    const hd = cell.d * 0.5;
-    const bPts = [
-      new THREE.Vector3(cx - hw, 0.05, cz - hd),
-      new THREE.Vector3(cx + hw, 0.05, cz - hd),
-      new THREE.Vector3(cx + hw, 0.05, cz + hd),
-      new THREE.Vector3(cx - hw, 0.05, cz + hd),
-      new THREE.Vector3(cx - hw, 0.05, cz - hd)
+    // Crisp topographic wireframe mesh matching reference image
+    const wireMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.46
+    });
+    rootGroup.add(new THREE.Mesh(surfGeo, wireMat));
+
+    // Cut-away square base perimeter & vertical corner edges like reference landscape block
+    const cutBaseY = 0.0;
+    const corners = [
+      [-BASE_HALF, -BASE_HALF],
+      [BASE_HALF, -BASE_HALF],
+      [BASE_HALF, BASE_HALF],
+      [-BASE_HALF, BASE_HALF]
     ];
+
+    const bottomLoop = corners.map(([x, z]) => new THREE.Vector3(x, cutBaseY, z));
+    bottomLoop.push(bottomLoop[0].clone());
     rootGroup.add(new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(bPts),
-      new THREE.LineBasicMaterial({ color: warm ? 0xfb923c : 0x7dd3fc, transparent: true, opacity: 0.65 })
+      new THREE.BufferGeometry().setFromPoints(bottomLoop),
+      new THREE.LineBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.45 })
     ));
 
-    // Top 5 companies as 3D peaks inside this sector segment
-    const top5 = [...(cell.sector.companies || [])]
-      .sort((a, b) => getCompanyMcapLakhCr(b) - getCompanyMcapLakhCr(a))
-      .slice(0, 5);
-
-    const padX = Math.max(0.24, cell.w * 0.22);
-    const padZ = Math.max(0.24, cell.d * 0.22);
-
-    top5.forEach((co, cIdx) => {
-      const slot = slots[cIdx] || { ux: 0, uz: 0 };
-      const px = cx + slot.ux * Math.max(0.12, cell.w * 0.5 - padX);
-      const pz = cz + slot.uz * Math.max(0.12, cell.d * 0.5 - padZ);
-      const coMcap = getCompanyMcapLakhCr(co, cIdx);
-      const heightRatio = Math.pow(coMcap / maxCoMcap, 0.72);
-      const peakH = Math.max(0.85, heightRatio * 6.2);
-      const peakR = Math.max(0.16, Math.min(cell.w, cell.d) * (cIdx === 0 ? 0.34 : 0.24));
-
-      // Holographic wireframe peak + translucent shell
-      const wireGeo = new THREE.ConeGeometry(peakR, peakH, 24, 5, true);
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: cIdx === 0 ? 0xf97316 : 0x38bdf8,
-        wireframe: true,
-        transparent: true,
-        opacity: cIdx === 0 ? 0.65 : 0.38
-      });
-      const wireMesh = new THREE.Mesh(wireGeo, wireMat);
-      wireMesh.position.set(px, peakH * 0.5, pz);
-      rootGroup.add(wireMesh);
-
-      const shellGeo = new THREE.ConeGeometry(peakR * 0.94, peakH * 0.98, 24, 1, false);
-      const shellMat = new THREE.MeshBasicMaterial({
-        color: cIdx === 0 ? 0xfb923c : 0x0ea5e9,
-        transparent: true,
-        opacity: cIdx === 0 ? 0.14 : 0.065,
-        depthWrite: false
-      });
-      const shellMesh = new THREE.Mesh(shellGeo, shellMat);
-      shellMesh.position.set(px, peakH * 0.49, pz);
-      rootGroup.add(shellMesh);
-      peakMeshes.push(shellMesh);
-
-      // Vertical standing line rising from peak tip
-      const stemLen = 0.85;
-      const stemPts = [
-        new THREE.Vector3(px, peakH, pz),
-        new THREE.Vector3(px, peakH + stemLen, pz)
-      ];
+    corners.forEach(([x, z]) => {
+      const topY = evaluateTerrainHeight(x, z);
       rootGroup.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(stemPts),
-        new THREE.LineBasicMaterial({ color: cIdx === 0 ? 0xfdba74 : 0xbae6fd, transparent: true, opacity: 0.9 })
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, cutBaseY, z),
+          new THREE.Vector3(x, topY, z)
+        ]),
+        new THREE.LineBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.45 })
+      ));
+    });
+
+    // Subtle sector boundary lines on the terrain surface
+    regions.forEach(reg => {
+      const steps = 16;
+      const pts = [];
+      const x0 = reg.x, x1 = reg.x + reg.w, z0 = reg.z, z1 = reg.z + reg.d;
+      for (let i = 0; i <= steps; i++) pts.push(new THREE.Vector3(x0 + (x1 - x0) * (i / steps), evaluateTerrainHeight(x0 + (x1 - x0) * (i / steps), z0) + 0.02, z0));
+      for (let i = 1; i <= steps; i++) pts.push(new THREE.Vector3(x1, evaluateTerrainHeight(x1, z0 + (z1 - z0) * (i / steps)) + 0.02, z0 + (z1 - z0) * (i / steps)));
+      for (let i = 1; i <= steps; i++) pts.push(new THREE.Vector3(x1 - (x1 - x0) * (i / steps), evaluateTerrainHeight(x1 - (x1 - x0) * (i / steps), z1) + 0.02, z1));
+      for (let i = 1; i <= steps; i++) pts.push(new THREE.Vector3(x0, evaluateTerrainHeight(x0, z1 - (z1 - z0) * (i / steps)) + 0.02, z1 - (z1 - z0) * (i / steps)));
+
+      rootGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: reg.sector.hex, transparent: true, opacity: 0.35 })
+      ));
+    });
+
+    // Standing line + company name label at each Top-5 mountain peak tip
+    const peakHitMeshes = [];
+    const peakUIItems = [];
+
+    peakNodes.forEach(p => {
+      const summitY = evaluateTerrainHeight(p.x, p.z);
+      const stemH = 0.85;
+
+      // Standing vertical line from peak summit
+      rootGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(p.x, summitY, p.z),
+          new THREE.Vector3(p.x, summitY + stemH, p.z)
+        ]),
+        new THREE.LineBasicMaterial({ color: p.rankInSector === 1 ? 0xfb923c : 0x5eead4, transparent: true, opacity: 0.92 })
       ));
 
-      // Company label positioned on top of standing line
+      // Invisible clickable summit target aligned with peak
+      const hitMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.55, Math.max(0.8, summitY * 0.55), 10),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.position.set(p.x, summitY * 0.72, p.z);
+      rootGroup.add(hitMesh);
+      peakHitMeshes.push(hitMesh);
+
       const labelEl = document.createElement("div");
       labelEl.className = "peak-callout";
       labelEl.innerHTML = `
-        <span class="peak-callout-name">${co.name}</span>
-        <span class="peak-callout-mcap mono">₹${coMcap.toFixed(1)}L Cr</span>
+        <span class="peak-callout-name">${p.company.name}</span>
+        <span class="peak-callout-mcap mono">₹${p.company.mcapCr.toFixed(1)}L Cr</span>
       `;
-      labelsEl.appendChild(labelEl);
+      labelsLayerEl.appendChild(labelEl);
 
-      const record = {
-        company: co,
-        coMcap,
-        rankInSector: cIdx + 1,
-        cell,
-        peakTop: new THREE.Vector3(px, peakH, pz),
-        labelAnchor: new THREE.Vector3(px, peakH + stemLen + 0.06, pz),
-        labelEl,
-        wireMat,
-        shellMat
+      const item = {
+        node: p,
+        summitPos: new THREE.Vector3(p.x, summitY, p.z),
+        labelAnchor: new THREE.Vector3(p.x, summitY + stemH + 0.05, p.z),
+        labelEl
       };
-      shellMesh.userData = { type: "company", record };
+      hitMesh.userData = { item };
 
       labelEl.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        focusCompanyPeak(record);
+        selectCompany(item);
       });
 
-      peakRecords.push(record);
+      peakUIItems.push(item);
     });
-  });
 
-  // DOM HUD references
-  const hoverTitleEl = document.getElementById("holoHoverTitle");
-  const hoverSubEl = document.getElementById("holoHoverSub");
-  const drawerEl = document.getElementById("holoCompanyDrawer");
-  const toggleLabelsBtn = document.getElementById("holoToggleLabels");
-  const resetViewBtn = document.getElementById("holoResetView");
+    // Left-click-only rotation (clamped above base) + click selection
+    let isLeftDragging = false;
+    let movedDuringDrag = false;
+    let lastX = 0, lastY = 0;
+    let showLabels = true;
+    let selectedItem = null;
+    let hoveredItem = null;
 
-  function focusCompanyPeak(rec) {
-    holoState.selectedPeak = rec;
-    camGoalTarget.copy(rec.peakTop).add(new THREE.Vector3(0, 0.55, 0));
-    goalRadius = 7.2;
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.0);
+    const planeHitPt = new THREE.Vector3();
 
-    const c = rec.company;
-    const pe = c.pe || "24.5x";
-    const rev = c.rev || c.yoyRev || "YoY Steady";
-    const pat = c.pat || c.yoyPat || "YoY Growing";
-    const roe = c.roe ? `ROE ${c.roe}` : `Perf ${c.perfScore || 85}`;
-    const roce = c.roce ? ` · ROCE ${c.roce}` : "";
-    const bal = c.bal || (c.indices || []).join(", ") || "NSE/BSE Listed";
-    const thesis = c.thesis || `${c.name} (${c.ticker}) operates in ${rec.cell.sector.name}, ranked #${rec.rankInSector} by market cap peak height in this segment.`;
+    const telTitleEl = document.getElementById("tel-title");
+    const telSubEl = document.getElementById("tel-sub");
+    const intelDrawerEl = document.getElementById("intel-drawer");
+    const sectorViewEl = document.getElementById("sector-view");
 
-    drawerEl.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
-        <div>
-          <div class="holo-kicker mono">${rec.cell.sector.name.toUpperCase()} · PEAK #${rec.rankInSector}</div>
-          <div style="font-size:1.05rem;font-weight:800;margin-top:2px">${c.name}</div>
-          <div style="font-size:.72rem;color:var(--muted);margin-top:2px" class="mono">${c.ticker} · ${rec.cell.sharePct}% Sector Base</div>
-        </div>
-        <button class="glass-btn" id="closeCoDrawer" type="button">✕</button>
-      </div>
-      <div class="co-drawer-grid">
-        <div class="co-stat"><div class="co-stat-l">Market Cap</div><div class="co-stat-v mono">₹${rec.coMcap.toFixed(2)}L Cr</div></div>
-        <div class="co-stat"><div class="co-stat-l">Valuation P/E</div><div class="co-stat-v mono" style="color:#f8fafc">${pe}</div></div>
-        <div class="co-stat"><div class="co-stat-l">Revenue</div><div class="co-stat-v mono" style="color:#f8fafc">${rev}</div></div>
-        <div class="co-stat"><div class="co-stat-l">PAT / Earnings</div><div class="co-stat-v mono">${pat}</div></div>
-        <div class="co-stat"><div class="co-stat-l">Capital Efficiency</div><div class="co-stat-v mono" style="color:#7dd3fc">${roe}${roce}</div></div>
-        <div class="co-stat"><div class="co-stat-l">Index / Balance</div><div class="co-stat-v mono" style="color:#e2e8f0">${bal}</div></div>
-      </div>
-      <div class="co-thesis">${thesis}</div>
-      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-        <button class="glass-btn active" id="goSectorFromCo" type="button" style="flex:1">View ${rec.cell.sector.name} →</button>
-        <button class="glass-btn" id="zoomOutFromCo" type="button">Zoom Out</button>
-      </div>
-    `;
-    drawerEl.style.display = "block";
+    function getPick(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
 
-    document.getElementById("closeCoDrawer")?.addEventListener("click", () => {
-      holoState.selectedPeak = null;
-      drawerEl.style.display = "none";
+      const pHits = raycaster.intersectObjects(peakHitMeshes, false);
+      if (pHits.length > 0 && pHits[0].object.userData?.item) {
+        return { kind: "company", item: pHits[0].object.userData.item };
+      }
+
+      if (raycaster.ray.intersectPlane(groundPlane, planeHitPt)) {
+        if (Math.abs(planeHitPt.x) <= BASE_HALF && Math.abs(planeHitPt.z) <= BASE_HALF) {
+          return { kind: "sector", region: findRegionAt(planeHitPt.x, planeHitPt.z) };
+        }
+      }
+      return { kind: "none" };
+    }
+
+    function selectCompany(item) {
+      selectedItem = item;
+      camGoalTarget.copy(item.summitPos).add(new THREE.Vector3(0, 0.55, 0));
+      goalRadius = 7.2;
+
+      const c = item.node.company;
+      const s = item.node.sector;
+      document.getElementById("intel-kicker").textContent = `${s.name.toUpperCase()} · PEAK #${item.node.rankInSector}`;
+      document.getElementById("intel-name").textContent = c.name;
+      document.getElementById("intel-sub").textContent = `${c.ticker} · Sharp Mountain Peak by Market Cap`;
+      document.getElementById("intel-mcap").textContent = `₹${c.mcapCr.toFixed(2)} Lakh Cr`;
+      document.getElementById("intel-pe").textContent = c.pe;
+      document.getElementById("intel-rev").textContent = c.rev;
+      document.getElementById("intel-pat").textContent = c.pat;
+      document.getElementById("intel-roe").textContent = `ROE ${c.roe} · ROCE ${c.roce}`;
+      document.getElementById("intel-share").textContent = `${item.node.region.sharePct}% of 24-Sector Base`;
+      document.getElementById("intel-thesis").textContent = c.thesis;
+      intelDrawerEl.classList.remove("hidden");
+    }
+
+    function openSectorView(region) {
+      const s = region.sector;
+      document.getElementById("sv-kicker").textContent = `SECTOR ${s.num} · SECTOR VIEW`;
+      document.getElementById("sv-title").textContent = s.name;
+      document.getElementById("sv-subtitle").textContent = `Subtle weightage height: ₹${s.mcapCr.toFixed(1)}L Cr (${region.sharePct}% base) · Top 5 sharp peaks below.`;
+      document.getElementById("sv-mcap").textContent = `₹${s.mcapCr.toFixed(1)} Lakh Cr`;
+      document.getElementById("sv-area").textContent = `${region.sharePct}% Square Base`;
+      document.getElementById("sv-catalyst").textContent = s.catalyst;
+      document.getElementById("sv-outlook").textContent = s.outlook;
+
+      const top5 = [...s.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 5);
+      document.getElementById("sv-companies").innerHTML = top5.map((co, idx) => `
+        <article class="glass-panel p-4 flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-center justify-between text-[11px] mono">
+              <span class="text-orange-400 font-bold">PEAK #${idx + 1} · ${co.ticker}</span>
+              <span class="text-white font-bold">₹${co.mcapCr.toFixed(1)}L Cr</span>
+            </div>
+            <h3 class="text-base font-extrabold text-white mt-1">${co.name}</h3>
+            <p class="text-xs text-slate-300 mt-1">${co.thesis}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-[11px] mono">
+            <div><span class="text-slate-400">P/E:</span> <strong class="text-slate-100">${co.pe}</strong></div>
+            <div><span class="text-slate-400">ROE:</span> <strong class="text-teal-300">${co.roe}</strong></div>
+            <div><span class="text-slate-400">Rev:</span> <span class="text-slate-200">${co.rev}</span></div>
+            <div><span class="text-slate-400">PAT:</span> <span class="text-orange-300">${co.pat}</span></div>
+          </div>
+        </article>
+      `).join("");
+
+      sectorViewEl.classList.add("open");
+    }
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      isLeftDragging = true;
+      movedDuringDrag = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      stageEl.classList.add("grabbing");
     });
-    document.getElementById("zoomOutFromCo")?.addEventListener("click", () => {
-      holoState.selectedPeak = null;
-      drawerEl.style.display = "none";
+
+    window.addEventListener("pointermove", (e) => {
+      if (isLeftDragging) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 4) movedDuringDrag = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        goalTheta -= dx * 0.0075;
+        goalPhi = Math.min(MAX_PHI, Math.max(MIN_PHI, goalPhi - dy * 0.0065));
+        return;
+      }
+
+      const hit = getPick(e.clientX, e.clientY);
+      if (hit.kind === "company") {
+        hoveredItem = hit.item;
+        telTitleEl.textContent = `${hit.item.node.company.name} (${hit.item.node.company.ticker}) · Peak #${hit.item.node.rankInSector}`;
+        telSubEl.textContent = `${hit.item.node.sector.name} · M-Cap ₹${hit.item.node.company.mcapCr.toFixed(1)}L Cr · Click to zoom`;
+      } else if (hit.kind === "sector") {
+        hoveredItem = null;
+        telTitleEl.textContent = `${hit.region.sector.num}. ${hit.region.sector.name}`;
+        telSubEl.textContent = `Sector M-Cap ₹${hit.region.sector.mcapCr.toFixed(1)}L Cr (${hit.region.sharePct}% base) · Click to view sector`;
+      } else {
+        hoveredItem = null;
+        telTitleEl.textContent = "24-Sector Topographic Ridge";
+        telSubEl.textContent = "Hold left-click to rotate · Scroll to zoom · Click peak or sector";
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!isLeftDragging) return;
+      isLeftDragging = false;
+      stageEl.classList.remove("grabbing");
+      if (!movedDuringDrag && (e.pointerType !== "mouse" || e.button === 0)) {
+        const hit = getPick(e.clientX, e.clientY);
+        if (hit.kind === "company") selectCompany(hit.item);
+        else if (hit.kind === "sector") openSectorView(hit.region);
+      }
+    });
+
+    renderer.domElement.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      goalRadius = Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, goalRadius + e.deltaY * 0.014));
+    }, { passive: false });
+
+    document.getElementById("btn-reset-cam").addEventListener("click", () => {
+      selectedItem = null;
+      intelDrawerEl.classList.add("hidden");
+      camGoalTarget.copy(DEFAULT_TARGET);
+      goalTheta = 0.68;
+      goalPhi = 1.02;
+      goalRadius = 25.0;
+    });
+
+    document.getElementById("btn-close-intel").addEventListener("click", () => {
+      selectedItem = null;
+      intelDrawerEl.classList.add("hidden");
+    });
+
+    document.getElementById("btn-zoom-out-intel").addEventListener("click", () => {
+      selectedItem = null;
+      intelDrawerEl.classList.add("hidden");
       camGoalTarget.copy(DEFAULT_TARGET);
       goalRadius = 25.0;
     });
-    document.getElementById("goSectorFromCo")?.addEventListener("click", () => {
-      openMainSectorId = rec.cell.sector.id;
-      highlightedSectorId = rec.cell.sector.id;
-      location.hash = "#/sectors";
-      selectedGlobalSectorId = rec.cell.sector.id;
-      render();
-    });
-  }
 
-  let isLeftDragging = false;
-  let dragged = false;
-  let prevX = 0;
-  let prevY = 0;
-  const raycaster = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
-
-  function pickAt(clientX, clientY) {
-    const rect = renderer.domElement.getBoundingClientRect();
-    ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-    ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(ndc, camera);
-
-    const pHits = raycaster.intersectObjects(peakMeshes, false);
-    if (pHits.length > 0 && pHits[0].object.userData?.record) {
-      return { kind: "company", record: pHits[0].object.userData.record };
-    }
-    const sHits = raycaster.intersectObjects(sectorPlates.map(p => p.mesh), false);
-    if (sHits.length > 0 && sHits[0].object.userData?.cell) {
-      return { kind: "sector", cell: sHits[0].object.userData.cell };
-    }
-    return { kind: "none" };
-  }
-
-  const onPointerDown = (e) => {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
-    isLeftDragging = true;
-    dragged = false;
-    prevX = e.clientX;
-    prevY = e.clientY;
-    hostEl.classList.add("grabbing");
-  };
-
-  const onWindowPointerMove = (e) => {
-    if (isLeftDragging) {
-      const dx = e.clientX - prevX;
-      const dy = e.clientY - prevY;
-      if (Math.hypot(dx, dy) > 4) dragged = true;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      goalTheta -= dx * 0.0075;
-      goalPhi = Math.min(MAX_PHI, Math.max(MIN_PHI, goalPhi - dy * 0.0065));
-      return;
-    }
-
-    const hit = pickAt(e.clientX, e.clientY);
-    if (hit.kind === "company") {
-      holoState.hoveredPeak = hit.record;
-      holoState.hoveredSector = null;
-      if (hoverTitleEl) hoverTitleEl.textContent = `${hit.record.company.name} (${hit.record.company.ticker}) · Peak #${hit.record.rankInSector}`;
-      if (hoverSubEl) hoverSubEl.textContent = `${hit.record.cell.sector.name} · M-Cap ₹${hit.record.coMcap.toFixed(1)}L Cr · Click to zoom & inspect`;
-    } else if (hit.kind === "sector") {
-      holoState.hoveredPeak = null;
-      holoState.hoveredSector = hit.cell.sector;
-      if (hoverTitleEl) hoverTitleEl.textContent = `${hit.cell.sector.num}. ${hit.cell.sector.name}`;
-      if (hoverSubEl) hoverSubEl.textContent = `₹${hit.cell.mcapCr.toFixed(1)}L Cr (${hit.cell.sharePct}% square base) · Click base to open Sector View`;
-    } else {
-      holoState.hoveredPeak = null;
-      holoState.hoveredSector = null;
-      if (hoverTitleEl) hoverTitleEl.textContent = "24-Sector Square Base · Top-5 Company Peaks";
-      if (hoverSubEl) hoverSubEl.textContent = "Hold left-click to rotate · Scroll to zoom · Click peak or sector";
-    }
-  };
-
-  const onWindowPointerUp = (e) => {
-    if (!isLeftDragging) return;
-    isLeftDragging = false;
-    hostEl.classList.remove("grabbing");
-    if (!dragged && (e.pointerType !== "mouse" || e.button === 0)) {
-      const hit = pickAt(e.clientX, e.clientY);
-      if (hit.kind === "company") {
-        focusCompanyPeak(hit.record);
-      } else if (hit.kind === "sector") {
-        selectedGlobalSectorId = hit.cell.sector.id;
-        location.hash = "#/sectors";
-        render();
-      }
-    }
-  };
-
-  const onWheel = (e) => {
-    e.preventDefault();
-    goalRadius = Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, goalRadius + e.deltaY * 0.014));
-  };
-
-  const onResize = () => {
-    const w = hostEl.clientWidth || window.innerWidth;
-    const h = hostEl.clientHeight || Math.max(500, window.innerHeight - 62);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
-  };
-
-  const onToggleLabels = () => {
-    holoState.showLabels = !holoState.showLabels;
-    if (toggleLabelsBtn) {
-      toggleLabelsBtn.textContent = holoState.showLabels ? "Labels: On" : "Labels: Off";
-      toggleLabelsBtn.classList.toggle("active", holoState.showLabels);
-    }
-  };
-
-  const onResetView = () => {
-    holoState.selectedPeak = null;
-    if (drawerEl) drawerEl.style.display = "none";
-    camGoalTarget.copy(DEFAULT_TARGET);
-    goalTheta = 0.65;
-    goalPhi = 1.02;
-    goalRadius = 25.0;
-  };
-
-  renderer.domElement.addEventListener("pointerdown", onPointerDown);
-  window.addEventListener("pointermove", onWindowPointerMove);
-  window.addEventListener("pointerup", onWindowPointerUp);
-  renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
-  window.addEventListener("resize", onResize, { passive: true });
-  toggleLabelsBtn?.addEventListener("click", onToggleLabels);
-  resetViewBtn?.addEventListener("click", onResetView);
-
-  let rafId = 0;
-  const projVec = new THREE.Vector3();
-
-  function tick() {
-    rafId = requestAnimationFrame(tick);
-
-    theta += (goalTheta - theta) * 0.12;
-    phi += (goalPhi - phi) * 0.12;
-    radius += (goalRadius - radius) * 0.12;
-    camTarget.lerp(camGoalTarget, 0.1);
-
-    const safePhi = Math.min(MAX_PHI, Math.max(MIN_PHI, phi));
-    const sinP = Math.sin(safePhi);
-    const cosP = Math.cos(safePhi);
-
-    camera.position.set(
-      camTarget.x + radius * sinP * Math.sin(theta),
-      Math.max(0.4, camTarget.y + radius * cosP),
-      camTarget.z + radius * sinP * Math.cos(theta)
-    );
-    camera.lookAt(camTarget);
-
-    const hovSecId = holoState.hoveredSector?.id || holoState.hoveredPeak?.cell?.sector?.id;
-    sectorPlates.forEach(p => {
-      p.mat.opacity = p.sectorId === hovSecId ? 0.16 : 0.055;
+    document.getElementById("btn-open-sector-from-intel").addEventListener("click", () => {
+      if (selectedItem) openSectorView(selectedItem.node.region);
     });
 
-    const w = hostEl.clientWidth || window.innerWidth;
-    const h = hostEl.clientHeight || Math.max(500, window.innerHeight - 62);
-
-    peakRecords.forEach(rec => {
-      const isSel = holoState.selectedPeak &&
-        holoState.selectedPeak.company.ticker === rec.company.ticker &&
-        holoState.selectedPeak.cell.sector.id === rec.cell.sector.id;
-      const isHov = holoState.hoveredPeak &&
-        holoState.hoveredPeak.company.ticker === rec.company.ticker &&
-        holoState.hoveredPeak.cell.sector.id === rec.cell.sector.id;
-
-      rec.wireMat.opacity = isSel || isHov ? 0.92 : (rec.rankInSector === 1 ? 0.65 : 0.36);
-      rec.shellMat.opacity = isSel || isHov ? 0.26 : (rec.rankInSector === 1 ? 0.14 : 0.065);
-
-      projVec.copy(rec.labelAnchor).project(camera);
-      const sx = (projVec.x * 0.5 + 0.5) * w;
-      const sy = (-projVec.y * 0.5 + 0.5) * h;
-      const visible = holoState.showLabels && projVec.z <= 1 && (isSel || isHov || radius < 16.5 || rec.rankInSector === 1);
-
-      rec.labelEl.style.display = visible ? "flex" : "none";
-      if (visible) {
-        rec.labelEl.style.left = `${sx.toFixed(1)}px`;
-        rec.labelEl.style.top = `${sy.toFixed(1)}px`;
-        rec.labelEl.classList.toggle("focused", Boolean(isSel || isHov));
-        rec.labelEl.classList.toggle("dimmed", Boolean(holoState.selectedPeak && !isSel));
-      }
+    document.getElementById("btn-back-topo").addEventListener("click", () => {
+      sectorViewEl.classList.remove("open");
     });
 
-    renderer.render(scene, camera);
-  }
-
-  tick();
-
-  holoState.cleanup = () => {
-    cancelAnimationFrame(rafId);
-    renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-    window.removeEventListener("pointermove", onWindowPointerMove);
-    window.removeEventListener("pointerup", onWindowPointerUp);
-    renderer.domElement.removeEventListener("wheel", onWheel);
-    window.removeEventListener("resize", onResize);
-    toggleLabelsBtn?.removeEventListener("click", onToggleLabels);
-    resetViewBtn?.removeEventListener("click", onResetView);
-    renderer.dispose();
-  };
-}
-
-function renderSectorDropdownHtml(s) {
-  const top3Cos = sortCompanies(s.companies || []).slice(0, 3);
-  const top3Ideas = (s.new_business_top3 || [
-    `Domestic high-value component & subsystem manufacturing in ${s.name}`,
-    `AI/automation tooling and enterprise workflow scaling for ${s.name}`,
-    `Export-grade quality & compliance certification hub for ${s.name}`
-  ]).slice(0, 3);
-
-  const cosItems = top3Cos.length
-    ? top3Cos.map((c, i) => `<li class="dd-li"><span class="mono">#${i + 1}</span> <strong>${c.name}</strong> <span class="mono" style="color:var(--amber)">(${c.ticker})</span> · Score ${c.perfScore || "-"}</li>`).join("")
-    : `<li class="dd-li" style="color:var(--muted)">Sector companies queued in index pool.</li>`;
-
-  const ideaItems = top3Ideas.map((idea, i) => `<li class="dd-li"><span class="mono">0${i + 1}</span> ${idea}</li>`).join("");
-
-  return `
-    <div class="sector-dropdown">
-      <div class="dd-box">
-        <div class="dd-title">Top 3 Companies in ${s.name}</div>
-        <ul class="dd-list">${cosItems}</ul>
-      </div>
-      <div class="dd-box green">
-        <div class="dd-title">Top 3 New Business Additions for India</div>
-        <ul class="dd-list">${ideaItems}</ul>
-      </div>
-    </div>
-  `;
-}
-
-function renderHome() {
-  const sectors = DB.sectors || [];
-  const cells = partitionSquareBase(sectors, 16);
-  const shareMap = new Map(cells.map(c => [c.sector.id, `${c.sharePct}% Base`]));
-
-  const sectorsHtml = sectors.map(s => {
-    const isOpen = openMainSectorId === s.id;
-    const isHi = highlightedSectorId === s.id;
-    const shareLabel = shareMap.get(s.id) || "";
-    return `
-      <div class="sector-item ${isHi ? "highlighted" : ""}" id="sec-row-${s.id}">
-        <button class="sector-btn ${isOpen ? "open" : ""}" data-sec="${s.id}" type="button">
-          <div class="s-left">
-            <span class="s-num mono">${s.num}</span>
-            <div>
-              <div class="s-name">${s.name}</div>
-              <div class="s-tag">${s.needTag || s.catalyst || ""}</div>
-            </div>
-          </div>
-          <div class="s-right">
-            <span class="s-badge mono">${shareLabel}</span>
-            <span class="s-badge mono">${s.metric || `₹${getSectorMcapLakhCr(s).toFixed(1)}L Cr`}</span>
-            <span class="s-chev mono">${isOpen ? "▲" : "▼"}</span>
-          </div>
-        </button>
-        ${isOpen ? renderSectorDropdownHtml(s) : ""}
-      </div>
-    `;
-  }).join("");
-
-  app.innerHTML = `
-    <section class="holo-hero-wrap" aria-label="3D Holographic Topographical Market Graph">
-      <div id="topo-canvas-host"></div>
-      <div id="labels-layer"></div>
-
-      <div class="holo-hud-top">
-        <div class="holo-title-block">
-          <div class="holo-kicker mono">INVEST INDIA · 3D HOLOGRAPHIC TOPOGRAPHY</div>
-          <h1 class="holo-h1">24-Sector Market Base &amp; Top-5 Company Peaks</h1>
-          <p class="holo-sub">Square area = sector market cap · Peak height = company market cap</p>
-        </div>
-        <div class="holo-controls">
-          <button class="glass-btn ${holoState.showLabels ? "active" : ""}" id="holoToggleLabels" type="button">
-            ${holoState.showLabels ? "Labels: On" : "Labels: Off"}
-          </button>
-          <button class="glass-btn" id="holoResetView" type="button">Reset View ↺</button>
-        </div>
-      </div>
-
-      <aside class="company-drawer" id="holoCompanyDrawer" style="display:none"></aside>
-
-      <div class="holo-telemetry" id="holoTelemetry">
-        <div class="holo-kicker mono">TELEMETRY</div>
-        <div id="holoHoverTitle" style="font-size:.86rem;font-weight:700;margin-top:2px">24-Sector Square Base · Top-5 Company Peaks</div>
-        <div id="holoHoverSub" style="font-size:.72rem;color:var(--muted);margin-top:2px">Hold left-click to rotate · Scroll to zoom · Click peak or sector</div>
-      </div>
-
-      <div class="holo-hud-bottom mono">
-        <span>LEFT-CLICK DRAG: ORBIT (ABOVE BASE ONLY) · SCROLL: ZOOM</span>
-        <span style="color:var(--accent-soft)">CLICK PEAK: INVESTOR INTEL · CLICK BASE: SECTOR VIEW</span>
-      </div>
-    </section>
-
-    <div class="wrap">
-      <section>
-        <div class="sec-head">
-          <span class="sec-title">24 Sectors — Click Any Sector for Top 3 Companies &amp; Top 3 New Ventures</span>
-          <a class="nav-link" href="#/sectors">Global Tech View →</a>
-        </div>
-        <div class="sectors-stack" id="homeSectors">${sectorsHtml}</div>
-      </section>
-    </div>
-  `;
-
-  mountHoloTopoGraph(
-    document.getElementById("topo-canvas-host"),
-    document.getElementById("labels-layer"),
-    sectors
-  );
-
-  document.querySelectorAll("#homeSectors .sector-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.sec;
-      openMainSectorId = openMainSectorId === id ? null : id;
-      renderHome();
+    const toggleBtn = document.getElementById("btn-toggle-labels");
+    toggleBtn.addEventListener("click", () => {
+      showLabels = !showLabels;
+      toggleBtn.textContent = showLabels ? "Labels: On" : "Labels: Off";
+      toggleBtn.classList.toggle("active", showLabels);
     });
-  });
 
-  updateScrollGauge();
-}
+    const proj = new THREE.Vector3();
+    function animate() {
+      requestAnimationFrame(animate);
 
-function renderSectorsPage() {
-  const activeSec = (DB.sectors || []).find(s => s.id === selectedGlobalSectorId) || null;
+      theta += (goalTheta - theta) * 0.12;
+      phi += (goalPhi - phi) * 0.12;
+      radius += (goalRadius - radius) * 0.12;
+      camTarget.lerp(camGoalTarget, 0.1);
 
-  const tilesHtml = (DB.sectors || []).map(s => {
-    const sel = activeSec && activeSec.id === s.id;
-    return `
-      <button class="sec-tile ${sel ? "selected" : ""}" data-gtile="${s.id}" type="button">
-        <div>
-          <div class="tile-num mono">SECTOR ${s.num}</div>
-          <div class="tile-name">${s.name}</div>
-          <p class="tile-desc">${s.needTag || s.catalyst || ""}</p>
-        </div>
-        <div class="tile-foot">
-          <span class="mono">${s.metric || `₹${getSectorMcapLakhCr(s).toFixed(1)}L Cr`}</span>
-          <span>Global Scale Tech →</span>
-        </div>
-      </button>
-    `;
-  }).join("");
+      const safePhi = Math.min(MAX_PHI, Math.max(MIN_PHI, phi));
+      const sinP = Math.sin(safePhi);
+      const cosP = Math.cos(safePhi);
 
-  const detailHtml = activeSec
-    ? `
-      <section class="global-panel" id="globalDetailPanel">
-        <div class="head-row" style="padding-bottom:10px">
-          <div>
-            <div class="kicker">GLOBAL SCALE &amp; INNOVATION ROADMAP · SECTOR ${activeSec.num}</div>
-            <h2 class="page-title">${activeSec.name}</h2>
-          </div>
-          <button class="idx-btn active" id="closeGlobalBtn" type="button">Close ✕</button>
-        </div>
-        <p class="global-copy"><strong>What India Needs to Compete Globally:</strong> ${activeSec.global_tech_detail || activeSec.outlook || "Scaling indigenous IP, precision manufacturing, and export-grade supply chains."}</p>
-        ${renderSectorDropdownHtml(activeSec)}
-      </section>
-    `
-    : "";
+      camera.position.set(
+        camTarget.x + radius * sinP * Math.sin(theta),
+        Math.max(0.45, camTarget.y + radius * cosP),
+        camTarget.z + radius * sinP * Math.cos(theta)
+      );
+      camera.lookAt(camTarget);
 
-  app.innerHTML = `
-    <div class="wrap">
-      <div class="page-hero">
-        <div>
-          <div class="kicker">GLOBAL COMPETITIVENESS &amp; TECHNOLOGY</div>
-          <h1 class="page-title">Sectors</h1>
-          <p class="sub">Click a sector tile to see the technologies and innovations India needs to scale and compete globally.</p>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-v mono">${(DB.sectors || []).length}</div>
-          <div class="kpi-l">Tracked Sectors</div>
-        </div>
-      </div>
-      ${detailHtml}
-      <div class="tile-grid" id="sectorTiles">${tilesHtml}</div>
-    </div>
-  `;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
 
-  document.querySelectorAll("#sectorTiles .sec-tile").forEach(btn => {
-    btn.addEventListener("click", () => {
-      selectedGlobalSectorId = btn.dataset.gtile;
-      renderSectorsPage();
-      const panel = document.getElementById("globalDetailPanel");
-      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-  });
+      peakUIItems.forEach(item => {
+        const isSel = selectedItem === item;
+        const isHov = hoveredItem === item;
+        proj.copy(item.labelAnchor).project(camera);
+        const sx = (proj.x * 0.5 + 0.5) * w;
+        const sy = (-proj.y * 0.5 + 0.5) * h;
+        const visible = showLabels && proj.z <= 1 && (isSel || isHov || radius < 16.5 || item.node.rankInSector === 1);
 
-  document.getElementById("closeGlobalBtn")?.addEventListener("click", () => {
-    selectedGlobalSectorId = null;
-    renderSectorsPage();
-  });
+        item.labelEl.style.display = visible ? "flex" : "none";
+        if (visible) {
+          item.labelEl.style.left = `${sx.toFixed(1)}px`;
+          item.labelEl.style.top = `${sy.toFixed(1)}px`;
+          item.labelEl.classList.toggle("focused", Boolean(isSel || isHov));
+          item.labelEl.classList.toggle("dimmed", Boolean(selectedItem && !isSel));
+        }
+      });
 
-  updateScrollGauge();
-}
-
-function renderGrowthPathPage() {
-  const top5Priorities = [
-    {
-      id: "semicon",
-      priorityRank: 1,
-      featured: true,
-      outlayTag: "ISM 2.0 ₹1.27L Cr + ₹40,000 Cr ECMS",
-      urgencyReason: "90%+ chip and high-value component import dependence creates a strategic chokepoint across AI data centres, EVs, telecom, and defence—requiring crucial execution in packaging, fabless IP, and ultra-pure materials.",
-      gapSummary: "Cleanroom specialty gases/chemicals, FC-BGA/chiplet OSAT yields, domestic EDA/IP, and fab-ready process engineers.",
-      howToHelp: [
-        { role: "Build", text: "Develop indigenous EDA verification tools, RISC-V / power-IC IP blocks, or automated optical/X-ray inspection software for OSAT lines." },
-        { role: "Supply", text: "Launch B2B ventures supplying ultra-pure solvents, specialty gases, precision substrates, or cleanroom consumables to upcoming fabs." },
-        { role: "Skill / Invest", text: "Upskill in DFT, physical design, or semiconductor process engineering—or back deep-tech fabless & equipment startups." }
-      ]
-    },
-    {
-      id: "renewables-storage",
-      priorityRank: 2,
-      featured: false,
-      outlayTag: "₹14,500 Cr BESS VGF · 92 GWh Target",
-      urgencyReason: "Rapid solar/wind additions face peak-hour curtailment and grid-balancing risk unless upstream wafer/cell manufacturing and utility-scale Battery Energy Storage Systems (BESS) scale.",
-      gapSummary: "Upstream ingot/wafer/TOPCon cell lines, long-duration BESS chemistry/BMS, and grid-forming inverter controls.",
-      howToHelp: [
-        { role: "Build", text: "Create thermal-runaway safety firmware, cell-level BMS analytics, or AI energy-dispatch software for C&I microgrids." },
-        { role: "Operate", text: "Deploy solar-plus-storage EPC, industrial heat-pump decarbonization, or balance-of-plant components (trackers, encapsulants)." },
-        { role: "Capital", text: "Channel patient debt/equity into C&I battery leasing, green hydrogen balance-of-plant, or domestic cell supply chains." }
-      ]
-    },
-    {
-      id: "steel-metals",
-      priorityRank: 3,
-      featured: false,
-      outlayTag: "₹2,814 Cr Critical Mineral Processing + REPM",
-      urgencyReason: "EV motors, grid batteries, wind turbines, and defence alloys rely on refined lithium, nickel, cobalt, and rare-earth permanent magnets where global processing is heavily concentrated.",
-      gapSummary: "Hydrometallurgical refining, sintered rare-earth magnet plants, electrical-grade steel, and low-carbon scrap metallurgy.",
-      howToHelp: [
-        { role: "Build", text: "Engineer sensor-based scrap sorting, hydrometallurgical extraction processes, or AI kiln/furnace energy optimization." },
-        { role: "Supply", text: "Build midstream mineral beneficiation, battery-grade precursor refining, or specialty alloy casting for EV and aero OEMs." },
-        { role: "Partner", text: "Form global off-take/tech JVs or back mineral-recovery R&D bridging lab extraction to commercial pilot plants." }
-      ]
-    },
-    {
-      id: "defence",
-      priorityRank: 4,
-      featured: false,
-      outlayTag: "₹7.85L Cr Defence Budget · ₹2.19L Cr Capex",
-      urgencyReason: "Modern asymmetric warfare demands sovereign autonomy in counter-UAS, electronic warfare, autonomous drones, and aero-engines—where 25% of defence R&D is now open to private industry and startups.",
-      gapSummary: "Indigenous gas-turbine propulsion, GaN/AESA radar modules, swarm autonomy, and ruggedized tactical comms.",
-      howToHelp: [
-        { role: "Build", text: "Solve iDEX / ADITI problem statements in edge-AI target recognition, GNSS-denied navigation, and cognitive electronic warfare." },
-        { role: "Manufacture", text: "Set up AS9100-certified precision machining, composite aerostructures, or ruggedized MIL-STD electronics assembly." },
-        { role: "Collaborate", text: "Partner with DRDO test ranges and DPSUs as a Tier-2/Tier-3 subsystem vendor to compress prototype-to-field cycles." }
-      ]
-    },
-    {
-      id: "capital-goods",
-      priorityRank: 5,
-      featured: false,
-      outlayTag: "₹12.2L Cr Public Capex · 36% Import Gap",
-      urgencyReason: "India still imports over a third of its industrial machinery—meaning every rupee spent on chip fabs, data centres, and factories leaks abroad unless domestic 5-axis CNC, robotics, and grid gear scale.",
-      gapSummary: "High-precision 5-axis spindles/controllers, HVDC transformers, liquid-cooled data-centre gear, and factory robotics.",
-      howToHelp: [
-        { role: "Build", text: "Develop indigenous CNC motion controllers, industrial digital twins, or vision-guided cobots for MSME shop floors." },
-        { role: "Retrofit", text: "Launch industrial IoT & predictive maintenance services that raise OEE and cut power waste in legacy clusters." },
-        { role: "Scale", text: "Manufacture import-substitute precision tooling, ball screws, heavy switchgear, or modular data-centre cooling units." }
-      ]
+      renderer.render(scene, camera);
     }
-  ];
 
-  const sectorById = new Map((DB.sectors || []).map(s => [s.id, s]));
-  const priorityMap = new Map(top5Priorities.map(p => [p.id, p]));
-
-  const priorityCardsHtml = top5Priorities.map(p => {
-    const s = sectorById.get(p.id) || { num: "0" + p.priorityRank, name: p.id, metric: "Crucial" };
-    const isExp = expandedPriorityId === p.id;
-    const actionsHtml = p.howToHelp.map(a => `
-      <li><span class="gp-role-tag mono">${a.role}</span><span>${a.text}</span></li>
-    `).join("");
-
-    return `
-      <article class="gp-priority-card ${p.featured ? "featured" : ""} ${isExp ? "is-expanded" : ""}" data-prio="${p.id}">
-        <div>
-          <div class="gp-card-top">
-            <div class="gp-badge-row">
-              <span class="gp-rank-pill mono">PRIORITY #0${p.priorityRank} · SECTOR ${s.num}</span>
-              <span class="gp-outlay-pill mono">${p.outlayTag}</span>
-            </div>
-            <span class="s-badge mono">${s.metric || ""}</span>
-          </div>
-          <h2 class="gp-card-title">${s.name}</h2>
-          <p class="gp-urgency">${p.urgencyReason}</p>
-        </div>
-        <div class="gp-split">
-          <div class="gp-gap-box">
-            <div class="gp-box-lbl">Need-of-the-Hour Tech &amp; Capital Gap</div>
-            <p class="gp-gap-text">${p.gapSummary}</p>
-          </div>
-          <div class="gp-action-box">
-            <div class="gp-box-lbl">How You Can Help Tackle This</div>
-            <ul class="gp-actions">${actionsHtml}</ul>
-          </div>
-        </div>
-        <div class="gp-card-foot">
-          <span class="mono">Focus: Capex · Indigenous IP · Execution Speed</span>
-          <div class="gp-foot-actions">
-            <button class="idx-btn ${isExp ? "active" : ""}" data-pin="${p.id}" type="button">${isExp ? "Pinned ✓" : "Pin Focus"}</button>
-            <a class="link-btn" href="#/sectors" data-open-tech="${p.id}">Explore Global Tech Roadmap →</a>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
-
-  const allSectorsTilesHtml = (DB.sectors || []).map(s => {
-    const p = priorityMap.get(s.id);
-    return `
-      <div class="gp-mini-tile ${p ? "is-top5" : ""}">
-        <div>
-          <div class="gp-mini-top">
-            <span class="tile-num mono">SECTOR ${s.num}</span>
-            ${p ? `<span class="gp-mini-badge mono">Top 5 Crucial · #0${p.priorityRank}</span>` : `<span class="mono" style="font-size:.66rem;color:var(--muted)">${s.metric || ""}</span>`}
-          </div>
-          <div class="tile-name">${s.name}</div>
-          <p class="tile-desc">${s.needTag || s.catalyst || ""}</p>
-        </div>
-        <div class="tile-foot">
-          <span class="mono">${s.metricLabel || s.metric || `₹${getSectorMcapLakhCr(s).toFixed(1)}L Cr`}</span>
-          <a href="#/sectors" data-open-tech="${s.id}" style="color:var(--accent-soft)">Tech Gap →</a>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  app.innerHTML = `
-    <div class="wrap">
-      <div class="page-hero">
-        <div>
-          <div class="kicker">CRITICAL BOTTLENECKS · FUNDING · ACTIONABLE CONTRIBUTION</div>
-          <h1 class="page-title">India's Growth Path</h1>
-          <p class="sub">The top 5 sectors requiring crucial capital, technology leapfrogging, and builder/investor action right now—followed by all 24 sectors.</p>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-v mono">TOP 5 / 24</div>
-          <div class="kpi-l">Crucial Focus Areas</div>
-        </div>
-      </div>
-      <section>
-        <div class="sec-head">
-          <span class="sec-title">Top 5 Crucial Sectors — Funding, Need-of-the-Hour Tech &amp; How You Can Contribute</span>
-          <span class="mono" style="font-size:.72rem;color:var(--accent-soft)">Ranked by Strategic &amp; Capital Weight</span>
-        </div>
-        <div class="gp-hero-grid" id="priorityGrid">${priorityCardsHtml}</div>
-      </section>
-      <section>
-        <div class="sec-head">
-          <span class="sec-title">All 24 Sectors on India's Growth Path</span>
-          <a class="nav-link" href="#/invest">View Ranked Companies →</a>
-        </div>
-        <div class="gp-all-grid">${allSectorsTilesHtml}</div>
-      </section>
-    </div>
-  `;
-
-  document.querySelectorAll("[data-pin]").forEach(btn => {
-    btn.addEventListener("click", e => {
-      e.stopPropagation();
-      const id = btn.dataset.pin;
-      expandedPriorityId = expandedPriorityId === id ? null : id;
-      renderGrowthPathPage();
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
-  });
 
-  document.querySelectorAll("[data-open-tech]").forEach(link => {
-    link.addEventListener("click", () => {
-      selectedGlobalSectorId = link.dataset.openTech || null;
-    });
-  });
-
-  updateScrollGauge();
-}
-
-function renderInvestPage() {
-  const pool = getCompaniesForIndex(activeIndexFilter);
-  const q = searchText.trim().toLowerCase();
-  const filtered = pool.filter(c =>
-    !q ||
-    (c.name || "").toLowerCase().includes(q) ||
-    (c.ticker || "").toLowerCase().includes(q) ||
-    (c.sectorName || "").toLowerCase().includes(q)
-  );
-  const ranked = sortCompanies(filtered);
-
-  const indexChoices = ["ALL", ...(DB.indices || ["NIFTY 50", "NIFTY NEXT 50", "NIFTY MIDCAP 150"])];
-  const pillsHtml = indexChoices.map(ix => `
-    <button class="idx-btn ${activeIndexFilter === ix ? "active" : ""}" data-idx="${ix}" type="button">${ix === "ALL" ? "ALL INDICES" : ix}</button>
-  `).join("");
-
-  const rowsHtml = ranked.map((c, idx) => `
-    <article class="rank-row">
-      <div class="rk-box"><span class="rk-n mono">#${idx + 1}</span><span class="rk-t">Rank</span></div>
-      <div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          <span class="co-name">${c.name}</span>
-          <span class="ticker mono">${c.ticker}</span>
-        </div>
-        <div class="co-sub">${c.sectorName} · ${c.role || "Sector Leader"}</div>
-        <span class="src-tag mono">${c.listingType}</span>
-      </div>
-      <div class="metrics-3">
-        <div class="m-cell"><div class="m-v score mono">${(c.perfScore || 0).toFixed(1)}</div><div class="m-l">Perf Score</div></div>
-        <div class="m-cell"><div class="m-v mono">${c.yoyPat || "-"}</div><div class="m-l">PAT YoY</div></div>
-        <div class="m-cell"><div class="m-v mono">${c.yoyRev || "-"}</div><div class="m-l">Rev YoY</div></div>
-      </div>
-      <div>${c.irUrl ? `<a class="link-btn" href="${c.irUrl}" target="_blank" rel="noopener noreferrer">Filings ↗</a>` : ""}</div>
-    </article>
-  `).join("");
-
-  app.innerHTML = `
-    <div class="wrap">
-      <div class="page-hero">
-        <div>
-          <div class="kicker">INDEX CONSTITUENTS + ADJACENT PEERS (30+ PER INDEX)</div>
-          <h1 class="page-title">Invest &amp; Filings</h1>
-          <p class="sub">Pick any index to view at least 30 ranked companies ordered by performance.</p>
-        </div>
-        <div class="kpi-box">
-          <div class="kpi-v mono">${ranked.length}</div>
-          <div class="kpi-l">${activeIndexFilter} Ranked</div>
-        </div>
-      </div>
-      <div class="controls-box">
-        <div class="controls-top">
-          <span class="sec-title">Select Index (${activeIndexFilter})</span>
-          <div class="filter-right">
-            <select class="sort-select" id="sortSel">
-              <option value="perfScore" ${sortBy === "perfScore" ? "selected" : ""}>Rank: Perf Score</option>
-              <option value="yoyPat" ${sortBy === "yoyPat" ? "selected" : ""}>Rank: PAT YoY</option>
-              <option value="yoyRev" ${sortBy === "yoyRev" ? "selected" : ""}>Rank: Rev YoY</option>
-            </select>
-            <input class="search-bar" id="searchInp" type="search" placeholder="Filter company or ticker..." value="${searchText.replace(/"/g, "&quot;")}" />
-          </div>
-        </div>
-        <div class="index-pills" id="idxPills">${pillsHtml}</div>
-      </div>
-      <div class="rank-list">${rowsHtml || `<div class="dd-box" style="color:var(--muted)">No matching companies for "${searchText}".</div>`}</div>
-    </div>
-  `;
-
-  document.querySelectorAll("#idxPills .idx-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      activeIndexFilter = btn.dataset.idx || "NIFTY 50";
-      renderInvestPage();
-    });
-  });
-
-  document.getElementById("sortSel")?.addEventListener("change", e => {
-    sortBy = e.target.value;
-    renderInvestPage();
-  });
-
-  document.getElementById("searchInp")?.addEventListener("input", e => {
-    searchText = e.target.value;
-    renderInvestPage();
-    const next = document.getElementById("searchInp");
-    if (next) {
-      next.focus();
-      next.setSelectionRange(next.value.length, next.value.length);
-    }
-  });
-
-  updateScrollGauge();
-}
-
-function render() {
-  if (!DB) return;
-  const r = getRoute();
-  renderNav(r);
-  if (r.view === "sectors") renderSectorsPage();
-  else if (r.view === "growth-path") renderGrowthPathPage();
-  else if (r.view === "invest") renderInvestPage();
-  else renderHome();
-}
-
-window.addEventListener("hashchange", () => {
-  window.scrollTo(0, 0);
-  render();
-});
-
-fetch("data.json?v=" + Date.now(), { cache: "no-store" })
-  .then(r => {
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
-  })
-  .then(d => {
-    DB = d;
-    render();
-  })
-  .catch(() => {
-    DB = { updated_at: "2026", indices: ["NIFTY 50"], sectors: [] };
-    app.innerHTML = `<div class="wrap"><div class="dd-box" style="color:var(--amber)">Unable to load data.json. Ensure data.json is valid JSON in the repository root.</div></div>`;
-  });
-</script>
+    animate();
+  </script>
 </body>
 </html>
