@@ -3,751 +3,307 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INVEST INDIA · Smooth Quads Topo &amp; Frontier Showcase</title>
+  <title>Invest India V3 — 3D Sector & Frontier Explorer</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    :root {
-      --bg: #080b10;
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --accent-soft: #fb923c;
-      --teal: #2dd4bf;
-      --cyan: #38bdf8;
-      --violet: #a78bfa;
-      --line: rgba(248, 250, 252, 0.12);
-      --glass: rgba(13, 18, 26, 0.72);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
       height: 100%;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
       overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-      user-select: none;
+      background: #070a0f;
+      color: #f8fafc;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
     }
-
-    .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Master Viewport Wrapper for Rubber-Band Transition */
-    #viewport-shell {
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .page-layer {
       position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    #page-landing,
-    #page-frontier {
-      position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       will-change: transform, opacity;
     }
-
-    #page-landing {
-      z-index: 10;
-      background: radial-gradient(circle at 50% 42%, #0e1622 0%, #080b10 78%);
-    }
-
+    #page-landing { z-index: 10; transform: translateY(0%); opacity: 1; }
     #page-frontier {
       z-index: 20;
-      background: radial-gradient(circle at 80% 12%, rgba(45, 212, 191, 0.08) 0%, transparent 45%),
-                  radial-gradient(circle at 18% 85%, rgba(249, 115, 22, 0.09) 0%, transparent 50%),
-                  #080b10;
       transform: translateY(100%);
       overflow-y: auto;
-      overflow-x: hidden;
-      user-select: text;
+      background: radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.12), transparent 45%),
+                  radial-gradient(circle at 85% 20%, rgba(251, 146, 60, 0.12), transparent 45%),
+                  #070a0f;
     }
-
-    #page-frontier::-webkit-scrollbar { width: 6px; }
-    #page-frontier::-webkit-scrollbar-thumb {
-      background: rgba(251, 146, 60, 0.35);
-      border-radius: 999px;
-    }
-
-    /* 3D Stage & Ambient Glow */
-    #topo-stage {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      cursor: grab;
-    }
+    #topo-stage { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
     #topo-stage.grabbing { cursor: grabbing; }
-
-    .topo-ambient-glow {
-      position: absolute;
-      left: 50%;
-      top: 52%;
-      width: min(740px, 88vw);
-      height: min(520px, 64vh);
-      transform: translate(-50%, -50%);
-      background: radial-gradient(ellipse at center,
-        rgba(45, 212, 191, 0.13) 0%,
-        rgba(56, 189, 248, 0.08) 38%,
-        rgba(249, 115, 22, 0.05) 65%,
-        transparent 76%);
-      filter: blur(36px);
-      pointer-events: none;
-      z-index: 0;
+    #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 12; }
+    .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+    .hud-interactive { pointer-events: auto; }
+    .glass-panel {
+      background: rgba(11, 16, 26, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
     }
-
-    /* Dimming Veil when Company Card is Focused */
-    #focus-veil {
-      position: absolute;
-      inset: 0;
-      z-index: 6;
-      background: rgba(5, 8, 13, 0.76);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #focus-veil.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    /* Floating Labels Layer */
-    #labels-layer {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 8;
-      overflow: hidden;
-    }
-
-    .peak-node {
-      position: absolute;
-      transform: translate(-50%, -100%);
-      pointer-events: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: opacity 0.25s ease;
-    }
-
-    .peak-node.dimmed {
-      opacity: 0.08 !important;
-      pointer-events: none;
-    }
-
-    .peak-node.is-focused {
-      z-index: 30;
-    }
-
-    .peak-pill {
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1px;
-      padding: 4px 9px;
-      border-radius: 7px;
-      background: rgba(10, 15, 22, 0.8);
-      border: 1px solid rgba(45, 212, 191, 0.35);
-      box-shadow: 0 0 14px rgba(45, 212, 191, 0.16);
-      backdrop-filter: blur(8px);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-      white-space: nowrap;
-    }
-
-    .peak-pill:hover,
-    .peak-node.is-focused .peak-pill {
-      background: rgba(249, 115, 22, 0.22);
-      border-color: var(--accent);
-      box-shadow: 0 0 22px rgba(249, 115, 22, 0.42);
-      transform: scale(1.05);
-    }
-
-    .peak-pill-name {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.15;
-    }
-
-    .peak-pill-mcap {
-      font-size: 9px;
-      color: var(--accent-soft);
-      line-height: 1.1;
-    }
-
-    /* Inline Pop-Down Card Right Below Company Namecard */
-    .peak-popdown {
-      margin-top: 8px;
-      width: 315px;
-      max-width: 88vw;
-      padding: 13px 14px;
-      border-radius: 12px;
-      background: rgba(11, 16, 24, 0.94);
-      border: 1px solid rgba(251, 146, 60, 0.55);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 28px rgba(249, 115, 22, 0.22);
-      backdrop-filter: blur(18px);
-      transform-origin: top center;
-      animation: popDownReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      text-align: left;
-      white-space: normal;
-      cursor: default;
-    }
-
-    @keyframes popDownReveal {
-      from {
-        opacity: 0;
-        transform: translateY(-8px) scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .pop-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: 9px;
-    }
-
-    .pop-cell {
-      background: rgba(248, 250, 252, 0.035);
-      border: 1px solid rgba(248, 250, 252, 0.1);
-      border-radius: 7px;
-      padding: 6px 8px;
-    }
-
-    /* Top HUD & Telemetry */
-    .glass-hud {
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--line);
-      border-radius: 11px;
-    }
-
     .glass-btn {
-      background: rgba(248, 250, 252, 0.04);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      color: var(--ink);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border-radius: 9px;
       cursor: pointer;
       transition: all 0.18s ease;
     }
-
-    .glass-btn:hover {
-      background: rgba(249, 115, 22, 0.14);
-      border-color: rgba(251, 146, 60, 0.55);
-      color: #fed7aa;
+    .glass-btn:hover, .glass-btn.active {
+      border-color: rgba(251, 146, 60, 0.65);
+      color: #ffffff;
+      background: rgba(30, 41, 59, 0.95);
     }
-
-    .glass-btn.active {
-      background: rgba(249, 115, 22, 0.2);
-      border-color: var(--accent);
-      color: #fed7aa;
-    }
-
-    /* Rubber-Band Tension Indicator Pill at Bottom */
-    .tension-dock {
+    .sector-tag {
       position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(10, 15, 25, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .sector-tag.dimmed { opacity: 0.22; }
+    .sector-dot { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+    .peak-node {
+      position: absolute;
+      transform: translate(-50%, -100%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
       pointer-events: auto;
+      z-index: 16;
     }
-
-    .tension-track {
-      width: 190px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(248, 250, 252, 0.12);
-      overflow: hidden;
-    }
-
-    .tension-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #2dd4bf, #38bdf8, #f97316);
-      box-shadow: 0 0 12px rgba(45, 212, 191, 0.7);
-      transition: width 0.08s linear;
-    }
-
-    /* =====================================================================
-       SECTION 2: INDIA GLOBAL LEADERSHIP & DEEP TECH (Bespoke Editorial UI)
-       ===================================================================== */
-    .frontier-nav {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(8, 11, 16, 0.82);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    /* Kinetic Metric Ribbons (No boring grid tiles) */
-    .leadership-ribbon {
-      position: relative;
-      display: grid;
-      grid-template-columns: 92px 1.2fr 1.5fr auto;
+    .peak-node.dimmed { opacity: 0.2; }
+    .peak-node.is-focused { z-index: 30; opacity: 1; }
+    .peak-pill {
+      display: inline-flex;
       align-items: center;
-      gap: 20px;
-      padding: 20px 24px;
-      border-bottom: 1px solid rgba(248, 250, 252, 0.1);
-      background: linear-gradient(90deg, rgba(45, 212, 191, 0.03) 0%, transparent 60%);
-      transition: background 0.25s ease, padding-left 0.25s ease;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      cursor: pointer;
     }
-
-    .leadership-ribbon:hover {
-      background: linear-gradient(90deg, rgba(249, 115, 22, 0.09) 0%, rgba(45, 212, 191, 0.04) 75%, transparent 100%);
-      padding-left: 30px;
+    .peak-pill-mcap { color: #fb923c; font-size: 10px; }
+    .peak-popdown {
+      margin-top: 6px;
+      width: 276px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(9, 13, 22, 0.96);
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
     }
-
-    @media (max-width: 860px) {
-      .leadership-ribbon {
-        grid-template-columns: 1fr;
-        gap: 10px;
-        padding: 18px 16px;
-      }
+    .pop-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
     }
-
+    .pop-cell {
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #company-focus-veil {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 14;
+    }
+    #company-focus-veil.active { opacity: 1; pointer-events: auto; }
+    .leadership-ribbon {
+      display: grid;
+      grid-template-columns: auto minmax(180px, 1.1fr) 2fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    @media (max-width: 768px) {
+      .leadership-ribbon { grid-template-columns: auto 1fr; }
+    }
     .rank-halo {
-      width: 68px;
-      height: 68px;
-      border-radius: 999px;
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(45, 212, 191, 0.45);
-      background: radial-gradient(circle, rgba(45, 212, 191, 0.16) 0%, rgba(13, 18, 26, 0.8) 72%);
-      box-shadow: 0 0 24px rgba(45, 212, 191, 0.18);
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.35);
     }
-
-    /* Interactive Development Blueprint Split Stage */
-    .dev-stage {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      border: 1px solid rgba(248, 250, 252, 0.13);
-      border-radius: 18px;
-      overflow: hidden;
-      background: rgba(13, 18, 26, 0.65);
-      backdrop-filter: blur(14px);
-    }
-
-    @media (max-width: 860px) {
-      .dev-stage { grid-template-columns: 1fr; }
-    }
-
     .dev-rail-btn {
       width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       text-align: left;
-      padding: 16px 18px;
-      border-bottom: 1px solid rgba(248, 250, 252, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: background 0.2s ease, border-left 0.2s ease;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
     }
-
-    .dev-rail-btn:hover {
-      background: rgba(248, 250, 252, 0.04);
-    }
-
     .dev-rail-btn.active {
-      background: linear-gradient(90deg, rgba(249, 115, 22, 0.18) 0%, rgba(45, 212, 191, 0.06) 100%);
-      border-left: 3px solid var(--accent);
+      border-color: rgba(251, 146, 60, 0.65);
+      background: rgba(30, 41, 59, 0.92);
     }
-
-    /* Deep-Tech Constellation Strip (Interactive Capsule Nodes, not boxy cards) */
-    .startup-stream {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
     .startup-capsule {
-      position: relative;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-      padding: 16px 22px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(16, 23, 34, 0.88) 0%, rgba(22, 30, 44, 0.62) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-
-    .startup-capsule:hover {
-      transform: translateX(6px);
-      border-color: rgba(251, 146, 60, 0.6);
-      box-shadow: 0 10px 32px rgba(249, 115, 22, 0.16);
-    }
-
-    @media (max-width: 760px) {
-      .startup-capsule {
-        border-radius: 18px;
-      }
-    }
-
-    /* Sector Quick Modal */
-    #sector-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(6, 9, 14, 0.92);
-      backdrop-filter: blur(16px);
-      overflow-y: auto;
-      padding: 72px 24px 48px;
-      display: none;
-    }
-    #sector-modal.open { display: block; }
   </style>
 </head>
 <body>
-  <div id="viewport-shell">
-    <!-- ===================================================================
-         LANDING PAGE: 3D SMOOTH QUADS TOPOGRAPHY + INLINE POP-DOWN INTEL
-         =================================================================== -->
-    <section id="page-landing" aria-label="3D Topographic Overview">
-      <div class="topo-ambient-glow" aria-hidden="true"></div>
-      <div id="topo-stage"></div>
-      <div id="focus-veil" title="Click anywhere outside to unfocus"></div>
-      <div id="labels-layer"></div>
+  <div id="company-focus-veil"></div>
 
-      <!-- Top Header -->
-      <header class="fixed top-0 left-0 right-0 z-20 px-5 py-3.5 flex items-center justify-between gap-3 pointer-events-none">
-        <div class="glass-hud px-3.5 py-2 flex items-center gap-2.5 pointer-events-auto">
-          <span class="w-2.5 h-2.5 rounded-full bg-teal-400 shadow-[0_0_12px_#2dd4bf] inline-block"></span>
-          <div>
-            <div class="text-xs font-extrabold tracking-widest uppercase text-teal-300 mono">INVEST INDIA · QUADS TOPO 3D</div>
-            <div class="text-[11px] text-slate-300">Smooth Sector Gradients · Sharp Top-5 Company Peaks</div>
+  <!-- LANDING: 3D SECTOR TERRAIN -->
+  <section id="page-landing" class="page-layer">
+    <div id="topo-stage"></div>
+    <div id="labels-layer"></div>
+
+    <div class="hud-layer flex flex-col justify-between p-4 sm:p-6">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div class="glass-panel px-4 py-3 hud-interactive max-w-md">
+          <div id="tel-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-orange-400 mono">
+            OVERVIEW · CORE SECTORS
+          </div>
+          <div id="tel-title" class="text-sm sm:text-base font-extrabold text-white mt-0.5">
+            Click Any Sector to Spotlight Its 15 Peaks
+          </div>
+          <div id="tel-sub" class="text-xs text-slate-300 mt-0.5">
+            Left-click drag to orbit · Scroll in to reveal more peaks
           </div>
         </div>
 
-        <div class="flex items-center gap-2 pointer-events-auto">
-          <button id="btn-toggle-labels" class="glass-btn active px-3 py-2 text-xs font-bold uppercase tracking-wider mono" type="button">
+        <div class="flex items-center gap-2 hud-interactive flex-wrap">
+          <button id="btn-clear-spotlight" type="button" class="glass-btn px-3 py-2 text-xs font-bold mono hidden">
+            Clear Spotlight
+          </button>
+          <button id="btn-toggle-labels" type="button" class="glass-btn active px-3 py-2 text-xs font-bold mono">
             Labels: On
           </button>
-          <button id="btn-reset-cam" class="glass-btn px-3 py-2 text-xs font-bold uppercase tracking-wider mono" type="button">
-            Reset ↺
+          <button id="btn-reset-cam" type="button" class="glass-btn px-3 py-2 text-xs font-bold mono">
+            Reset View
           </button>
-          <button id="btn-jump-frontier" class="glass-btn px-3 py-2 text-xs font-bold uppercase tracking-wider mono text-orange-300 border-orange-500/40" type="button">
-            India's Edge ↓
+          <button id="btn-jump-frontier" type="button" class="glass-btn px-3.5 py-2 text-xs font-extrabold mono text-orange-300">
+            India's Global Edge ↓
           </button>
         </div>
-      </header>
+      </div>
 
-      <!-- Live Telemetry Pill -->
-      <aside id="telemetry-pill" class="fixed top-[72px] left-5 z-10 glass-hud px-3.5 py-2.5 max-w-[340px] pointer-events-none">
-        <div class="text-[10px] font-bold uppercase tracking-widest text-teal-300 mono">QUAD CONTOUR TELEMETRY</div>
-        <div id="tel-title" class="text-sm font-bold text-slate-100 mt-0.5">24-Sector Gradient Terrain</div>
-        <div id="tel-sub" class="text-xs text-slate-400 mt-0.5">Left-click drag to orbit · Scroll to zoom · Click namecard for intel</div>
-      </aside>
-
-      <!-- Rubber-Band Scroll Tension Dock -->
-      <div class="tension-dock">
-        <div id="tension-label" class="text-[10px] font-bold uppercase tracking-widest text-slate-300 mono bg-slate-950/75 px-3 py-1 rounded-full border border-white/10 backdrop-blur-md">
+      <div class="flex flex-col items-center gap-1.5 hud-interactive">
+        <div id="tension-label" class="text-[11px] font-semibold text-slate-300 mono">
           Zoom Out &amp; Keep Scrolling Down for India's Global Edge ↓
         </div>
-        <div class="tension-track">
-          <div id="tension-fill" class="tension-fill"></div>
+        <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="tension-fill" class="h-full w-0 bg-gradient-to-r from-teal-400 to-orange-400 transition-all duration-75"></div>
         </div>
       </div>
-    </section>
-
-    <!-- ===================================================================
-         SECTION 2: INDIA'S GLOBAL LEADERSHIP, NATIONAL BUILDS & DEEP TECH
-         =================================================================== -->
-    <section id="page-frontier" aria-label="India Global Leadership and Deep Tech">
-      <div class="frontier-nav px-6 py-3.5">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4 flex-wrap">
-          <div class="flex items-center gap-3">
-            <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_10px_#f97316]"></span>
-            <span class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono">INDIA FRONTIER &amp; GLOBAL SCALE</span>
-          </div>
-          <button id="btn-return-topo" class="glass-btn active px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider mono" type="button">
-            ↑ Snap Back to 3D Topo Graph
-          </button>
-        </div>
-      </div>
-
-      <div class="max-w-6xl mx-auto px-6 py-10 space-y-16">
-        <!-- PART A: WHERE INDIA LEADS THE WORLD -->
-        <div>
-          <div class="flex items-end justify-between gap-4 flex-wrap pb-5 border-b border-white/15">
-            <div>
-              <div class="text-xs font-extrabold uppercase tracking-widest text-teal-300 mono">01 · GLOBAL #1 &amp; SCALE BENCHMARKS</div>
-              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
-                Metrics Where India Leads the World
-              </h2>
-            </div>
-            <div class="text-right">
-              <div class="text-3xl font-extrabold text-orange-400 mono">14+</div>
-              <div class="text-[11px] uppercase tracking-wider text-slate-400 mono">Global #1 / Top-2 Domains</div>
-            </div>
-          </div>
-
-          <div id="leadership-list" class="mt-2 divide-y divide-white/10"></div>
-        </div>
-
-        <!-- PART B: WHAT INDIA IS DEVELOPING (Interactive Blueprint Stage) -->
-        <div>
-          <div class="pb-5">
-            <div class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono">02 · SOVEREIGN INFRASTRUCTURE &amp; R&amp;D</div>
-            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
-              What India Is Actively Building Right Now
-            </h2>
-          </div>
-
-          <div class="dev-stage">
-            <div id="dev-rail" class="border-r border-white/10 bg-black/20"></div>
-            <div id="dev-detail" class="p-6 sm:p-8 flex flex-col justify-between gap-6"></div>
-          </div>
-        </div>
-
-        <!-- PART C: NEW TECHNOLOGIES & DEEP TECH STARTUPS -->
-        <div class="pb-12">
-          <div class="flex items-end justify-between gap-4 flex-wrap pb-5">
-            <div>
-              <div class="text-xs font-extrabold uppercase tracking-widest text-sky-400 mono">03 · FRONTIER VENTURES &amp; BREAKTHROUGHS</div>
-              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
-                New Technologies &amp; Deep-Tech Startups
-              </h2>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap" id="startup-filters"></div>
-          </div>
-
-          <div id="startup-stream" class="startup-stream"></div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Sector Deep-Dive Overlay (Triggered on clicking a sector region) -->
-  <section id="sector-modal" aria-label="Sector Deep Dive">
-    <div class="max-w-5xl mx-auto">
-      <div class="flex items-center justify-between gap-4 flex-wrap pb-4 border-b border-white/15">
-        <div>
-          <div id="sm-kicker" class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono"></div>
-          <h2 id="sm-title" class="text-2xl sm:text-3xl font-extrabold text-white mt-1"></h2>
-          <p id="sm-sub" class="text-sm text-slate-300 mt-1"></p>
-        </div>
-        <button id="btn-close-sector-modal" class="glass-btn active px-4 py-2 text-xs font-bold uppercase tracking-wider mono" type="button">
-          ← Return to 3D Topo
-        </button>
-      </div>
-      <div id="sm-companies" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"></div>
     </div>
   </section>
 
-  <script>
-    // =========================================================================
-    // 1. 24 SECTORS + TOP 5 COMPANIES DATASET (Curated Cohesive Glow Palette)
-    // =========================================================================
-    const SECTORS = [
-      { id: "banking", num: "01", name: "Banking & Finance", mcapCr: 54.8, hex: 0x2dd4bf, companies: [
-        { name: "HDFC Bank", ticker: "HDFCBANK", mcapCr: 13.8, pe: "18.4x", rev: "₹3.82L Cr (+14.2%)", pat: "₹68.4K Cr (+15.1%)", roe: "15.8%", thesis: "Largest private deposit franchise with granular retail & commercial lending scale." },
-        { name: "ICICI Bank", ticker: "ICICIBANK", mcapCr: 9.6, pe: "19.1x", rev: "₹2.38L Cr (+16.8%)", pat: "₹47.2K Cr (+18.4%)", roe: "18.2%", thesis: "High risk-adjusted NIMs and digital banking execution." },
-        { name: "SBI", ticker: "SBIN", mcapCr: 7.9, pe: "10.6x", rev: "₹5.15L Cr (+13.5%)", pat: "₹69.8K Cr (+14.6%)", roe: "19.4%", thesis: "Pan-India liability powerhouse and infrastructure credit anchor." },
-        { name: "Bajaj Finance", ticker: "BAJFINANCE", mcapCr: 4.6, pe: "27.5x", rev: "₹64.1K Cr (+21.0%)", pat: "₹16.8K Cr (+17.5%)", roe: "20.1%", thesis: "Omnichannel consumer & MSME lending velocity." },
-        { name: "Axis Bank", ticker: "AXISBANK", mcapCr: 3.7, pe: "13.2x", rev: "₹1.56L Cr (+15.4%)", pat: "₹27.1K Cr (+12.9%)", roe: "17.1%", thesis: "Commercial banking momentum and steady ROE compounding." }
-      ]},
-      { id: "it", num: "02", name: "IT & Software", mcapCr: 42.6, hex: 0x38bdf8, companies: [
-        { name: "TCS", ticker: "TCS", mcapCr: 15.1, pe: "28.9x", rev: "₹2.54L Cr (+6.2%)", pat: "₹48.9K Cr (+7.8%)", roe: "48.5%", thesis: "Industry-leading operating margins and enterprise AI/cloud delivery." },
-        { name: "Infosys", ticker: "INFY", mcapCr: 7.8, pe: "24.6x", rev: "₹1.62L Cr (+5.4%)", pat: "₹27.4K Cr (+6.1%)", roe: "31.2%", thesis: "Topaz AI platform traction and high free cash flow conversion." },
-        { name: "HCLTech", ticker: "HCLTECH", mcapCr: 4.9, pe: "25.1x", rev: "₹1.17L Cr (+7.1%)", pat: "₹17.3K Cr (+9.4%)", roe: "24.8%", thesis: "Engineering R&D strength and resilient software products." },
-        { name: "Wipro", ticker: "WIPRO", mcapCr: 3.1, pe: "21.4x", rev: "₹89.7K Cr (-1.8%)", pat: "₹12.1K Cr (+5.2%)", roe: "15.4%", thesis: "Consulting deal focus and operating margin stabilization." },
-        { name: "Tech Mahindra", ticker: "TECHM", mcapCr: 1.7, pe: "34.2x", rev: "₹52.8K Cr (+2.5%)", pat: "₹4.3K Cr (+28.0%)", roe: "12.6%", thesis: "Telecom & manufacturing vertical turnaround." }
-      ]},
-      { id: "fmcg", num: "03", name: "FMCG & Consumer", mcapCr: 28.4, hex: 0xf59e0b, companies: [
-        { name: "ITC", ticker: "ITC", mcapCr: 6.2, pe: "27.8x", rev: "₹75.6K Cr (+8.9%)", pat: "₹21.4K Cr (+7.4%)", roe: "28.4%", thesis: "Cash-rich FMCG & agri engine with high capital efficiency." },
-        { name: "HUL", ticker: "HINDUNILVR", mcapCr: 5.7, pe: "52.4x", rev: "₹62.4K Cr (+3.8%)", pat: "₹10.6K Cr (+4.5%)", roe: "20.2%", thesis: "Unmatched distribution depth and beauty/wellbeing premiumization." },
-        { name: "Titan", ticker: "TITAN", mcapCr: 3.1, pe: "76.5x", rev: "₹56.2K Cr (+15.8%)", pat: "₹3.9K Cr (+11.2%)", roe: "25.6%", thesis: "Organized jewelry share gains and lifestyle brand flywheel." },
-        { name: "Nestle India", ticker: "NESTLEIND", mcapCr: 2.3, pe: "64.2x", rev: "₹20.4K Cr (+6.7%)", pat: "₹3.5K Cr (+8.1%)", roe: "98.0%", thesis: "Packaged food brand moat and tier-2/3 penetration." },
-        { name: "Varun Beverages", ticker: "VBL", mcapCr: 2.1, pe: "58.0x", rev: "₹21.8K Cr (+24.6%)", pat: "₹2.8K Cr (+31.2%)", roe: "26.5%", thesis: "High-velocity beverage bottling & distribution scale." }
-      ]},
-      { id: "autos", num: "04", name: "Automobiles & EVs", mcapCr: 24.9, hex: 0xf97316, companies: [
-        { name: "Maruti Suzuki", ticker: "MARUTI", mcapCr: 3.8, pe: "24.8x", rev: "₹1.48L Cr (+9.6%)", pat: "₹14.4K Cr (+12.1%)", roe: "16.7%", thesis: "Mass-market & CNG/SUV scale with strong export growth." },
-        { name: "M&M", ticker: "M&M", mcapCr: 3.6, pe: "29.4x", rev: "₹1.52L Cr (+14.8%)", pat: "₹12.9K Cr (+19.5%)", roe: "18.9%", thesis: "SUV order backlog, farm leadership, and born-electric SUVs." },
-        { name: "Tata Motors", ticker: "TATAMOTORS", mcapCr: 3.2, pe: "12.8x", rev: "₹4.42L Cr (+6.4%)", pat: "₹28.5K Cr (+14.2%)", roe: "31.0%", thesis: "Passenger EV pioneer and JLR free cash flow generation." },
-        { name: "Bajaj Auto", ticker: "BAJAJ-AUTO", mcapCr: 2.7, pe: "31.2x", rev: "₹48.9K Cr (+13.4%)", pat: "₹8.2K Cr (+15.0%)", roe: "28.4%", thesis: "Chetak EV surge and high-margin motorcycle/3W mix." },
-        { name: "Eicher Motors", ticker: "EICHERMOT", mcapCr: 1.4, pe: "32.5x", rev: "₹17.6K Cr (+8.7%)", pat: "₹4.4K Cr (+11.8%)", roe: "22.1%", thesis: "Mid-weight motorcycle moat and global exports." }
-      ]},
-      { id: "pharma", num: "05", name: "Pharma & Healthcare", mcapCr: 21.3, hex: 0x34d399, companies: [
-        { name: "Sun Pharma", ticker: "SUNPHARMA", mcapCr: 4.3, pe: "36.8x", rev: "₹51.8K Cr (+10.4%)", pat: "₹11.2K Cr (+16.7%)", roe: "16.8%", thesis: "Global specialty dermatology/oncology and domestic chronic leadership." },
-        { name: "Divi's Labs", ticker: "DIVISLAB", mcapCr: 1.5, pe: "68.2x", rev: "₹9.1K Cr (+16.5%)", pat: "₹2.1K Cr (+24.0%)", roe: "14.8%", thesis: "Premier custom synthesis & API partner for global pharma." },
-        { name: "Cipla", ticker: "CIPLA", mcapCr: 1.2, pe: "24.5x", rev: "₹27.1K Cr (+8.2%)", pat: "₹4.6K Cr (+14.1%)", roe: "15.9%", thesis: "Respiratory inhaler leadership and cost discipline." },
-        { name: "Dr. Reddy's", ticker: "DRREDDY", mcapCr: 1.1, pe: "19.8x", rev: "₹31.4K Cr (+11.2%)", pat: "₹5.7K Cr (+9.6%)", roe: "19.2%", thesis: "Diversified generics, biosimilars, and India formulations." },
-        { name: "Apollo Hospitals", ticker: "APOLLOHOSP", mcapCr: 1.0, pe: "74.0x", rev: "₹21.2K Cr (+14.9%)", pat: "₹1.4K Cr (+38.5%)", roe: "17.5%", thesis: "Integrated hospital beds, diagnostics, and digital pharmacy." }
-      ]},
-      { id: "power", num: "06", name: "Power & Grid", mcapCr: 17.8, hex: 0x60a5fa, companies: [
-        { name: "NTPC", ticker: "NTPC", mcapCr: 3.7, pe: "16.8x", rev: "₹1.88L Cr (+7.5%)", pat: "₹22.6K Cr (+11.4%)", roe: "13.6%", thesis: "Core baseload anchor scaling utility renewable capacity." },
-        { name: "Power Grid", ticker: "POWERGRID", mcapCr: 2.9, pe: "17.4x", rev: "₹48.2K Cr (+5.8%)", pat: "₹16.1K Cr (+6.9%)", roe: "17.9%", thesis: "National HVDC transmission backbone with regulated returns." },
-        { name: "Adani Power", ticker: "ADANIPOWER", mcapCr: 2.2, pe: "18.2x", rev: "₹54.8K Cr (+12.4%)", pat: "₹13.4K Cr (+10.8%)", roe: "28.6%", thesis: "Large thermal generation fleet serving peak power demand." },
-        { name: "Tata Power", ticker: "TATAPOWER", mcapCr: 1.4, pe: "31.5x", rev: "₹65.4K Cr (+9.2%)", pat: "₹4.8K Cr (+15.3%)", roe: "13.2%", thesis: "Generation, discoms, rooftop solar, and EV charging." },
-        { name: "NHPC", ticker: "NHPC", mcapCr: 0.9, pe: "22.1x", rev: "₹10.6K Cr (+6.1%)", pat: "₹3.8K Cr (+5.4%)", roe: "10.2%", thesis: "Hydropower and pumped-storage grid stability." }
-      ]},
-      { id: "oilgas", num: "07", name: "Oil & Gas", mcapCr: 16.4, hex: 0xa78bfa, companies: [
-        { name: "Reliance Ind.", ticker: "RELIANCE", mcapCr: 18.2, pe: "24.1x", rev: "₹9.65L Cr (+7.8%)", pat: "₹72.4K Cr (+5.9%)", roe: "9.4%", thesis: "O2C cash engine funding digital, retail, and new-energy gigafactories." },
-        { name: "ONGC", ticker: "ONGC", mcapCr: 3.3, pe: "8.2x", rev: "₹6.62L Cr (+3.2%)", pat: "₹41.2K Cr (+6.8%)", roe: "13.8%", thesis: "Upstream oil & gas production and high dividend yield." },
-        { name: "Indian Oil", ticker: "IOC", mcapCr: 2.1, pe: "11.4x", rev: "₹8.45L Cr (+2.9%)", pat: "₹24.6K Cr (-8.5%)", roe: "14.2%", thesis: "Refining scale and petrochemical integration." },
-        { name: "GAIL", ticker: "GAIL", mcapCr: 1.3, pe: "13.6x", rev: "₹1.38L Cr (+5.1%)", pat: "₹9.8K Cr (+14.2%)", roe: "13.5%", thesis: "National gas transmission grid beneficiary." },
-        { name: "BPCL", ticker: "BPCL", mcapCr: 1.2, pe: "9.8x", rev: "₹4.92L Cr (+4.0%)", pat: "₹15.2K Cr (-4.2%)", roe: "17.4%", thesis: "High-complexity refining and fuel retail network." }
-      ]},
-      { id: "telecom", num: "08", name: "Telecom & Digital", mcapCr: 14.9, hex: 0x22d3ee, companies: [
-        { name: "Bharti Airtel", ticker: "BHARTIARTL", mcapCr: 9.4, pe: "44.5x", rev: "₹1.64L Cr (+13.8%)", pat: "₹18.6K Cr (+48.0%)", roe: "16.2%", thesis: "Industry-leading ARPU and strong free cash flow inflection." },
-        { name: "Indus Towers", ticker: "INDUSTOWER", mcapCr: 1.0, pe: "14.2x", rev: "₹29.4K Cr (+6.4%)", pat: "₹6.8K Cr (+22.1%)", roe: "24.5%", thesis: "5G tower densification and tenancy recovery." },
-        { name: "Tata Comm.", ticker: "TATACOMM", mcapCr: 0.5, pe: "36.0x", rev: "₹22.8K Cr (+12.1%)", pat: "₹1.6K Cr (+11.5%)", roe: "48.0%", thesis: "Global subsea cable and enterprise digital fabric." },
-        { name: "Tejas Networks", ticker: "TEJASNET", mcapCr: 0.2, pe: "42.0x", rev: "₹6.8K Cr (+45.0%)", pat: "₹0.5K Cr (+62.0%)", roe: "14.1%", thesis: "Indigenous 4G/5G RAN and optical equipment." },
-        { name: "HFCL", ticker: "HFCL", mcapCr: 0.2, pe: "38.5x", rev: "₹4.7K Cr (+9.8%)", pat: "₹0.4K Cr (+15.0%)", roe: "9.8%", thesis: "Optical fiber cables and network gear." }
-      ]},
-      { id: "realty", num: "09", name: "Real Estate & Infra", mcapCr: 13.7, hex: 0xfbbf24, companies: [
-        { name: "Larsen & Toubro", ticker: "LT", mcapCr: 4.9, pe: "31.8x", rev: "₹2.48L Cr (+15.2%)", pat: "₹15.4K Cr (+17.8%)", roe: "16.4%", thesis: "Premier EPC & hi-tech manufacturing order book." },
-        { name: "DLF", ticker: "DLF", mcapCr: 1.9, pe: "46.2x", rev: "₹7.8K Cr (+14.6%)", pat: "₹3.4K Cr (+21.0%)", roe: "8.2%", thesis: "Luxury residential pre-sales and annuity rental portfolio." },
-        { name: "Macrotech", ticker: "LODHA", mcapCr: 1.3, pe: "48.5x", rev: "₹12.6K Cr (+18.4%)", pat: "₹2.2K Cr (+29.5%)", roe: "12.8%", thesis: "Township scale and balance-sheet deleveraging." },
-        { name: "Prestige Estates", ticker: "PRESTIGE", mcapCr: 0.7, pe: "54.0x", rev: "₹9.1K Cr (+16.0%)", pat: "₹1.1K Cr (+14.5%)", roe: "9.6%", thesis: "Multi-city residential and commercial portfolio." },
-        { name: "IRB Infra", ticker: "IRB", mcapCr: 0.3, pe: "29.0x", rev: "₹7.9K Cr (+11.2%)", pat: "₹0.8K Cr (+18.0%)", roe: "5.8%", thesis: "Expressway concessions and InvIT capital recycling." }
-      ]},
-      { id: "metals", num: "10", name: "Steel & Metals", mcapCr: 12.2, hex: 0x818cf8, companies: [
-        { name: "Coal India", ticker: "COALINDIA", mcapCr: 2.6, pe: "8.6x", rev: "₹1.44L Cr (+4.8%)", pat: "₹36.8K Cr (+6.2%)", roe: "42.0%", thesis: "High ROE and generous dividend payouts." },
-        { name: "JSW Steel", ticker: "JSWSTEEL", mcapCr: 2.3, pe: "24.5x", rev: "₹1.78L Cr (+5.6%)", pat: "₹8.9K Cr (+9.2%)", roe: "11.8%", thesis: "Downstream flat steel and capacity expansion." },
-        { name: "Tata Steel", ticker: "TATASTEEL", mcapCr: 1.8, pe: "26.4x", rev: "₹2.24L Cr (-2.1%)", pat: "₹5.4K Cr (+35.0%)", roe: "4.6%", thesis: "Kalinganagar expansion and margin recovery." },
-        { name: "Vedanta", ticker: "VEDL", mcapCr: 1.7, pe: "13.8x", rev: "₹1.46L Cr (+7.4%)", pat: "₹11.6K Cr (+28.0%)", roe: "31.5%", thesis: "Zinc, aluminum, and energy cash generation." },
-        { name: "Hindalco", ticker: "HINDALCO", mcapCr: 1.5, pe: "12.1x", rev: "₹2.28L Cr (+6.8%)", pat: "₹12.8K Cr (+24.5%)", roe: "11.5%", thesis: "Integrated aluminum and specialty rolled products." }
-      ]},
-      { id: "chemicals", num: "11", name: "Chemicals & Specialty", mcapCr: 10.6, hex: 0x10b981, companies: [
-        { name: "Pidilite", ticker: "PIDILITIND", mcapCr: 1.5, pe: "68.5x", rev: "₹13.1K Cr (+7.9%)", pat: "₹2.0K Cr (+14.2%)", roe: "23.4%", thesis: "Adhesive brand moat and construction chemicals." },
-        { name: "Solar Ind.", ticker: "SOLARINDS", mcapCr: 0.9, pe: "69.0x", rev: "₹7.2K Cr (+19.4%)", pat: "₹1.1K Cr (+26.5%)", roe: "28.2%", thesis: "Commercial explosives and defence propellants." },
-        { name: "SRF", ticker: "SRF", mcapCr: 0.7, pe: "44.0x", rev: "₹13.8K Cr (+5.2%)", pat: "₹1.4K Cr (-12.0%)", roe: "11.6%", thesis: "Fluorochemicals and specialty synthesis." },
-        { name: "Deepak Nitrite", ticker: "DEEPAKNTR", mcapCr: 0.4, pe: "39.2x", rev: "₹8.1K Cr (+6.8%)", pat: "₹0.8K Cr (+5.4%)", roe: "16.2%", thesis: "Phenolics and backward integration." },
-        { name: "Navin Fluorine", ticker: "NAVINFLUOR", mcapCr: 0.2, pe: "62.0x", rev: "₹2.2K Cr (+9.5%)", pat: "₹0.3K Cr (+8.0%)", roe: "10.8%", thesis: "Fluorine CRAMS and specialty molecules." }
-      ]},
-      { id: "renewables", num: "12", name: "Renewables & Storage", mcapCr: 9.8, hex: 0x2dd4bf, companies: [
-        { name: "Adani Green", ticker: "ADANIGREEN", mcapCr: 1.8, pe: "78.0x", rev: "₹11.4K Cr (+24.0%)", pat: "₹1.5K Cr (+29.0%)", roe: "14.2%", thesis: "Utility solar, wind, and hybrid scale." },
-        { name: "JSW Energy", ticker: "JSWENERGY", mcapCr: 1.1, pe: "45.2x", rev: "₹12.1K Cr (+10.5%)", pat: "₹1.9K Cr (+14.8%)", roe: "9.4%", thesis: "Renewable expansion and pumped/battery storage." },
-        { name: "Suzlon", ticker: "SUZLON", mcapCr: 0.8, pe: "48.0x", rev: "₹9.6K Cr (+42.0%)", pat: "₹1.3K Cr (+55.0%)", roe: "24.8%", thesis: "Wind turbine OEM order book and turnaround." },
-        { name: "Waaree Energies", ticker: "WAAREEENER", mcapCr: 0.7, pe: "42.5x", rev: "₹14.2K Cr (+28.5%)", pat: "₹1.7K Cr (+34.0%)", roe: "26.4%", thesis: "Solar PV module & cell manufacturing scale." },
-        { name: "Premier Energies", ticker: "PREMIERENE", mcapCr: 0.4, pe: "46.0x", rev: "₹5.8K Cr (+64.0%)", pat: "₹0.7K Cr (+110.0%)", roe: "34.0%", thesis: "TOPCon solar cell and module growth." }
-      ]},
-      { id: "capgoods", num: "13", name: "Capital Goods & CNC", mcapCr: 9.2, hex: 0xfb923c, companies: [
-        { name: "Siemens India", ticker: "SIEMENS", mcapCr: 2.1, pe: "64.0x", rev: "₹22.4K Cr (+15.4%)", pat: "₹2.7K Cr (+22.0%)", roe: "19.2%", thesis: "Smart grid, factory automation, and rail systems." },
-        { name: "ABB India", ticker: "ABB", mcapCr: 1.4, pe: "68.5x", rev: "₹12.6K Cr (+17.8%)", pat: "₹1.8K Cr (+28.4%)", roe: "28.5%", thesis: "Electrification and motion drives leadership." },
-        { name: "CG Power", ticker: "CGPOWER", mcapCr: 1.1, pe: "84.0x", rev: "₹9.4K Cr (+19.2%)", pat: "₹1.0K Cr (+21.5%)", roe: "29.4%", thesis: "Transformers, motors, and OSAT foray." },
-        { name: "Thermax", ticker: "THERMAX", mcapCr: 0.5, pe: "62.0x", rev: "₹9.9K Cr (+8.4%)", pat: "₹0.6K Cr (+9.1%)", roe: "13.8%", thesis: "Clean energy & industrial heating/cooling." },
-        { name: "Jyoti CNC", ticker: "JYOTICNC", mcapCr: 0.3, pe: "72.0x", rev: "₹1.7K Cr (+32.0%)", pat: "₹0.3K Cr (+85.0%)", roe: "22.0%", thesis: "5-axis CNC machines for aerospace & auto." }
-      ]},
-      { id: "defence", num: "14", name: "Defence & Aerospace", mcapCr: 8.6, hex: 0xf43f5e, companies: [
-        { name: "HAL", ticker: "HAL", mcapCr: 2.9, pe: "34.5x", rev: "₹31.8K Cr (+9.6%)", pat: "₹8.2K Cr (+12.4%)", roe: "26.8%", thesis: "Fighter jets, helicopters, and aero-engine backlog." },
-        { name: "BEL", ticker: "BEL", mcapCr: 2.1, pe: "42.0x", rev: "₹22.6K Cr (+14.8%)", pat: "₹4.8K Cr (+19.2%)", roe: "24.5%", thesis: "Radars, electronic warfare, and naval systems." },
-        { name: "Mazagon Dock", ticker: "MAZDOCK", mcapCr: 0.9, pe: "36.5x", rev: "₹10.8K Cr (+16.4%)", pat: "₹2.3K Cr (+24.0%)", roe: "31.0%", thesis: "Warship and submarine order visibility." },
-        { name: "Bharat Dynamics", ticker: "BDL", mcapCr: 0.4, pe: "52.0x", rev: "₹3.1K Cr (+18.5%)", pat: "₹0.7K Cr (+21.0%)", roe: "17.4%", thesis: "Guided missiles and underwater weapons." },
-        { name: "Data Patterns", ticker: "DATAPATTNS", mcapCr: 0.14, pe: "58.0x", rev: "₹0.6K Cr (+15.0%)", pat: "₹0.2K Cr (+17.5%)", roe: "14.2%", thesis: "Indigenous radar and EW avionics subsystems." }
-      ]},
-      { id: "logistics", num: "15", name: "Logistics & Ports", mcapCr: 7.9, hex: 0x38bdf8, companies: [
-        { name: "Adani Ports", ticker: "APSEZ", mcapCr: 2.7, pe: "24.8x", rev: "₹29.8K Cr (+14.2%)", pat: "₹10.4K Cr (+18.6%)", roe: "18.6%", thesis: "Largest private port operator with integrated logistics." },
-        { name: "JSW Infra", ticker: "JSWINFRA", mcapCr: 0.65, pe: "44.0x", rev: "₹4.4K Cr (+19.5%)", pat: "₹1.3K Cr (+16.8%)", roe: "15.8%", thesis: "Fast-growing port terminal concessions." },
-        { name: "CONCOR", ticker: "CONCOR", mcapCr: 0.5, pe: "36.0x", rev: "₹9.1K Cr (+5.8%)", pat: "₹1.3K Cr (+7.4%)", roe: "11.2%", thesis: "Rail container terminals and multimodal freight." },
-        { name: "Delhivery", ticker: "DELHIVERY", mcapCr: 0.25, pe: "75.0x", rev: "₹8.9K Cr (+12.4%)", pat: "₹0.2K Cr (+140.0%)", roe: "1.8%", thesis: "Automated express parcel & PTL freight network." },
-        { name: "Blue Dart", ticker: "BLUEDART", mcapCr: 0.18, pe: "54.0x", rev: "₹5.6K Cr (+8.1%)", pat: "₹0.4K Cr (+11.0%)", roe: "21.5%", thesis: "Dedicated air-express cargo fleet." }
-      ]},
-      { id: "semicon", num: "16", name: "Semiconductors & EMS", mcapCr: 7.4, hex: 0x2dd4bf, companies: [
-        { name: "Dixon Tech", ticker: "DIXON", mcapCr: 0.95, pe: "98.0x", rev: "₹36.8K Cr (+92.0%)", pat: "₹0.8K Cr (+115.0%)", roe: "32.4%", thesis: "Electronics contract manufacturing scale leader." },
-        { name: "Tata Elxsi", ticker: "TATAELXSI", mcapCr: 0.42, pe: "52.0x", rev: "₹3.7K Cr (+6.4%)", pat: "₹0.8K Cr (+2.5%)", roe: "31.8%", thesis: "SDV automotive & embedded product engineering." },
-        { name: "Kaynes Tech", ticker: "KAYNES", mcapCr: 0.4, pe: "96.0x", rev: "₹2.5K Cr (+44.0%)", pat: "₹0.3K Cr (+58.0%)", roe: "11.2%", thesis: "Industrial IoT electronics and OSAT buildout." },
-        { name: "Amber Ent.", ticker: "AMBER", mcapCr: 0.22, pe: "74.0x", rev: "₹8.8K Cr (+31.0%)", pat: "₹0.25K Cr (+68.0%)", roe: "8.4%", thesis: "EMS and PCB assembly diversification." },
-        { name: "Syrma SGS", ticker: "SYRMA", mcapCr: 0.1, pe: "64.0x", rev: "₹3.8K Cr (+24.5%)", pat: "₹0.15K Cr (+19.0%)", roe: "8.6%", thesis: "High-mix PCB assemblies." }
-      ]},
-      { id: "textiles", num: "17", name: "Textiles & Apparel", mcapCr: 6.1, hex: 0xf59e0b, companies: [
-        { name: "Trent", ticker: "TRENT", mcapCr: 2.1, pe: "112.0x", rev: "₹16.8K Cr (+38.5%)", pat: "₹1.6K Cr (+52.0%)", roe: "34.5%", thesis: "Zudio and Westside value-fashion store velocity." },
-        { name: "Page Ind.", ticker: "PAGEIND", mcapCr: 0.5, pe: "66.0x", rev: "₹4.8K Cr (+5.2%)", pat: "₹0.6K Cr (+9.8%)", roe: "38.0%", thesis: "Innerwear brand moat and cash conversion." },
-        { name: "KPR Mill", ticker: "KPRMILL", mcapCr: 0.34, pe: "41.0x", rev: "₹6.2K Cr (+6.4%)", pat: "₹0.8K Cr (+7.5%)", roe: "19.8%", thesis: "Vertically integrated garment exporter." },
-        { name: "Arvind", ticker: "ARVIND", mcapCr: 0.12, pe: "34.0x", rev: "₹8.2K Cr (+8.9%)", pat: "₹0.35K Cr (+24.0%)", roe: "11.4%", thesis: "Technical textiles and apparel." },
-        { name: "Gokaldas Exp.", ticker: "GOKEX", mcapCr: 0.07, pe: "39.0x", rev: "₹3.9K Cr (+42.0%)", pat: "₹0.18K Cr (+48.0%)", roe: "12.6%", thesis: "Global retail sourcing shift beneficiary." }
-      ]},
-      { id: "agrifood", num: "18", name: "Agri & Food", mcapCr: 5.7, hex: 0x34d399, companies: [
-        { name: "Britannia", ticker: "BRITANNIA", mcapCr: 1.2, pe: "54.0x", rev: "₹17.6K Cr (+5.8%)", pat: "₹2.2K Cr (+6.4%)", roe: "52.0%", thesis: "Bakery leadership and adjacent snacking." },
-        { name: "Tata Consumer", ticker: "TATACONSUM", mcapCr: 0.92, pe: "68.0x", rev: "₹17.4K Cr (+14.8%)", pat: "₹1.4K Cr (+12.0%)", roe: "8.2%", thesis: "Packaged foods, tea, and coffee platform." },
-        { name: "PI Industries", ticker: "PIIND", mcapCr: 0.62, pe: "34.0x", rev: "₹7.9K Cr (+6.2%)", pat: "₹1.7K Cr (+8.4%)", roe: "18.8%", thesis: "Agri-chem CSM and biologicals." },
-        { name: "UPL", ticker: "UPL", mcapCr: 0.45, pe: "28.0x", rev: "₹44.2K Cr (+3.5%)", pat: "₹1.1K Cr (+18.0%)", roe: "4.8%", thesis: "Global crop protection platform." },
-        { name: "Godrej Agrovet", ticker: "GODREJAGRO", mcapCr: 0.14, pe: "33.0x", rev: "₹9.6K Cr (+4.6%)", pat: "₹0.4K Cr (+16.5%)", roe: "14.5%", thesis: "Animal feed and processed foods." }
-      ]},
-      { id: "mining", num: "19", name: "Mining & Minerals", mcapCr: 5.2, hex: 0xa78bfa, companies: [
-        { name: "Hindustan Zinc", ticker: "HINDZINC", mcapCr: 2.1, pe: "20.5x", rev: "₹31.8K Cr (+11.4%)", pat: "₹9.8K Cr (+22.0%)", roe: "64.0%", thesis: "Low-cost integrated zinc & silver producer." },
-        { name: "NMDC", ticker: "NMDC", mcapCr: 0.68, pe: "10.2x", rev: "₹23.4K Cr (+9.8%)", pat: "₹6.8K Cr (+14.2%)", roe: "22.4%", thesis: "Largest domestic iron ore miner." },
-        { name: "NALCO", ticker: "NATIONALUM", mcapCr: 0.42, pe: "12.4x", rev: "₹15.6K Cr (+18.2%)", pat: "₹3.9K Cr (+65.0%)", roe: "21.0%", thesis: "Bauxite-to-aluminum cost advantage." },
-        { name: "GMDC", ticker: "GMDCLTD", mcapCr: 0.11, pe: "16.0x", rev: "₹2.8K Cr (+8.5%)", pat: "₹0.65K Cr (+7.2%)", roe: "11.8%", thesis: "Lignite and critical mineral diversification." },
-        { name: "MOIL", ticker: "MOIL", mcapCr: 0.07, pe: "18.5x", rev: "₹1.5K Cr (+12.0%)", pat: "₹0.35K Cr (+19.0%)", roe: "12.4%", thesis: "Manganese ore for steel alloys." }
-      ]},
-      { id: "machining", num: "20", name: "Precision Machining", mcapCr: 4.5, hex: 0x38bdf8, companies: [
-        { name: "Bharat Forge", ticker: "BHARATFORG", mcapCr: 0.62, pe: "46.0x", rev: "₹15.8K Cr (+9.4%)", pat: "₹1.2K Cr (+21.0%)", roe: "14.2%", thesis: "Forgings & aerospace/defence components." },
-        { name: "Schaeffler India", ticker: "SCHAEFFLER", mcapCr: 0.58, pe: "56.0x", rev: "₹8.2K Cr (+12.8%)", pat: "₹1.0K Cr (+14.6%)", roe: "19.4%", thesis: "Precision powertrain & industrial bearings." },
-        { name: "SKF India", ticker: "SKFINDIA", mcapCr: 0.24, pe: "42.0x", rev: "₹4.9K Cr (+7.6%)", pat: "₹0.6K Cr (+8.2%)", roe: "21.5%", thesis: "Industrial and mobility bearing solutions." },
-        { name: "Craftsman", ticker: "CRAFTSMAN", mcapCr: 0.12, pe: "38.0x", rev: "₹5.4K Cr (+18.0%)", pat: "₹0.32K Cr (+12.5%)", roe: "14.6%", thesis: "Aluminum die-casting and powertrain machining." },
-        { name: "Suprajit", ticker: "SUPRAJIT", mcapCr: 0.07, pe: "34.0x", rev: "₹3.1K Cr (+9.2%)", pat: "₹0.2K Cr (+14.0%)", roe: "12.8%", thesis: "Control cables and actuation systems." }
-      ]},
-      { id: "drones", num: "21", name: "Drones & Autonomy", mcapCr: 3.9, hex: 0xf97316, companies: [
-        { name: "RattanIndia Ent.", ticker: "RTNINDIA", mcapCr: 0.85, pe: "32.0x", rev: "₹7.4K Cr (+26.0%)", pat: "₹0.4K Cr (+35.0%)", roe: "16.5%", thesis: "EV two-wheelers and NeoSky drone platform." },
-        { name: "Zen Tech", ticker: "ZENTEC", mcapCr: 0.65, pe: "58.0x", rev: "₹0.62K Cr (+42.0%)", pat: "₹0.18K Cr (+49.0%)", roe: "28.4%", thesis: "Anti-drone systems and combat simulators." },
-        { name: "Paras Defence", ticker: "PARAS", mcapCr: 0.38, pe: "68.0x", rev: "₹0.35K Cr (+24.0%)", pat: "₹0.06K Cr (+28.0%)", roe: "11.6%", thesis: "Drone optics and defence electronics." },
-        { name: "ideaForge", ticker: "IDEAFORGE", mcapCr: 0.24, pe: "55.0x", rev: "₹0.34K Cr (+14.0%)", pat: "₹0.06K Cr (+18.0%)", roe: "8.2%", thesis: "Tactical & mapping UAV autonomy." },
-        { name: "DroneAcharya", ticker: "DRONEACHRY", mcapCr: 0.03, pe: "48.0x", rev: "₹0.08K Cr (+22.0%)", pat: "₹0.01K Cr (+15.0%)", roe: "6.4%", thesis: "Drone pilot training & geospatial analytics." }
-      ]},
-      { id: "recycling", num: "22", name: "Recycling & Circular", mcapCr: 3.4, hex: 0x10b981, companies: [
-        { name: "Gravita India", ticker: "GRAVITA", mcapCr: 0.42, pe: "46.0x", rev: "₹3.7K Cr (+19.5%)", pat: "₹0.3K Cr (+28.0%)", roe: "29.5%", thesis: "Lead, aluminum, and plastic recycling scale." },
-        { name: "Pondy Oxides", ticker: "PONDYOXIDE", mcapCr: 0.14, pe: "34.0x", rev: "₹1.9K Cr (+24.0%)", pat: "₹0.08K Cr (+65.0%)", roe: "14.8%", thesis: "Value-added lead-alloy recovery." },
-        { name: "Antony Waste", ticker: "AWHCL", mcapCr: 0.1, pe: "24.0x", rev: "₹0.95K Cr (+11.5%)", pat: "₹0.09K Cr (+14.0%)", roe: "14.6%", thesis: "Municipal waste processing & WTE." },
-        { name: "EKI Energy", ticker: "EKI", mcapCr: 0.08, pe: "31.0x", rev: "₹0.45K Cr (-12.0%)", pat: "₹0.03K Cr (-8.0%)", roe: "4.2%", thesis: "Carbon credits & climate advisory." },
-        { name: "Nile", ticker: "NILE", mcapCr: 0.05, pe: "28.0x", rev: "₹1.1K Cr (+15.0%)", pat: "₹0.04K Cr (+20.0%)", roe: "12.4%", thesis: "Battery-grade lead recycling." }
-      ]},
-      { id: "space", num: "23", name: "Space & Satellites", mcapCr: 2.9, hex: 0x818cf8, companies: [
-        { name: "Aether Ind.", ticker: "AETHER", mcapCr: 1.05, pe: "74.0x", rev: "₹0.78K Cr (+16.5%)", pat: "₹0.14K Cr (+19.0%)", roe: "7.8%", thesis: "Specialty aerospace & material intermediates." },
-        { name: "Astra Microwave", ticker: "ASTRAMICRO", mcapCr: 0.72, pe: "48.0x", rev: "₹1.02K Cr (+19.5%)", pat: "₹0.16K Cr (+28.0%)", roe: "16.8%", thesis: "RF/microwave satellite & radar payloads." },
-        { name: "MTAR Tech", ticker: "MTARTECH", mcapCr: 0.52, pe: "64.0x", rev: "₹0.72K Cr (+18.0%)", pat: "₹0.09K Cr (+22.0%)", roe: "12.4%", thesis: "Liquid propulsion engines & space assemblies." },
-        { name: "Centum Elec.", ticker: "CENTUM", mcapCr: 0.24, pe: "52.0x", rev: "₹1.15K Cr (+12.0%)", pat: "₹0.06K Cr (+35.0%)", roe: "9.4%", thesis: "Space-grade avionics & RF modules." },
-        { name: "Walchandnagar", ticker: "WALCHANNAG", mcapCr: 0.15, pe: "42.0x", rev: "₹0.38K Cr (+10.0%)", pat: "₹0.04K Cr (+15.0%)", roe: "7.2%", thesis: "Launch complex heavy fabrication." }
-      ]},
-      { id: "medtech", num: "24", name: "Healthcare MedTech", mcapCr: 2.5, hex: 0x2dd4bf, companies: [
-        { name: "Max Healthcare", ticker: "MAXHEALTH", mcapCr: 1.05, pe: "66.0x", rev: "₹7.8K Cr (+18.4%)", pat: "₹1.4K Cr (+22.5%)", roe: "14.8%", thesis: "High-ARPOB metro hospital network." },
-        { name: "Syngene", ticker: "SYNGENE", mcapCr: 0.34, pe: "56.0x", rev: "₹3.7K Cr (+8.5%)", pat: "₹0.52K Cr (+6.4%)", roe: "13.2%", thesis: "CRDMO discovery & biologics manufacturing." },
-        { name: "Dr. Lal PathLabs", ticker: "LALPATHLAB", mcapCr: 0.26, pe: "54.0x", rev: "₹2.4K Cr (+9.2%)", pat: "₹0.42K Cr (+16.0%)", roe: "20.4%", thesis: "Diagnostic test volume & wellness bundles." },
-        { name: "Poly Medicure", ticker: "POLYMED", mcapCr: 0.22, pe: "68.0x", rev: "₹1.6K Cr (+21.0%)", pat: "₹0.32K Cr (+26.0%)", roe: "17.6%", thesis: "Medical devices & renal/infusion exports." },
-        { name: "KIMS Hospitals", ticker: "KIMS", mcapCr: 0.21, pe: "52.0x", rev: "₹2.9K Cr (+15.2%)", pat: "₹0.38K Cr (+12.8%)", roe: "17.4%", thesis: "Tertiary care bed expansion." }
-      ]}
-    ];
+  <!-- FRONTIER: LEADERSHIP, ROADMAPS & DEEP TECH -->
+  <section id="page-frontier" class="page-layer">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12">
+      <div class="flex items-center justify-between gap-4 flex-wrap border-b border-white/10 pb-5">
+        <div>
+          <div class="text-[11px] font-extrabold uppercase tracking-widest text-teal-300 mono">
+            INDIA'S FRONTIER &amp; SCALE
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-white mt-1">
+            Global Leadership, Scaling Bets &amp; Deep Tech
+          </h1>
+        </div>
+        <button id="btn-return-topo" type="button" class="glass-btn px-4 py-2 text-xs font-bold mono">
+          ↑ Back to 3D Terrain
+        </button>
+      </div>
 
-    // =========================================================================
-    // 2. PARTITION SQUARE BASE & SMOOTH RADIAL-BLENDED QUADS TOPOGRAPHY
-    // =========================================================================
+      <div class="space-y-4">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono">
+          01 · Global Scale Benchmarks
+        </div>
+        <div id="leadership-list" class="space-y-3"></div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono">
+          02 · Strategic Buildouts
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div id="dev-rail" class="lg:col-span-5 space-y-2.5"></div>
+          <div id="dev-detail" class="lg:col-span-7 glass-panel p-5 sm:p-6 flex flex-col justify-between gap-5"></div>
+        </div>
+      </div>
+
+      <div class="space-y-4 pb-8">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-orange-400 mono">
+            03 · Deep Tech &amp; Emerging Ventures
+          </div>
+          <div id="startup-filters" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+        <div id="startup-stream" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="./data.js"></script>
+  <script>
+    const DATA = window.INVEST_INDIA_DATA || {};
+    const SECTOR_SEEDS = DATA.sectorSeeds || [];
+    const LEADERSHIP_METRICS = DATA.leadershipMetrics || [];
+    const INDIA_DEVELOPING = DATA.indiaDeveloping || [];
+    const DEEP_TECH_STARTUPS = DATA.deepTechStartups || [];
+
+    const SECTORS = SECTOR_SEEDS.map(s => ({
+      ...s,
+      companies: (s.leaders || []).map(([name, ticker, mcapCr, pe, rev, pat, roe, thesis]) => ({
+        name, ticker, mcapCr, pe, rev, pat, roe, thesis
+      }))
+    }));
+
     const BASE_SIZE = 16;
     const BASE_HALF = BASE_SIZE * 0.5;
 
     function buildSectorRegions(sectors) {
-      const total = sectors.reduce((s, x) => s + x.mcapCr, 0);
+      if (!sectors.length) return [];
+      const total = sectors.reduce((s, x) => s + x.mcapCr, 0) || 1;
       const out = [];
       function split(list, x, z, w, d) {
         if (!list.length) return;
@@ -772,38 +328,43 @@
         }
       }
       split(sectors, -BASE_HALF, -BASE_HALF, BASE_SIZE, BASE_SIZE);
-      return out.map(r => ({
+      return out.map((r, index) => ({
         ...r,
+        index,
         sharePct: ((r.sector.mcapCr / total) * 100).toFixed(1),
-        colorObj: new THREE.Color(r.sector.hex)
+        colorObj: new THREE.Color(r.sector.hex || "#38bdf8")
       }));
     }
 
     const regions = buildSectorRegions(SECTORS);
-    const maxSectorMcap = Math.max(...SECTORS.map(s => s.mcapCr));
-    const maxPeakMcap = Math.max(...SECTORS.flatMap(s => s.companies.map(c => c.mcapCr)));
+    const maxSectorMcap = Math.max(1, ...SECTORS.map(s => s.mcapCr));
+    const maxPeakMcap = Math.max(1, ...SECTORS.flatMap(s => s.companies.map(c => c.mcapCr)));
 
-    // Compute Top-5 company peaks per sector
     const peakNodes = [];
-    const slots = [
-      { ux: 0.0, uz: 0.0 },
-      { ux: -0.54, uz: -0.48 },
-      { ux: 0.54, uz: -0.48 },
-      { ux: -0.54, uz: 0.48 },
-      { ux: 0.54, uz: 0.48 }
+    const PEAK_SLOTS_15 = [
+      { ux: 0.00, uz: 0.00 },
+      { ux: -0.45, uz: -0.42 }, { ux: 0.45, uz: -0.42 },
+      { ux: -0.45, uz: 0.42 },  { ux: 0.45, uz: 0.42 },
+      { ux: 0.00, uz: -0.58 },  { ux: 0.00, uz: 0.58 },
+      { ux: -0.62, uz: 0.00 },  { ux: 0.62, uz: 0.00 },
+      { ux: -0.74, uz: -0.72 }, { ux: 0.74, uz: -0.72 },
+      { ux: -0.74, uz: 0.72 },  { ux: 0.74, uz: 0.72 },
+      { ux: -0.26, uz: -0.76 }, { ux: 0.26, uz: 0.76 }
     ];
 
     regions.forEach(reg => {
-      const padX = Math.max(0.24, reg.w * 0.21);
-      const padZ = Math.max(0.24, reg.d * 0.21);
-      const top5 = [...reg.sector.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 5);
+      const padX = Math.max(0.18, reg.w * 0.14);
+      const padZ = Math.max(0.18, reg.d * 0.14);
+      const halfSpanX = Math.max(0.12, reg.w * 0.5 - padX);
+      const halfSpanZ = Math.max(0.12, reg.d * 0.5 - padZ);
+      const top15 = [...reg.sector.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 15);
 
-      top5.forEach((co, idx) => {
-        const s = slots[idx] || { ux: 0, uz: 0 };
-        const px = reg.cx + s.ux * Math.max(0.14, reg.w * 0.5 - padX);
-        const pz = reg.cz + s.uz * Math.max(0.14, reg.d * 0.5 - padZ);
-        const sharpHeight = Math.max(0.85, Math.pow(co.mcapCr / maxPeakMcap, 0.76) * 5.0);
-        const sigma = Math.max(0.36, Math.min(reg.w, reg.d) * (idx === 0 ? 0.34 : 0.24));
+      top15.forEach((co, idx) => {
+        const slot = PEAK_SLOTS_15[idx] || { ux: 0, uz: 0 };
+        const px = reg.cx + slot.ux * halfSpanX;
+        const pz = reg.cz + slot.uz * halfSpanZ;
+        const sharpHeight = Math.max(0.55, Math.pow(co.mcapCr / maxPeakMcap, 0.74) * 5.1);
+        const sigma = Math.max(0.16, Math.min(reg.w, reg.d) * (idx === 0 ? 0.25 : idx < 5 ? 0.17 : 0.12));
 
         peakNodes.push({
           company: co,
@@ -825,32 +386,21 @@
       return regions[0];
     }
 
-    // Smooth inverse-distance Gaussian field across sector centroids:
-    // Eliminates harsh vertical cliffs between sectors and produces fluid gradient transitions!
-    function sampleSmoothSectorField(x, z) {
-      let wSum = 0;
-      let elevAcc = 0;
-      let rAcc = 0, gAcc = 0, bAcc = 0;
-
+    function sampleCrispSectorField(x, z) {
+      let wSum = 0, elevAcc = 0, rAcc = 0, gAcc = 0, bAcc = 0;
       for (const reg of regions) {
-        // Distance to sector box interior + centroid blend for ultra-smooth transition
-        const clampedX = Math.max(reg.x, Math.min(reg.x + reg.w, x));
-        const clampedZ = Math.max(reg.z, Math.min(reg.z + reg.d, z));
-        const dEdge = Math.hypot(x - clampedX, z - clampedZ);
-        const dCenter = Math.hypot(x - reg.cx, z - reg.cz);
-        const effDist = dEdge * 1.45 + dCenter * 0.18;
-
-        // Smooth Gaussian kernel so adjacent sectors melt seamlessly into one another
-        const weight = Math.exp(-(effDist * effDist) / 1.15);
+        const cx = Math.max(reg.x, Math.min(reg.x + reg.w, x));
+        const cz = Math.max(reg.z, Math.min(reg.z + reg.d, z));
+        const dEdge = Math.hypot(x - cx, z - cz);
+        const weight = Math.exp(-(dEdge * dEdge) / 0.055);
+        if (weight < 0.0005) continue;
         wSum += weight;
-
-        const secBaseLift = 0.35 + (reg.sector.mcapCr / maxSectorMcap) * 1.35;
+        const secBaseLift = 0.32 + (reg.sector.mcapCr / maxSectorMcap) * 1.38;
         elevAcc += weight * secBaseLift;
         rAcc += weight * reg.colorObj.r;
         gAcc += weight * reg.colorObj.g;
         bAcc += weight * reg.colorObj.b;
       }
-
       const invW = wSum > 0 ? 1 / wSum : 1;
       return {
         sectorElevation: elevAcc * invW,
@@ -859,60 +409,45 @@
     }
 
     function evaluateTerrain(x, z) {
-      const field = sampleSmoothSectorField(x, z);
-      const gentleContour =
-        0.18 * Math.sin(x * 0.58 + z * 0.42) +
-        0.11 * Math.cos(x * 1.05 - z * 0.85);
-
-      let mountainHeight = 0;
-      let peakGlowBoost = 0;
+      const hardReg = findHardRegionAt(x, z);
+      const field = sampleCrispSectorField(x, z);
+      const gentleContour = 0.15 * Math.sin(x * 0.62 + z * 0.44) + 0.10 * Math.cos(x * 1.12 - z * 0.88);
+      let mountainHeight = 0, peakBoost = 0;
 
       for (const p of peakNodes) {
-        const dx = x - p.x;
-        const dz = z - p.z;
+        const dx = x - p.x, dz = z - p.z;
         const d2 = dx * dx + dz * dz;
-        const radiusCut = p.sigma * 3.2;
-        if (d2 < radiusCut * radiusCut) {
-          // Smooth bell skirt transitioning into a crisp mountain spire
+        const cut = p.sigma * 3.0;
+        if (d2 < cut * cut) {
           const gauss = Math.exp(-d2 / (2 * p.sigma * p.sigma));
           const spire = Math.pow(gauss, 1.45);
           const h = p.sharpHeight * spire;
-          if (h > mountainHeight) {
-            mountainHeight = h;
-          }
-          peakGlowBoost = Math.max(peakGlowBoost, spire);
+          if (h > mountainHeight) mountainHeight = h;
+          peakBoost = Math.max(peakBoost, spire);
         }
       }
 
-      const totalY = Math.max(0.18, field.sectorElevation + gentleContour + mountainHeight);
-      return { y: totalY, baseColor: field.color, peakGlowBoost };
+      return {
+        y: Math.max(0.16, field.sectorElevation + gentleContour + mountainHeight),
+        baseColor: field.color,
+        peakBoost,
+        regionIndex: hardReg ? hardReg.index : 0
+      };
     }
 
-    // =========================================================================
-    // 3. THREE.JS SCENE WITH PURE QUADS WIREFRAME & LUMINOUS GRADIENT SHADING
-    // =========================================================================
     const stageEl = document.getElementById("topo-stage");
     const labelsLayerEl = document.getElementById("labels-layer");
-
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x080b10, 0.014);
+    scene.fog = new THREE.FogExp2(0x070a0f, 0.013);
 
     const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
     const DEFAULT_TARGET = new THREE.Vector3(0, 1.75, 0);
     let camTarget = DEFAULT_TARGET.clone();
     let camGoalTarget = DEFAULT_TARGET.clone();
 
-    let theta = 0.68;
-    let phi = 1.02;
-    let radius = 24.5;
-    let goalTheta = theta;
-    let goalPhi = phi;
-    let goalRadius = radius;
-
-    const MIN_PHI = 0.22;
-    const MAX_PHI = Math.PI * 0.465; // Strictly above base plane
-    const MIN_RADIUS = 5.2;
-    const MAX_RADIUS = 34.0; // Zoom-out limit where downward scroll triggers rubber-band tension
+    let theta = 0.68, phi = 1.02, radius = 24.5;
+    let goalTheta = theta, goalPhi = phi, goalRadius = radius;
+    const MIN_PHI = 0.22, MAX_PHI = Math.PI * 0.465, MIN_RADIUS = 4.6, MAX_RADIUS = 34.0;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -922,15 +457,15 @@
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // Build high-resolution grid of vertices
-    const GRID = 136; // 136 x 136 quads
+    const GRID = 140;
     const stride = GRID + 1;
     const vertCount = stride * stride;
-
     const positions = new Float32Array(vertCount * 3);
-    const colors = new Float32Array(vertCount * 3);
-    const warmPeakTint = new THREE.Color(0xfb923c);
-    const tealTint = new THREE.Color(0x2dd4bf);
+    const baseColors = new Float32Array(vertCount * 3);
+    const dynamicColors = new Float32Array(vertCount * 3);
+    const vertexRegionIdx = new Uint8Array(vertCount);
+    const vertexPeakBoost = new Float32Array(vertCount);
+    const warmTip = new THREE.Color(0xfb923c);
 
     for (let iz = 0; iz <= GRID; iz++) {
       const z = -BASE_HALF + (iz / GRID) * BASE_SIZE;
@@ -938,301 +473,285 @@
         const x = -BASE_HALF + (ix / GRID) * BASE_SIZE;
         const idx = iz * stride + ix;
         const sample = evaluateTerrain(x, z);
-
         positions[idx * 3] = x;
         positions[idx * 3 + 1] = sample.y;
         positions[idx * 3 + 2] = z;
+        vertexRegionIdx[idx] = sample.regionIndex;
+        vertexPeakBoost[idx] = sample.peakBoost;
 
-        // Smooth gradient color: cohesive teal-cyan base blended with sector tint & warm summit glow
-        const c = tealTint.clone().lerp(sample.baseColor, 0.56);
-        if (sample.peakGlowBoost > 0.05) {
-          c.lerp(warmPeakTint, sample.peakGlowBoost * 0.58);
-        }
-        const lum = 0.78 + sample.peakGlowBoost * 0.55;
-        colors[idx * 3] = Math.min(1, c.r * lum);
-        colors[idx * 3 + 1] = Math.min(1, c.g * lum);
-        colors[idx * 3 + 2] = Math.min(1, c.b * lum);
+        const c = sample.baseColor.clone();
+        if (sample.peakBoost > 0.08) c.lerp(warmTip, sample.peakBoost * 0.45);
+        baseColors[idx * 3] = dynamicColors[idx * 3] = c.r;
+        baseColors[idx * 3 + 1] = dynamicColors[idx * 3 + 1] = c.g;
+        baseColors[idx * 3 + 2] = dynamicColors[idx * 3 + 2] = c.b;
       }
     }
 
-    // 1) Translucent shaded surface (triangulated for fill, zero diagonal wireframe lines)
     const surfGeo = new THREE.BufferGeometry();
     surfGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    surfGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const surfColorAttr = new THREE.BufferAttribute(dynamicColors, 3);
+    surfGeo.setAttribute("color", surfColorAttr);
     const triIndices = [];
     for (let iz = 0; iz < GRID; iz++) {
       for (let ix = 0; ix < GRID; ix++) {
-        const a = iz * stride + ix;
-        const b = a + 1;
-        const c = (iz + 1) * stride + ix;
-        const d = c + 1;
+        const a = iz * stride + ix, b = a + 1, c = (iz + 1) * stride + ix, d = c + 1;
         triIndices.push(a, c, b, b, c, d);
       }
     }
     surfGeo.setIndex(triIndices);
     surfGeo.computeVertexNormals();
+    rootGroup.add(new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
+    })));
 
-    const surfMat = new THREE.MeshBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.16,
-      side: THREE.DoubleSide,
-      depthWrite: false
-    });
-    rootGroup.add(new THREE.Mesh(surfGeo, surfMat));
-
-    // 2) TRUE QUADS TOPOLOGY WIREFRAME (Only horizontal & vertical quad edges — NO diagonal triangle slashes!)
-    const quadLineIndices = [];
+    const quadIndices = [];
     for (let iz = 0; iz <= GRID; iz++) {
-      for (let ix = 0; ix < GRID; ix++) {
-        const a = iz * stride + ix;
-        quadLineIndices.push(a, a + 1);
-      }
+      for (let ix = 0; ix < GRID; ix++) { const a = iz * stride + ix; quadIndices.push(a, a + 1); }
     }
     for (let iz = 0; iz < GRID; iz++) {
-      for (let ix = 0; ix <= GRID; ix++) {
-        const a = iz * stride + ix;
-        quadLineIndices.push(a, a + stride);
-      }
+      for (let ix = 0; ix <= GRID; ix++) { const a = iz * stride + ix; quadIndices.push(a, a + stride); }
     }
-
     const quadGeo = new THREE.BufferGeometry();
     quadGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    quadGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    quadGeo.setIndex(quadLineIndices);
+    quadGeo.setAttribute("color", surfColorAttr);
+    quadGeo.setIndex(quadIndices);
+    rootGroup.add(new THREE.LineSegments(quadGeo, new THREE.LineBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.62
+    })));
 
-    const quadMat = new THREE.LineBasicMaterial({
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.56,
-      blending: THREE.AdditiveBlending
-    });
-    rootGroup.add(new THREE.LineSegments(quadGeo, quadMat));
-
-    // Cut-away base frame with subtle glow
-    const corners = [
-      [-BASE_HALF, -BASE_HALF],
-      [BASE_HALF, -BASE_HALF],
-      [BASE_HALF, BASE_HALF],
-      [-BASE_HALF, BASE_HALF]
-    ];
+    const corners = [[-BASE_HALF, -BASE_HALF], [BASE_HALF, -BASE_HALF], [BASE_HALF, BASE_HALF], [-BASE_HALF, BASE_HALF]];
     const baseLoop = corners.map(([x, z]) => new THREE.Vector3(x, 0, z));
     baseLoop.push(baseLoop[0].clone());
-    rootGroup.add(new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(baseLoop),
-      new THREE.LineBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.45 })
-    ));
+    rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(baseLoop), new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.6 })));
     corners.forEach(([x, z]) => {
       const topY = evaluateTerrain(x, z).y;
-      rootGroup.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, topY, z)]),
-        new THREE.LineBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.42 })
-      ));
+      rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, 0, z), new THREE.Vector3(x, topY, z)]), new THREE.LineBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.55 })));
     });
 
-    // Soft glowing sprite texture for summit halos
-    function createGlowSpriteTexture() {
-      const canvas = document.createElement("canvas");
-      canvas.width = 64;
-      canvas.height = 64;
-      const ctx = canvas.getContext("2d");
-      const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
-      grad.addColorStop(0, "rgba(255, 237, 213, 0.95)");
-      grad.addColorStop(0.35, "rgba(251, 146, 60, 0.45)");
-      grad.addColorStop(0.7, "rgba(45, 212, 191, 0.14)");
-      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 64, 64);
-      return new THREE.CanvasTexture(canvas);
-    }
-    const glowTex = createGlowSpriteTexture();
+    const sectorBorderLines = [];
+    regions.forEach(reg => {
+      const steps = 20, pts = [];
+      const x0 = reg.x, x1 = reg.x + reg.w, z0 = reg.z, z1 = reg.z + reg.d;
+      for (let i = 0; i <= steps; i++) { const px = x0 + (x1 - x0) * (i / steps); pts.push(new THREE.Vector3(px, evaluateTerrain(px, z0).y + 0.025, z0)); }
+      for (let i = 1; i <= steps; i++) { const pz = z0 + (z1 - z0) * (i / steps); pts.push(new THREE.Vector3(x1, evaluateTerrain(x1, pz).y + 0.025, pz)); }
+      for (let i = 1; i <= steps; i++) { const px = x1 - (x1 - x0) * (i / steps); pts.push(new THREE.Vector3(px, evaluateTerrain(px, z1).y + 0.025, z1)); }
+      for (let i = 1; i <= steps; i++) { const pz = z1 - (z1 - z0) * (i / steps); pts.push(new THREE.Vector3(x0, evaluateTerrain(x0, pz).y + 0.025, pz)); }
+      const mat = new THREE.LineBasicMaterial({ color: reg.colorObj, transparent: true, opacity: 0.45 });
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+      rootGroup.add(line);
+      sectorBorderLines.push({ reg, line, mat });
+    });
 
-    // Build Top-5 company peaks: glowing summit halo, standing vertical line, and inline pop-down namecard
-    const peakHitMeshes = [];
+    const spotlightGroup = new THREE.Group();
+    spotlightGroup.visible = false;
+    rootGroup.add(spotlightGroup);
+
+    const coneGeo = new THREE.ConeGeometry(1, 1, 32, 1, true);
+    coneGeo.translate(0, -0.5, 0);
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.065, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const spotlightCone = new THREE.Mesh(coneGeo, coneMat);
+    spotlightGroup.add(spotlightCone);
+
+    const poolGeo = new THREE.RingGeometry(0.01, 1, 36);
+    poolGeo.rotateX(-Math.PI / 2);
+    const poolMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const spotlightPool = new THREE.Mesh(poolGeo, poolMat);
+    spotlightGroup.add(spotlightPool);
+
+    let spotlightRegion = null;
+    let focusedCompanyItem = null;
+    let hoveredCompanyItem = null;
+    let showLabels = true;
+
+    const sectorUIItems = [];
     const peakUIItems = [];
-    let focusedItem = null;
-    let hoveredItem = null;
+    const peakHitMeshes = [];
 
-    const focusVeilEl = document.getElementById("focus-veil");
-
-    function unfocusCompany() {
-      focusedItem = null;
-      focusVeilEl.classList.remove("active");
-      peakUIItems.forEach(it => {
-        it.nodeEl.classList.remove("is-focused", "dimmed");
-        if (it.popdownEl) {
-          it.popdownEl.remove();
-          it.popdownEl = null;
-        }
-      });
-    }
-
-    function focusCompany(item) {
-      unfocusCompany();
-      focusedItem = item;
-      focusVeilEl.classList.add("active");
-
-      // Smoothly zoom camera toward the peak
-      camGoalTarget.copy(item.summitPos).add(new THREE.Vector3(0, 0.35, 0));
-      goalRadius = 8.4;
-
-      peakUIItems.forEach(it => {
-        if (it !== item) {
-          it.nodeEl.classList.add("dimmed");
-        }
-      });
-
-      item.nodeEl.classList.add("is-focused");
-
-      const c = item.node.company;
-      const s = item.node.sector;
-      const pop = document.createElement("div");
-      pop.className = "peak-popdown";
-      pop.innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-white/10">
-          <div>
-            <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-orange-400 mono">
-              ${s.name} · PEAK #${item.node.rankInSector}
-            </div>
-            <div class="text-xs font-bold text-slate-300 mono mt-0.5">${c.ticker} · ${item.node.region.sharePct}% Sector Base</div>
-          </div>
-          <button type="button" class="glass-btn px-2 py-0.5 text-[10px] font-bold mono" data-close-pop>✕</button>
-        </div>
-        <div class="pop-grid">
-          <div class="pop-cell">
-            <div class="text-[9px] uppercase text-slate-400">Market Cap</div>
-            <div class="text-xs font-extrabold text-orange-400 mono">₹${c.mcapCr.toFixed(2)}L Cr</div>
-          </div>
-          <div class="pop-cell">
-            <div class="text-[9px] uppercase text-slate-400">Valuation P/E</div>
-            <div class="text-xs font-extrabold text-white mono">${c.pe}</div>
-          </div>
-          <div class="pop-cell">
-            <div class="text-[9px] uppercase text-slate-400">Revenue YoY</div>
-            <div class="text-[11px] font-bold text-slate-100 mono">${c.rev}</div>
-          </div>
-          <div class="pop-cell">
-            <div class="text-[9px] uppercase text-slate-400">PAT YoY</div>
-            <div class="text-[11px] font-bold text-teal-300 mono">${c.pat}</div>
-          </div>
-        </div>
-        <div class="mt-2 flex items-center justify-between text-[10px] mono text-slate-300 bg-white/[0.03] px-2.5 py-1.5 rounded-md border border-white/10">
-          <span>Return on Equity (ROE)</span>
-          <strong class="text-orange-300">${c.roe}</strong>
-        </div>
-        <p class="text-[11px] text-slate-300 leading-relaxed mt-2">${c.thesis}</p>
-        <div class="mt-2.5 flex items-center gap-2">
-          <button type="button" class="glass-btn active flex-1 py-1.5 px-2.5 text-[10px] font-bold uppercase tracking-wider" data-open-sec>
-            Explore ${s.name} →
-          </button>
-          <button type="button" class="glass-btn py-1.5 px-2.5 text-[10px] font-bold uppercase tracking-wider mono" data-reset-pop>
-            Zoom Out
-          </button>
-        </div>
-      `;
-
-      pop.addEventListener("click", ev => ev.stopPropagation());
-      pop.querySelector("[data-close-pop]").addEventListener("click", unfocusCompany);
-      pop.querySelector("[data-reset-pop]").addEventListener("click", () => {
-        unfocusCompany();
-        camGoalTarget.copy(DEFAULT_TARGET);
-        goalRadius = 24.5;
-      });
-      pop.querySelector("[data-open-sec]").addEventListener("click", () => {
-        unfocusCompany();
-        openSectorModal(item.node.region);
-      });
-
-      item.nodeEl.appendChild(pop);
-      item.popdownEl = pop;
-    }
-
-    focusVeilEl.addEventListener("click", unfocusCompany);
+    regions.forEach(reg => {
+      const centerH = evaluateTerrain(reg.cx, reg.cz).y;
+      const el = document.createElement("div");
+      el.className = "sector-tag";
+      el.innerHTML = `<span class="sector-dot" style="background:${reg.sector.hex}; box-shadow:0 0 8px ${reg.sector.hex};"></span><span class="sector-tag-name">${reg.sector.name}</span>`;
+      labelsLayerEl.appendChild(el);
+      const item = { reg, anchor: new THREE.Vector3(reg.cx, centerH + 0.55, reg.cz), el };
+      el.addEventListener("click", (ev) => { ev.stopPropagation(); activateSectorSpotlight(reg); });
+      sectorUIItems.push(item);
+    });
 
     peakNodes.forEach(p => {
       const summitY = evaluateTerrain(p.x, p.z).y;
-      const stemH = 0.82;
+      const stemH = p.rankInSector === 1 ? 0.78 : p.rankInSector <= 5 ? 0.58 : 0.42;
+      const stemLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(p.x, summitY, p.z), new THREE.Vector3(p.x, summitY + stemH, p.z)]),
+        new THREE.LineBasicMaterial({ color: p.rankInSector === 1 ? 0xfb923c : 0x5eead4, transparent: true, opacity: 0.9 })
+      );
+      stemLine.visible = false;
+      rootGroup.add(stemLine);
 
-      // Glowing summit sprite
-      const spriteMat = new THREE.SpriteMaterial({
-        map: glowTex,
-        color: p.rankInSector === 1 ? 0xfb923c : 0x2dd4bf,
-        transparent: true,
-        opacity: p.rankInSector === 1 ? 0.9 : 0.65,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      });
-      const sprite = new THREE.Sprite(spriteMat);
-      sprite.position.set(p.x, summitY + 0.04, p.z);
-      sprite.scale.set(p.rankInSector === 1 ? 0.72 : 0.48, p.rankInSector === 1 ? 0.72 : 0.48, 1);
-      rootGroup.add(sprite);
-
-      // Vertical standing line
-      rootGroup.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(p.x, summitY, p.z),
-          new THREE.Vector3(p.x, summitY + stemH, p.z)
-        ]),
-        new THREE.LineBasicMaterial({
-          color: p.rankInSector === 1 ? 0xfdba74 : 0x5eead4,
-          transparent: true,
-          opacity: 0.9
-        })
-      ));
-
-      // Raycast hit cylinder
       const hitMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.18, 0.5, Math.max(0.8, summitY * 0.5), 8),
+        new THREE.CylinderGeometry(0.14, 0.36, Math.max(0.65, summitY * 0.48), 8),
         new THREE.MeshBasicMaterial({ visible: false })
       );
-      hitMesh.position.set(p.x, summitY * 0.75, p.z);
+      hitMesh.position.set(p.x, summitY * 0.72, p.z);
       rootGroup.add(hitMesh);
       peakHitMeshes.push(hitMesh);
 
       const nodeEl = document.createElement("div");
       nodeEl.className = "peak-node";
-
       const pillEl = document.createElement("div");
       pillEl.className = "peak-pill";
-      pillEl.innerHTML = `
-        <span class="peak-pill-name">${p.company.name}</span>
-        <span class="peak-pill-mcap mono">₹${p.company.mcapCr.toFixed(1)}L Cr</span>
-      `;
+      pillEl.innerHTML = `<span class="peak-pill-name">${p.company.name}</span><span class="peak-pill-mcap mono">₹${p.company.mcapCr.toFixed(2)}L Cr</span>`;
       nodeEl.appendChild(pillEl);
       labelsLayerEl.appendChild(nodeEl);
 
       const item = {
         node: p,
         summitPos: new THREE.Vector3(p.x, summitY, p.z),
-        labelAnchor: new THREE.Vector3(p.x, summitY + stemH + 0.05, p.z),
-        nodeEl,
-        pillEl,
-        popdownEl: null
+        labelAnchor: new THREE.Vector3(p.x, summitY + stemH + 0.04, p.z),
+        stemLine, hitMesh, nodeEl, pillEl, popdownEl: null
       };
       hitMesh.userData = { item };
-
       pillEl.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        if (focusedItem === item) unfocusCompany();
-        else focusCompany(item);
+        if (focusedCompanyItem === item) unfocusCompanyCard();
+        else focusCompanyCard(item);
       });
-
       peakUIItems.push(item);
     });
 
-    // =========================================================================
-    // 4. LEFT-CLICK ROTATION + RUBBER-BAND TENSION SCROLL TO FRONTIER PAGE
-    // =========================================================================
-    let isLeftDragging = false;
-    let dragged = false;
-    let lastX = 0, lastY = 0;
-    let showLabels = true;
+    function refreshTerrainSpotlightShading() {
+      const hasSpot = Boolean(spotlightRegion);
+      const spotIdx = hasSpot ? spotlightRegion.index : -1;
 
-    // Rubber-band scroll transition state
-    let activePage = "landing"; // "landing" | "frontier"
-    let scrollTension = 0; // 0 to 100
-    let tensionDecayTimer = null;
+      for (let i = 0; i < vertCount; i++) {
+        const r = baseColors[i * 3], g = baseColors[i * 3 + 1], b = baseColors[i * 3 + 2];
+        if (!hasSpot) {
+          dynamicColors[i * 3] = r; dynamicColors[i * 3 + 1] = g; dynamicColors[i * 3 + 2] = b;
+        } else if (vertexRegionIdx[i] === spotIdx) {
+          const lift = 1.15 + vertexPeakBoost[i] * 0.18;
+          dynamicColors[i * 3] = Math.min(1, r * lift);
+          dynamicColors[i * 3 + 1] = Math.min(1, g * lift);
+          dynamicColors[i * 3 + 2] = Math.min(1, b * lift);
+        } else {
+          dynamicColors[i * 3] = r * 0.14;
+          dynamicColors[i * 3 + 1] = g * 0.14;
+          dynamicColors[i * 3 + 2] = b * 0.14;
+        }
+      }
+      surfColorAttr.needsUpdate = true;
 
+      sectorBorderLines.forEach(({ reg, mat }) => {
+        if (!hasSpot) mat.opacity = 0.45;
+        else if (reg === spotlightRegion) mat.opacity = 0.92;
+        else mat.opacity = 0.07;
+      });
+
+      if (hasSpot) {
+        const rSpan = Math.max(spotlightRegion.w, spotlightRegion.d) * 0.62;
+        const baseH = evaluateTerrain(spotlightRegion.cx, spotlightRegion.cz).y;
+        spotlightGroup.visible = true;
+        spotlightCone.position.set(spotlightRegion.cx, baseH + 8.5, spotlightRegion.cz);
+        spotlightCone.scale.set(rSpan * 1.35, 8.8, rSpan * 1.35);
+        coneMat.color.copy(spotlightRegion.colorObj).lerp(new THREE.Color(0xffffff), 0.35);
+
+        spotlightPool.position.set(spotlightRegion.cx, baseH + 0.08, spotlightRegion.cz);
+        spotlightPool.scale.set(rSpan * 1.15, rSpan * 1.15, 1);
+        poolMat.color.copy(spotlightRegion.colorObj).lerp(new THREE.Color(0xffffff), 0.4);
+      } else {
+        spotlightGroup.visible = false;
+      }
+    }
+
+    const btnClearSpotlight = document.getElementById("btn-clear-spotlight");
+    const telKickerEl = document.getElementById("tel-kicker");
+    const telTitleEl = document.getElementById("tel-title");
+    const telSubEl = document.getElementById("tel-sub");
+    const companyVeilEl = document.getElementById("company-focus-veil");
+
+    function unfocusCompanyCard() {
+      focusedCompanyItem = null;
+      companyVeilEl.classList.remove("active");
+      peakUIItems.forEach(it => {
+        it.nodeEl.classList.remove("is-focused", "dimmed");
+        if (it.popdownEl) { it.popdownEl.remove(); it.popdownEl = null; }
+      });
+    }
+
+    function focusCompanyCard(item) {
+      unfocusCompanyCard();
+      focusedCompanyItem = item;
+      companyVeilEl.classList.add("active");
+      camGoalTarget.copy(item.summitPos).add(new THREE.Vector3(0, 0.35, 0));
+      goalRadius = Math.min(goalRadius, 7.6);
+
+      peakUIItems.forEach(it => { if (it !== item) it.nodeEl.classList.add("dimmed"); });
+      item.nodeEl.classList.add("is-focused");
+
+      const c = item.node.company, s = item.node.sector;
+      const pop = document.createElement("div");
+      pop.className = "peak-popdown";
+      pop.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-white/10">
+          <div>
+            <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-orange-400 mono">${s.name} · RANK #${item.node.rankInSector} OF 15</div>
+            <div class="text-xs font-bold text-slate-300 mono mt-0.5">${c.ticker} · ${item.node.region.sharePct}% Sector Base</div>
+          </div>
+          <button type="button" class="glass-btn px-2 py-0.5 text-[10px] font-bold mono" data-close-pop>✕</button>
+        </div>
+        <div class="pop-grid">
+          <div class="pop-cell"><div class="text-[9px] uppercase text-slate-400">Market Cap</div><div class="text-xs font-extrabold text-orange-400 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
+          <div class="pop-cell"><div class="text-[9px] uppercase text-slate-400">Valuation P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
+          <div class="pop-cell"><div class="text-[9px] uppercase text-slate-400">Revenue YoY</div><div class="text-[11px] font-bold text-slate-100 mono">${c.rev}</div></div>
+          <div class="pop-cell"><div class="text-[9px] uppercase text-slate-400">PAT YoY</div><div class="text-[11px] font-bold text-teal-300 mono">${c.pat}</div></div>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-[10px] mono text-slate-300 bg-white/[0.03] px-2.5 py-1.5 rounded-md border border-white/10">
+          <span>Return on Equity (ROE)</span><strong class="text-orange-300">${c.roe}</strong>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-relaxed mt-2">${c.thesis}</p>
+      `;
+      pop.addEventListener("click", ev => ev.stopPropagation());
+      pop.querySelector("[data-close-pop]").addEventListener("click", unfocusCompanyCard);
+      item.nodeEl.appendChild(pop);
+      item.popdownEl = pop;
+    }
+
+    companyVeilEl.addEventListener("click", unfocusCompanyCard);
+
+    function activateSectorSpotlight(reg) {
+      unfocusCompanyCard();
+      spotlightRegion = reg;
+      refreshTerrainSpotlightShading();
+      const centerH = evaluateTerrain(reg.cx, reg.cz).y;
+      camGoalTarget.set(reg.cx, centerH * 0.75 + 0.6, reg.cz);
+      goalRadius = 11.2;
+
+      btnClearSpotlight.classList.remove("hidden");
+      telKickerEl.textContent = `SECTOR SPOTLIGHT · ${reg.sector.num}`;
+      telTitleEl.textContent = `${reg.sector.name} (₹${reg.sector.mcapCr.toFixed(1)}L Cr)`;
+      telSubEl.textContent = `15 company peaks active · Scroll in to reveal all 15 · Click peak for card`;
+    }
+
+    function clearSectorSpotlight() {
+      unfocusCompanyCard();
+      spotlightRegion = null;
+      refreshTerrainSpotlightShading();
+      camGoalTarget.copy(DEFAULT_TARGET);
+      goalRadius = 24.5;
+
+      btnClearSpotlight.classList.add("hidden");
+      telKickerEl.textContent = "OVERVIEW · CORE SECTORS";
+      telTitleEl.textContent = "Click Any Sector to Spotlight Its 15 Peaks";
+      telSubEl.textContent = "Left-click drag to orbit · Scroll in to reveal more peaks";
+    }
+
+    btnClearSpotlight.addEventListener("click", clearSectorSpotlight);
+
+    let isLeftDragging = false, dragged = false, lastX = 0, lastY = 0;
+    let activePage = "landing", scrollTension = 0, tensionDecayTimer = null;
     const landingEl = document.getElementById("page-landing");
     const frontierEl = document.getElementById("page-frontier");
     const tensionFillEl = document.getElementById("tension-fill");
@@ -1240,15 +759,14 @@
 
     function transitionToFrontier() {
       if (activePage === "frontier") return;
-      unfocusCompany();
+      unfocusCompanyCard();
       activePage = "frontier";
       scrollTension = 0;
       tensionFillEl.style.width = "0%";
-
-      landingEl.style.transition = "transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
-      frontierEl.style.transition = "transform 0.68s cubic-bezier(0.22, 1, 0.36, 1)";
-      landingEl.style.transform = "translateY(-28%) scale(0.96)";
-      landingEl.style.opacity = "0.25";
+      landingEl.style.transition = "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease";
+      frontierEl.style.transition = "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)";
+      landingEl.style.transform = "translateY(-26%) scale(0.96)";
+      landingEl.style.opacity = "0.24";
       frontierEl.style.transform = "translateY(0%)";
       frontierEl.scrollTop = 0;
     }
@@ -1259,9 +777,8 @@
       scrollTension = 0;
       tensionFillEl.style.width = "0%";
       tensionLabelEl.textContent = "Zoom Out & Keep Scrolling Down for India's Global Edge ↓";
-
-      landingEl.style.transition = "transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
-      frontierEl.style.transition = "transform 0.68s cubic-bezier(0.22, 1, 0.36, 1)";
+      landingEl.style.transition = "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease";
+      frontierEl.style.transition = "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)";
       landingEl.style.transform = "translateY(0%) scale(1)";
       landingEl.style.opacity = "1";
       frontierEl.style.transform = "translateY(100%)";
@@ -1270,25 +787,17 @@
     function applyRubberBandResistance(deltaY) {
       clearTimeout(tensionDecayTimer);
       scrollTension = Math.min(100, scrollTension + deltaY * 0.22);
-      const pullPx = Math.pow(scrollTension / 100, 0.78) * 68; // Elastic stretch resistance
-
+      const pullPx = Math.pow(scrollTension / 100, 0.78) * 66;
       landingEl.style.transition = "none";
       frontierEl.style.transition = "none";
       landingEl.style.transform = `translateY(-${pullPx.toFixed(1)}px)`;
       frontierEl.style.transform = `translateY(calc(100% - ${pullPx.toFixed(1)}px))`;
-
       tensionFillEl.style.width = `${scrollTension.toFixed(0)}%`;
-      tensionLabelEl.textContent =
-        scrollTension < 85
-          ? `Keep Scrolling Down (${Math.round(scrollTension)}% Tension) ↓`
-          : "Release / Scroll to Snap Into India's Frontier ↓";
+      tensionLabelEl.textContent = scrollTension < 85
+        ? `Keep Scrolling Down (${Math.round(scrollTension)}% Tension) ↓`
+        : "Release / Scroll to Snap Into India's Frontier ↓";
 
-      if (scrollTension >= 100) {
-        transitionToFrontier();
-        return;
-      }
-
-      // Snap back like a rubber band if user stops scrolling before threshold
+      if (scrollTension >= 100) { transitionToFrontier(); return; }
       tensionDecayTimer = setTimeout(() => {
         if (activePage === "landing" && scrollTension > 0) {
           scrollTension = 0;
@@ -1307,19 +816,20 @@
     const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.0);
     const planePt = new THREE.Vector3();
 
-    const telTitleEl = document.getElementById("tel-title");
-    const telSubEl = document.getElementById("tel-sub");
-    const sectorModalEl = document.getElementById("sector-modal");
-
     function pickScene(clientX, clientY) {
       const rect = renderer.domElement.getBoundingClientRect();
       ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
 
-      const pHits = raycaster.intersectObjects(peakHitMeshes, false);
-      if (pHits.length > 0 && pHits[0].object.userData?.item) {
-        return { kind: "company", item: pHits[0].object.userData.item };
+      if (spotlightRegion) {
+        const activeMeshes = peakUIItems
+          .filter(it => it.node.region === spotlightRegion && it.nodeEl.style.display !== "none")
+          .map(it => it.hitMesh);
+        const pHits = raycaster.intersectObjects(activeMeshes, false);
+        if (pHits.length > 0 && pHits[0].object.userData?.item) {
+          return { kind: "company", item: pHits[0].object.userData.item };
+        }
       }
       if (raycaster.ray.intersectPlane(groundPlane, planePt)) {
         if (Math.abs(planePt.x) <= BASE_HALF && Math.abs(planePt.z) <= BASE_HALF) {
@@ -1329,68 +839,33 @@
       return { kind: "none" };
     }
 
-    function openSectorModal(region) {
-      const s = region.sector;
-      document.getElementById("sm-kicker").textContent = `SECTOR ${s.num} · ${region.sharePct}% SQUARE BASE`;
-      document.getElementById("sm-title").textContent = s.name;
-      document.getElementById("sm-sub").textContent = `Total Sector Market Cap: ₹${s.mcapCr.toFixed(1)} Lakh Cr · Top 5 Companies`;
-      const top5 = [...s.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 5);
-      document.getElementById("sm-companies").innerHTML = top5.map((co, idx) => `
-        <div class="glass-hud p-4 flex flex-col justify-between gap-2.5">
-          <div>
-            <div class="flex items-center justify-between text-[11px] mono">
-              <span class="text-orange-400 font-bold">PEAK #${idx + 1} · ${co.ticker}</span>
-              <span class="text-white font-bold">₹${co.mcapCr.toFixed(1)}L Cr</span>
-            </div>
-            <div class="text-base font-extrabold text-white mt-1">${co.name}</div>
-            <p class="text-xs text-slate-300 mt-1">${co.thesis}</p>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-[11px] mono">
-            <div><span class="text-slate-400">P/E:</span> <strong class="text-white">${co.pe}</strong></div>
-            <div><span class="text-slate-400">ROE:</span> <strong class="text-teal-300">${co.roe}</strong></div>
-            <div><span class="text-slate-400">Rev:</span> <span class="text-slate-200">${co.rev}</span></div>
-            <div><span class="text-slate-400">PAT:</span> <span class="text-orange-300">${co.pat}</span></div>
-          </div>
-        </div>
-      `).join("");
-      sectorModalEl.classList.add("open");
-    }
-
     renderer.domElement.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      isLeftDragging = true;
-      dragged = false;
-      lastX = e.clientX;
-      lastY = e.clientY;
+      isLeftDragging = true; dragged = false; lastX = e.clientX; lastY = e.clientY;
       stageEl.classList.add("grabbing");
     });
 
     window.addEventListener("pointermove", (e) => {
       if (activePage !== "landing") return;
       if (isLeftDragging) {
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
         if (Math.hypot(dx, dy) > 4) dragged = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        lastX = e.clientX; lastY = e.clientY;
         goalTheta -= dx * 0.0075;
         goalPhi = Math.min(MAX_PHI, Math.max(MIN_PHI, goalPhi - dy * 0.0065));
         return;
       }
-
       const hit = pickScene(e.clientX, e.clientY);
       if (hit.kind === "company") {
-        hoveredItem = hit.item;
-        telTitleEl.textContent = `${hit.item.node.company.name} · Peak #${hit.item.node.rankInSector}`;
-        telSubEl.textContent = `${hit.item.node.sector.name} · ₹${hit.item.node.company.mcapCr.toFixed(1)}L Cr · Click to inspect`;
+        hoveredCompanyItem = hit.item;
+        telTitleEl.textContent = `${hit.item.node.company.name} (#${hit.item.node.rankInSector})`;
+        telSubEl.textContent = `${hit.item.node.sector.name} · M-Cap ₹${hit.item.node.company.mcapCr.toFixed(2)}L Cr · Click to inspect`;
       } else if (hit.kind === "sector") {
-        hoveredItem = null;
+        hoveredCompanyItem = null;
         telTitleEl.textContent = `${hit.region.sector.num}. ${hit.region.sector.name}`;
-        telSubEl.textContent = `₹${hit.region.sector.mcapCr.toFixed(1)}L Cr (${hit.region.sharePct}% base) · Click to view sector`;
+        telSubEl.textContent = `₹${hit.region.sector.mcapCr.toFixed(1)}L Cr (${hit.region.sharePct}% base) · Click to spotlight 15 peaks`;
       } else {
-        hoveredItem = null;
-        telTitleEl.textContent = "24-Sector Gradient Terrain";
-        telSubEl.textContent = "Left-click drag to orbit · Scroll to zoom · Click namecard for intel";
+        hoveredCompanyItem = null;
       }
     });
 
@@ -1400,42 +875,30 @@
       stageEl.classList.remove("grabbing");
       if (!dragged && activePage === "landing" && (e.pointerType !== "mouse" || e.button === 0)) {
         const hit = pickScene(e.clientX, e.clientY);
-        if (hit.kind === "company") focusCompany(hit.item);
-        else if (hit.kind === "sector" && !focusedItem) openSectorModal(hit.region);
+        if (hit.kind === "company") focusCompanyCard(hit.item);
+        else if (hit.kind === "sector") {
+          if (focusedCompanyItem) unfocusCompanyCard();
+          else activateSectorSpotlight(hit.region);
+        } else if (spotlightRegion) {
+          clearSectorSpotlight();
+        }
       }
     });
 
     renderer.domElement.addEventListener("wheel", (e) => {
       e.preventDefault();
       if (activePage !== "landing") return;
-
-      // Zoom in (deltaY < 0) or zoom out (deltaY > 0)
-      if (e.deltaY > 0 && goalRadius >= MAX_RADIUS - 0.15 && !focusedItem) {
-        // Hit zoom-out limit: engage rubber-band tension scroll into Section 2!
-        applyRubberBandResistance(e.deltaY);
-      } else {
-        goalRadius = Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, goalRadius + e.deltaY * 0.015));
-      }
+      if (e.deltaY > 0 && goalRadius >= MAX_RADIUS - 0.15 && !focusedCompanyItem) applyRubberBandResistance(e.deltaY);
+      else goalRadius = Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, goalRadius + e.deltaY * 0.015));
     }, { passive: false });
 
-    // Upward scroll at top of Frontier page snaps smoothly back to 3D Topo
     frontierEl.addEventListener("wheel", (e) => {
-      if (frontierEl.scrollTop <= 2 && e.deltaY < -28) {
-        transitionToLanding();
-      }
+      if (frontierEl.scrollTop <= 2 && e.deltaY < -28) transitionToLanding();
     }, { passive: true });
 
     document.getElementById("btn-jump-frontier").addEventListener("click", transitionToFrontier);
     document.getElementById("btn-return-topo").addEventListener("click", transitionToLanding);
-    document.getElementById("btn-close-sector-modal").addEventListener("click", () => sectorModalEl.classList.remove("open"));
-
-    document.getElementById("btn-reset-cam").addEventListener("click", () => {
-      unfocusCompany();
-      camGoalTarget.copy(DEFAULT_TARGET);
-      goalTheta = 0.68;
-      goalPhi = 1.02;
-      goalRadius = 24.5;
-    });
+    document.getElementById("btn-reset-cam").addEventListener("click", () => { clearSectorSpotlight(); goalTheta = 0.68; goalPhi = 1.02; });
 
     const btnLabels = document.getElementById("btn-toggle-labels");
     btnLabels.addEventListener("click", () => {
@@ -1444,103 +907,29 @@
       btnLabels.classList.toggle("active", showLabels);
     });
 
-    // =========================================================================
-    // 5. POPULATE SECTION 2: GLOBAL #1 METRICS, BUILDS & DEEP TECH STARTUPS
-    // =========================================================================
-    const LEADERSHIP_METRICS = [
-      { rank: "#1", metric: "Real-Time Digital Payments (UPI)", stat: "49% of Global Volume", detail: "Over 16+ billion monthly instant transactions powered by open public digital rails (UPI + Aadhaar + Account Aggregator)." },
-      { rank: "#1", metric: "Global Capability Centres (GCCs)", stat: "1,700+ Enterprise Hubs", detail: "World's largest concentration of global AI, semiconductor design, and enterprise R&D engineering centers." },
-      { rank: "#1", metric: "Global Milk, Pulses & Spices Output", stat: "25%+ World Share", detail: "World's largest dairy and pulses producer with rapidly scaling cold-chain and food-processing exports." },
-      { rank: "#1", metric: "Two-Wheeler & Tractor Manufacturing", stat: "21M+ Units / Year", detail: "Largest global hub for two-wheelers, three-wheelers, and agricultural tractors with fast EV penetration." },
-      { rank: "#2", metric: "Mobile Phone & Electronics Assembly", stat: "$115B+ Production", detail: "Second-largest mobile handset manufacturer globally, expanding into PCBs, displays, and OSAT packaging." },
-      { rank: "#3", metric: "Solar Power Generation & Tech Startups", stat: "100+ GW Solar · 115+ Unicorns", detail: "Third-largest solar energy producer and third-largest startup ecosystem worldwide." }
-    ];
-
     document.getElementById("leadership-list").innerHTML = LEADERSHIP_METRICS.map(m => `
       <div class="leadership-ribbon">
-        <div class="rank-halo">
-          <span class="text-lg font-extrabold text-teal-300 mono">${m.rank}</span>
-          <span class="text-[8px] uppercase tracking-widest text-slate-400 mono">WORLD</span>
-        </div>
-        <div>
-          <div class="text-base sm:text-lg font-extrabold text-white">${m.metric}</div>
-          <div class="text-xs font-bold text-orange-400 mono mt-0.5">${m.stat}</div>
-        </div>
+        <div class="rank-halo"><span class="text-lg font-extrabold text-teal-300 mono">${m.rank}</span><span class="text-[8px] uppercase tracking-widest text-slate-400 mono">WORLD</span></div>
+        <div><div class="text-base sm:text-lg font-extrabold text-white">${m.metric}</div><div class="text-xs font-bold text-orange-400 mono mt-0.5">${m.stat}</div></div>
         <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${m.detail}</p>
         <div class="hidden md:block text-right mono text-xs text-teal-300">VERIFIED SCALE ↗</div>
       </div>
     `).join("");
 
-    const INDIA_DEVELOPING = [
-      {
-        id: "semicon-fabs",
-        tag: "SILICON & OSAT",
-        title: "Semiconductor Fabs & Chip Packaging",
-        horizon: "2026–2030 Rollout",
-        summary: "Building commercial 28nm–65nm fabrication plants in Dholera alongside high-volume OSAT/ATMP assembly and testing lines in Sanand, Morigaon, and Jewar.",
-        milestones: [
-          "Indigenous RISC-V & power-management silicon design under DLI",
-          "OSAT wire-bond, flip-chip, and automotive power module packaging",
-          "Ultra-pure specialty gases & substrate ecosystem localization"
-        ]
-      },
-      {
-        id: "sovereign-ai",
-        tag: "COMPUTE & AI",
-        title: "IndiaAI Sovereign Compute & Indic Models",
-        horizon: "34,000+ GPU Cluster",
-        summary: "Deploying national AI compute infrastructure, sovereign multimodal foundation models across 22 Indian languages, and domain-specific AI for healthcare, agri, and governance.",
-        milestones: [
-          "Subsidized GPU compute access for deep-tech researchers & startups",
-          "Bhashini voice-first multilingual AI stack for 1.4B citizens",
-          "AI-native semiconductor & drug-discovery co-pilots"
-        ]
-      },
-      {
-        id: "space-launch",
-        tag: "ORBITAL & DEFENCE",
-        title: "Private Orbital Launchers & Gaganyaan",
-        horizon: "Commercial Cadence",
-        summary: "Transitioning from state-led missions to commercial small-satellite launch vehicles, reusable boosters, indigenous cryogenic stages, and private Earth-observation constellations.",
-        milestones: [
-          "3D-printed single-piece semi-cryogenic rocket engines",
-          "High-resolution SAR & hyperspectral imaging satellite constellations",
-          "Human-rated orbital module & space-docking technology"
-        ]
-      },
-      {
-        id: "green-h2",
-        tag: "CLEAN ENERGY",
-        title: "Green Hydrogen, Electrolyzers & Grid BESS",
-        horizon: "5 MMT H2 Mission",
-        summary: "Scaling domestic alkaline and PEM electrolyzer gigafactories, utility-scale Battery Energy Storage Systems (BESS), and HVDC renewable transmission corridors.",
-        milestones: [
-          "GW-scale domestic electrolyzer manufacturing under SIGHT",
-          "Grid-scale LFP & sodium-ion battery storage tenders",
-          "Green ammonia export hubs at Paradip, Kandla & Tuticorin"
-        ]
-      }
-    ];
-
-    let activeDevId = INDIA_DEVELOPING[0].id;
+    let activeDevId = INDIA_DEVELOPING[0]?.id || "";
     function renderDevStage() {
+      if (!INDIA_DEVELOPING.length) return;
       const current = INDIA_DEVELOPING.find(d => d.id === activeDevId) || INDIA_DEVELOPING[0];
       document.getElementById("dev-rail").innerHTML = INDIA_DEVELOPING.map((d, i) => `
         <button type="button" class="dev-rail-btn ${d.id === current.id ? "active" : ""}" data-dev="${d.id}">
-          <div>
-            <div class="text-[10px] font-bold uppercase tracking-widest text-teal-300 mono">0${i + 1} · ${d.tag}</div>
-            <div class="text-sm font-extrabold text-white mt-0.5">${d.title}</div>
-          </div>
+          <div><div class="text-[10px] font-bold uppercase tracking-widest text-teal-300 mono">0${i + 1} · ${d.tag}</div><div class="text-sm font-extrabold text-white mt-0.5">${d.title}</div></div>
           <span class="text-xs text-orange-400 mono">→</span>
         </button>
       `).join("");
-
       document.getElementById("dev-detail").innerHTML = `
         <div>
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="px-2.5 py-1 rounded-md bg-orange-500/15 border border-orange-500/40 text-[10px] font-extrabold text-orange-300 mono">
-              ${current.tag}
-            </span>
+            <span class="px-2.5 py-1 rounded-md bg-orange-500/15 border border-orange-500/40 text-[10px] font-extrabold text-orange-300 mono">${current.tag}</span>
             <span class="text-xs font-bold text-teal-300 mono">${current.horizon}</span>
           </div>
           <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-3">${current.title}</h3>
@@ -1548,113 +937,83 @@
         </div>
         <div class="space-y-2.5 pt-4 border-t border-white/10">
           <div class="text-[10px] font-bold uppercase tracking-widest text-amber-400 mono">Key Engineering Milestones</div>
-          ${current.milestones.map(m => `
-            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200">
-              <span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>
-              <span>${m}</span>
-            </div>
-          `).join("")}
+          ${current.milestones.map(m => `<div class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span><span>${m}</span></div>`).join("")}
         </div>
       `;
-
-      document.querySelectorAll("[data-dev]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeDevId = btn.dataset.dev;
-          renderDevStage();
-        });
-      });
+      document.querySelectorAll("[data-dev]").forEach(btn => btn.addEventListener("click", () => { activeDevId = btn.dataset.dev; renderDevStage(); }));
     }
     renderDevStage();
-
-    const DEEP_TECH_STARTUPS = [
-      { name: "Skyroot Aerospace", domain: "Space", tech: "3D-Printed Cryogenic Orbital Launchers (Vikram-1)", hub: "Hyderabad" },
-      { name: "Agnikul Cosmos", domain: "Space", tech: "Mobile Launchpad & Single-Piece Semi-Cryo Rocket Engine", hub: "Chennai" },
-      { name: "Pixxel", domain: "Space", tech: "Hyperspectral Earth-Imaging Satellite Constellation", hub: "Bengaluru" },
-      { name: "Sarvam AI", domain: "AI & Silicon", tech: "Sovereign Indic Foundation Models & Voice AI Infrastructure", hub: "Bengaluru" },
-      { name: "Mindgrove Technologies", domain: "AI & Silicon", tech: "Indigenous High-Performance RISC-V SoCs", hub: "Chennai" },
-      { name: "ideaForge / NewSpace R&D", domain: "Autonomy", tech: "Swarm UAVs, High-Altitude Pseudo-Satellites & Edge Autonomy", hub: "Mumbai / Bengaluru" },
-      { name: "Log9 / Offgrid Energy", domain: "CleanTech", tech: "Rapid-Charging EV Cells & Zinc-Gel Grid Storage Batteries", hub: "Bengaluru" },
-      { name: "QpiAI", domain: "AI & Silicon", tech: "Full-Stack Quantum Computing & AI Enterprise Optimization", hub: "Bengaluru" }
-    ];
 
     let activeStartupDomain = "ALL";
     function renderStartups() {
       const domains = ["ALL", "Space", "AI & Silicon", "Autonomy", "CleanTech"];
-      document.getElementById("startup-filters").innerHTML = domains.map(d => `
-        <button type="button" class="glass-btn ${activeStartupDomain === d ? "active" : ""} px-3 py-1 text-[11px] font-bold mono" data-sdom="${d}">
-          ${d}
-        </button>
-      `).join("");
-
-      const list = activeStartupDomain === "ALL"
-        ? DEEP_TECH_STARTUPS
-        : DEEP_TECH_STARTUPS.filter(s => s.domain === activeStartupDomain);
-
+      document.getElementById("startup-filters").innerHTML = domains.map(d => `<button type="button" class="glass-btn ${activeStartupDomain === d ? "active" : ""} px-3 py-1 text-[11px] font-bold mono" data-sdom="${d}">${d}</button>`).join("");
+      const list = activeStartupDomain === "ALL" ? DEEP_TECH_STARTUPS : DEEP_TECH_STARTUPS.filter(s => s.domain === activeStartupDomain);
       document.getElementById("startup-stream").innerHTML = list.map(s => `
         <div class="startup-capsule">
           <div class="flex items-center gap-3.5">
-            <span class="px-3 py-1 rounded-full bg-teal-400/10 border border-teal-400/35 text-[10px] font-extrabold text-teal-300 mono">
-              ${s.domain.toUpperCase()}
-            </span>
-            <div>
-              <span class="text-sm sm:text-base font-extrabold text-white">${s.name}</span>
-              <span class="text-xs text-slate-400 mono ml-2">· ${s.hub}</span>
-            </div>
+            <span class="px-3 py-1 rounded-full bg-teal-400/10 border border-teal-400/35 text-[10px] font-extrabold text-teal-300 mono">${s.domain.toUpperCase()}</span>
+            <div><span class="text-sm sm:text-base font-extrabold text-white">${s.name}</span><span class="text-xs text-slate-400 mono ml-2">· ${s.hub}</span></div>
           </div>
           <div class="text-xs sm:text-sm text-slate-200 font-medium">${s.tech}</div>
         </div>
       `).join("");
-
-      document.querySelectorAll("[data-sdom]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeStartupDomain = btn.dataset.sdom;
-          renderStartups();
-        });
-      });
+      document.querySelectorAll("[data-sdom]").forEach(btn => btn.addEventListener("click", () => { activeStartupDomain = btn.dataset.sdom; renderStartups(); }));
     }
     renderStartups();
 
-    // =========================================================================
-    // 6. RENDER LOOP
-    // =========================================================================
     const proj = new THREE.Vector3();
+    function getMaxVisibleCompanyRankForZoom(camRadius) {
+      if (camRadius > 14.5) return 3;
+      if (camRadius > 11.5) return 6;
+      if (camRadius > 9.0) return 10;
+      return 15;
+    }
+
     function animate() {
       requestAnimationFrame(animate);
-
       theta += (goalTheta - theta) * 0.12;
       phi += (goalPhi - phi) * 0.12;
       radius += (goalRadius - radius) * 0.12;
       camTarget.lerp(camGoalTarget, 0.1);
 
       const safePhi = Math.min(MAX_PHI, Math.max(MIN_PHI, phi));
-      const sinP = Math.sin(safePhi);
-      const cosP = Math.cos(safePhi);
-
       camera.position.set(
-        camTarget.x + radius * sinP * Math.sin(theta),
-        Math.max(0.45, camTarget.y + radius * cosP),
-        camTarget.z + radius * sinP * Math.cos(theta)
+        camTarget.x + radius * Math.sin(safePhi) * Math.sin(theta),
+        Math.max(0.45, camTarget.y + radius * Math.cos(safePhi)),
+        camTarget.z + radius * Math.sin(safePhi) * Math.cos(theta)
       );
       camera.lookAt(camTarget);
 
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = window.innerWidth, h = window.innerHeight;
 
+      sectorUIItems.forEach(sItem => {
+        const isSpot = spotlightRegion === sItem.reg;
+        const hideWhenZoomedIntoSector = Boolean(spotlightRegion && (isSpot || radius < 14.0));
+        proj.copy(sItem.anchor).project(camera);
+        const vis = showLabels && proj.z <= 1 && !hideWhenZoomedIntoSector;
+        sItem.el.style.display = vis ? "flex" : "none";
+        if (vis) {
+          sItem.el.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
+          sItem.el.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
+          sItem.el.classList.toggle("dimmed", Boolean(spotlightRegion && !isSpot));
+        }
+      });
+
+      const rankCap = getMaxVisibleCompanyRankForZoom(radius);
       peakUIItems.forEach(item => {
-        const isFoc = focusedItem === item;
-        const isHov = hoveredItem === item;
+        const inActiveSector = Boolean(spotlightRegion && item.node.region === spotlightRegion);
+        const isFoc = focusedCompanyItem === item;
+        const isHov = hoveredCompanyItem === item;
+        item.stemLine.visible = inActiveSector && (isFoc || isHov || item.node.rankInSector <= rankCap);
+
+        if (!inActiveSector) { item.nodeEl.style.display = "none"; return; }
         proj.copy(item.labelAnchor).project(camera);
-        const sx = (proj.x * 0.5 + 0.5) * w;
-        const sy = (-proj.y * 0.5 + 0.5) * h;
-
-        const visible = showLabels && proj.z <= 1 && (
-          isFoc || isHov || radius < 16.5 || item.node.rankInSector === 1
-        );
-
-        item.nodeEl.style.display = visible ? "flex" : "none";
-        if (visible) {
-          item.nodeEl.style.left = `${sx.toFixed(1)}px`;
-          item.nodeEl.style.top = `${sy.toFixed(1)}px`;
+        const vis = showLabels && proj.z <= 1 && (isFoc || isHov || item.node.rankInSector <= rankCap);
+        item.nodeEl.style.display = vis ? "flex" : "none";
+        if (vis) {
+          item.nodeEl.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
+          item.nodeEl.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
         }
       });
 
