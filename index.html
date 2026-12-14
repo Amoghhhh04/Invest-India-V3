@@ -9,10 +9,9 @@
   <style>
     :root {
       --bg-alpine: #090b0e;
-      --surface-alpine: rgba(14, 18, 23, 0.82);
+      --surface-alpine: rgba(14, 18, 23, 0.84);
       --border-alpine: rgba(230, 184, 106, 0.22);
       --accent-gold: #e6b86a;
-      --accent-ridge: #d97736;
       --text-primary: #f5f3ef;
     }
 
@@ -88,7 +87,7 @@
       background: rgba(32, 38, 46, 0.95);
     }
 
-    /* Sector labels (hidden at default zoom, appear when zoomed in ~12%+) */
+    /* Sector labels (appear when zoomed in ~12%+) */
     .sector-tag {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -97,25 +96,25 @@
       gap: 6px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(13, 17, 21, 0.86);
+      background: rgba(13, 17, 21, 0.88);
       border: 1px solid rgba(230, 184, 106, 0.34);
       font-size: 11px;
       font-weight: 700;
       color: #f7f3eb;
       white-space: nowrap;
       pointer-events: auto;
-      cursor: pointer;
+      cursor: default;
       opacity: 0;
-      transition: opacity 0.24s ease, border-color 0.16s ease;
+      transition: opacity 0.22s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
-    .sector-tag:hover, .sector-tag.is-hovered {
-      border-color: rgba(251, 191, 36, 0.9);
+    .sector-tag.is-highlighted {
+      border-color: rgba(251, 191, 36, 0.95);
       color: #fde68a;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.24);
     }
-    .sector-tag.dimmed { opacity: 0.16 !important; }
     .sector-dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; background: #e6b86a; }
 
-    /* Floating company names: zero background box/tile, non-clickable, never dimmed */
+    /* Floating company names: no tile/box, non-clickable, hover-dwell gated */
     .peak-node {
       position: absolute;
       transform: translate(-50%, -100%);
@@ -123,11 +122,10 @@
       flex-direction: column;
       align-items: center;
       pointer-events: auto;
-      z-index: 16;
+      z-index: 20;
     }
-    .peak-node.is-revealed {
+    .peak-node.is-highlighted {
       z-index: 42;
-      opacity: 1 !important;
     }
 
     .peak-floating-text {
@@ -145,10 +143,11 @@
       cursor: default;
       user-select: none;
       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.96), 0 0 2px rgba(0, 0, 0, 0.95);
-      transition: color 0.14s ease;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
     }
-    .peak-floating-text:hover {
+    .peak-node.is-highlighted .peak-floating-text {
       color: #fde047;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 1), 0 0 10px rgba(250, 204, 21, 0.45);
     }
     .peak-floating-mcap {
       color: #e6b86a;
@@ -162,10 +161,9 @@
       padding: 11px 12px;
       border-radius: 12px;
       background: rgba(11, 14, 18, 0.96);
-      border: 1px solid rgba(230, 184, 106, 0.55);
+      border: 1px solid rgba(230, 184, 106, 0.6);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.82);
       pointer-events: none;
-      opacity: 1 !important;
     }
     .pop-grid {
       display: grid;
@@ -179,18 +177,6 @@
       background: rgba(230, 184, 106, 0.05);
       border: 1px solid rgba(230, 184, 106, 0.14);
     }
-
-    /* Background dim veil: below active sector peaks (z-index 42) */
-    #bg-dim-veil {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 7, 10, 0.56);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      z-index: 14;
-    }
-    #bg-dim-veil.active { opacity: 1; }
 
     .leadership-ribbon {
       display: grid;
@@ -247,7 +233,6 @@
 </head>
 <body>
   <canvas id="warp-grid-canvas"></canvas>
-  <div id="bg-dim-veil"></div>
 
   <!-- LANDING: NATURAL ALPINE SECTOR TERRAIN -->
   <section id="page-landing" class="page-layer">
@@ -261,10 +246,10 @@
             OVERVIEW · 24 SECTORS
           </div>
           <div id="tel-title" class="text-sm sm:text-base font-extrabold text-white mt-0.5">
-            Hover Any Sector to Reveal Company Peaks
+            Hover 1s+ on Any Sector or Peak
           </div>
           <div id="tel-sub" class="text-xs text-amber-100/75 mt-0.5">
-            Drag to orbit · Zoom in ~12% for sector labels · Scroll slightly for 45° angle
+            Drag to orbit · Scroll to zoom · Scroll down at outer edge for India's Global Edge
           </div>
         </div>
 
@@ -283,7 +268,7 @@
 
       <div class="flex flex-col items-center gap-1.5 hud-interactive">
         <div id="tension-label" class="text-[11px] font-semibold text-amber-100/80 mono">
-          Scroll Down Slightly for 45° View · Keep Scrolling for India's Global Edge ↓
+          Zoom Out &amp; Keep Scrolling Down for India's Global Edge ↓
         </div>
         <div class="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden">
           <div id="tension-fill" class="h-full w-0 bg-gradient-to-r from-amber-400 to-red-500 transition-all duration-75"></div>
@@ -341,7 +326,7 @@
   <script src="./data.js"></script>
   <script>
     // =========================================================================
-    // 1. CURSOR-LAGGED WARPING BACKGROUND GRID (TYPED ARRAY BUFFERED)
+    // 1. CURSOR-LAGGED WARPING BACKGROUND GRID
     // =========================================================================
     (function initWarpingGrid() {
       const canvas = document.getElementById("warp-grid-canvas");
@@ -454,7 +439,7 @@
     })();
 
     // =========================================================================
-    // 2. NATURAL VORONOI/RIDGE SEGMENTATION & MOUNTAIN ELEVATION PALETTE
+    // 2. NATURAL VORONOI/RIDGE SEGMENTATION & MOUNTAIN PALETTE
     // =========================================================================
     const DATA = window.INVEST_INDIA_DATA || {};
     const SECTOR_SEEDS = DATA.sectorSeeds || [];
@@ -473,7 +458,6 @@
     const BASE_HALF = BASE_SIZE * 0.5;
     const totalSectorMcap = SECTORS.reduce((acc, s) => acc + s.mcapCr, 0) || 1;
 
-    // Distribute 24 natural Voronoi basin centers across the 16x16 terrain with organic jitter
     const sectorBasins = SECTORS.map((sector, index) => {
       const cols = 6, rows = 4;
       const col = index % cols;
@@ -502,7 +486,6 @@
       return { wx, wz };
     }
 
-    // Returns nearest and second-nearest Voronoi basin under warped domain so boundaries are natural curves
     function findNearestBasins(x, z) {
       const { wx, wz } = warpDomain(x, z);
       let firstIdx = 0, secondIdx = 0;
@@ -530,14 +513,13 @@
     const maxPeakMcap = Math.max(1, ...SECTORS.flatMap(s => s.companies.map(c => c.mcapCr)));
     const peakNodes = [];
 
-    // Radial phyllotaxis/organic offsets around each sector's Voronoi center
     sectorBasins.forEach(basin => {
       const top15 = [...basin.sector.companies].sort((a, b) => b.mcapCr - a.mcapCr).slice(0, 15);
       top15.forEach((co, idx) => {
         let px = basin.cx, pz = basin.cz;
         if (idx > 0) {
           const ring = idx <= 6 ? 1 : 2;
-          const angle = idx * 2.3999632; // golden angle for natural non-grid distribution
+          const angle = idx * 2.3999632;
           const rad = (ring === 1 ? 0.65 + (idx % 3) * 0.18 : 1.25 + (idx % 3) * 0.2);
           px = basin.cx + Math.cos(angle) * rad;
           pz = basin.cz + Math.sin(angle) * rad;
@@ -560,12 +542,11 @@
       });
     });
 
-    // Natural alpine terrain palette
-    const COL_VALLEY = new THREE.Color(0x4a693d); // Mossy valley floor
-    const COL_SLOPE  = new THREE.Color(0x8d7252); // Warm earth & ochre slope
-    const COL_ROCK   = new THREE.Color(0x6f6c66); // Alpine granite ridge
-    const COL_SNOW   = new THREE.Color(0xeaf0f6); // Snow-dusted high peaks
-    const COL_SEAM   = new THREE.Color(0xdc2626); // Short red seam along sector ridge divides
+    const COL_VALLEY = new THREE.Color(0x4a693d);
+    const COL_SLOPE  = new THREE.Color(0x8d7252);
+    const COL_ROCK   = new THREE.Color(0x6f6c66);
+    const COL_SNOW   = new THREE.Color(0xeaf0f6);
+    const COL_SEAM   = new THREE.Color(0xdc2626);
     const scratchColor = new THREE.Color();
 
     function applyMountainPalette(elevation, outColor) {
@@ -598,7 +579,6 @@
       const c = outColor || scratchColor;
       applyMountainPalette(y, c);
 
-      // Short red gradient along natural Voronoi sector boundaries
       const seamBand = 0.14;
       if (boundaryGap < seamBand) {
         const t = 1 - boundaryGap / seamBand;
@@ -609,7 +589,7 @@
     }
 
     // =========================================================================
-    // 3. THREE.JS SCENE (20° ISO ARRIVAL -> 45° SCROLL SHIFT, HOVER-DRIVEN)
+    // 3. THREE.JS SCENE (DEFAULT 0.70 SCALE -> LANDED 0.805 SCALE, NO DIMMING)
     // =========================================================================
     const stageEl = document.getElementById("topo-stage");
     const labelsLayerEl = document.getElementById("labels-layer");
@@ -621,24 +601,18 @@
     let camTarget = DEFAULT_TARGET.clone();
     let camGoalTarget = DEFAULT_TARGET.clone();
 
-    // ~20° isometric elevation angle above horizontal -> phi ≈ 1.22 rad
-    const ISO_20_PHI = 1.22;
-    const ANGLE_45_PHI = 0.785;
     const DEFAULT_RADIUS = 24.5;
-    const ZOOMED_45_RADIUS = 19.6;
     const SECTOR_LABEL_ZOOM_THRESHOLD = 21.8;
 
-    let theta = 0.68;
-    let phi = ISO_20_PHI;
-    let radius = DEFAULT_RADIUS;
-    let goalTheta = theta;
-    let goalPhi = phi;
-    let goalRadius = radius;
-    let angleScrollShift = 0; // 0 = ~20° iso, 1 = ~45° slightly zoomed in
-
+    let theta = 0.68, phi = 1.02, radius = DEFAULT_RADIUS;
+    let goalTheta = theta, goalPhi = phi, goalRadius = radius;
     const MIN_PHI = 0.24, MAX_PHI = 1.38, MIN_RADIUS = 6.5, MAX_RADIUS = 33.0;
 
-    // Landing entrance fade from 70% to 100% opacity on arrival/refresh
+    // 30% smaller on default (0.70), then 15% larger after landing (0.70 * 1.15 = 0.805)
+    const INITIAL_GRAPH_SCALE = 0.70;
+    const LANDED_GRAPH_SCALE = INITIAL_GRAPH_SCALE * 1.15;
+    let graphScale = INITIAL_GRAPH_SCALE;
+    let goalGraphScale = LANDED_GRAPH_SCALE;
     let landingGraphOpacity = 0.70;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -647,6 +621,7 @@
     stageEl.appendChild(renderer.domElement);
 
     const rootGroup = new THREE.Group();
+    rootGroup.scale.setScalar(INITIAL_GRAPH_SCALE);
     scene.add(rootGroup);
 
     const GRID = 160;
@@ -655,8 +630,6 @@
     const positions = new Float32Array(vertCount * 3);
     const baseColors = new Float32Array(vertCount * 3);
     const dynamicColors = new Float32Array(vertCount * 3);
-    const vertexBasinIdx = new Uint8Array(vertCount);
-    const vertexPeakBoost = new Float32Array(vertCount);
     const tempColor = new THREE.Color();
 
     for (let iz = 0; iz <= GRID; iz++) {
@@ -668,8 +641,6 @@
         positions[idx * 3] = x;
         positions[idx * 3 + 1] = sample.y;
         positions[idx * 3 + 2] = z;
-        vertexBasinIdx[idx] = sample.basinIndex;
-        vertexPeakBoost[idx] = sample.peakBoost;
 
         baseColors[idx * 3] = dynamicColors[idx * 3] = tempColor.r;
         baseColors[idx * 3 + 1] = dynamicColors[idx * 3 + 1] = tempColor.g;
@@ -693,7 +664,8 @@
     const surfMat = new THREE.MeshBasicMaterial({
       vertexColors: true, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false
     });
-    rootGroup.add(new THREE.Mesh(surfGeo, surfMat));
+    const terrainMesh = new THREE.Mesh(surfGeo, surfMat);
+    rootGroup.add(terrainMesh);
 
     const quadIndices = [];
     for (let iz = 0; iz <= GRID; iz++) {
@@ -711,7 +683,6 @@
     });
     rootGroup.add(new THREE.LineSegments(quadGeo, wireMat));
 
-    // Natural organic outer contour boundary (not a rigid box)
     const boundaryPts = [];
     const segSteps = 96;
     for (let i = 0; i <= segSteps; i++) {
@@ -724,15 +695,155 @@
     const contourMat = new THREE.LineBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.45 });
     rootGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(boundaryPts), contourMat));
 
-    let hoveredBasin = null;
-    let hoveredCompanyItem = null;
+    // =========================================================================
+    // 4. 1-SECOND HOVER DWELL STATE (NO DIMMING, HIGHLIGHT ONLY)
+    // =========================================================================
+    const HOVER_DWELL_MS = 1000;
+
+    let pendingBasin = null;
+    let activeBasin = null;
+    let basinDwellTimer = null;
+
+    let pendingCompanyItem = null;
+    let activeCompanyItem = null;
+    let companyDwellTimer = null;
+
     let showLabels = true;
 
     const sectorUIItems = [];
     const peakUIItems = [];
     const peakHitMeshes = [];
 
-    // Sector names + vertical leader lines connecting to the terrain
+    const telKickerEl = document.getElementById("tel-kicker");
+    const telTitleEl = document.getElementById("tel-title");
+    const telSubEl = document.getElementById("tel-sub");
+
+    function updateTelemetryIdle() {
+      telKickerEl.textContent = "OVERVIEW · 24 SECTORS";
+      telTitleEl.textContent = "Hover 1s+ on Any Sector or Peak";
+      telSubEl.textContent = "Drag to orbit · Scroll to zoom · Scroll down at outer edge for India's Global Edge";
+    }
+
+    function applyBasinHighlight(basin) {
+      activeBasin = basin;
+      sectorUIItems.forEach(sItem => {
+        sItem.el.classList.toggle("is-highlighted", sItem.basin === basin);
+        sItem.leaderMat.color.setHex(sItem.basin === basin ? 0xfde047 : 0xe6b86a);
+      });
+      if (basin && !activeCompanyItem) {
+        telKickerEl.textContent = `SECTOR HIGHLIGHT · ${basin.sector.num}`;
+        telTitleEl.textContent = `${basin.sector.name} (₹${basin.sector.mcapCr.toFixed(1)}L Cr)`;
+        telSubEl.textContent = "Hover a company name for 1s to inspect details";
+      } else if (!basin && !activeCompanyItem) {
+        updateTelemetryIdle();
+      }
+    }
+
+    function scheduleBasinHover(basin) {
+      if (pendingBasin === basin && (activeBasin === basin || basinDwellTimer !== null)) return;
+      clearTimeout(basinDwellTimer);
+      basinDwellTimer = null;
+      pendingBasin = basin;
+
+      if (!basin) {
+        applyBasinHighlight(null);
+        return;
+      }
+      if (activeBasin === basin) return;
+
+      basinDwellTimer = setTimeout(() => {
+        basinDwellTimer = null;
+        if (pendingBasin === basin) {
+          applyBasinHighlight(basin);
+        }
+      }, HOVER_DWELL_MS);
+    }
+
+    function removeCompanyCard(item) {
+      if (item.hoverCardEl) {
+        item.hoverCardEl.remove();
+        item.hoverCardEl = null;
+      }
+      item.nodeEl.classList.remove("is-highlighted");
+      item.stemLine.material.color.setHex(item.node.rankInSector === 1 ? 0xf59e0b : 0xe6b86a);
+    }
+
+    function applyCompanyHighlight(item) {
+      if (activeCompanyItem && activeCompanyItem !== item) {
+        removeCompanyCard(activeCompanyItem);
+      }
+      activeCompanyItem = item;
+      if (!item) {
+        if (activeBasin) applyBasinHighlight(activeBasin);
+        else updateTelemetryIdle();
+        return;
+      }
+
+      if (activeBasin !== item.node.basin) {
+        applyBasinHighlight(item.node.basin);
+      }
+
+      item.nodeEl.classList.add("is-highlighted");
+      item.stemLine.material.color.setHex(0xfde047);
+
+      const c = item.node.company, s = item.node.sector;
+      telKickerEl.textContent = `${s.name.toUpperCase()} · PEAK #${item.node.rankInSector}`;
+      telTitleEl.textContent = `${c.name} (${c.ticker})`;
+      telSubEl.textContent = `M-Cap ₹${c.mcapCr.toFixed(2)}L Cr · P/E ${c.pe} · ROE ${c.roe}`;
+
+      if (!item.hoverCardEl) {
+        const card = document.createElement("div");
+        card.className = "peak-hover-card";
+        card.innerHTML = `
+          <div class="pb-1.5 border-b border-amber-300/15">
+            <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-amber-300 mono">${s.name} · #${item.node.rankInSector}</div>
+            <div class="text-xs font-bold text-amber-100/80 mono">${c.ticker} · ${item.node.basin.sharePct}% Sector Share</div>
+          </div>
+          <div class="pop-grid">
+            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Market Cap</div><div class="text-xs font-extrabold text-amber-300 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
+            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Valuation P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
+            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Revenue YoY</div><div class="text-[11px] font-bold text-amber-50 mono">${c.rev}</div></div>
+            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">PAT YoY</div><div class="text-[11px] font-bold text-orange-300 mono">${c.pat}</div></div>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[10px] mono text-amber-100/80 bg-amber-300/[0.05] px-2 py-1 rounded border border-amber-300/15">
+            <span>ROE</span><strong class="text-amber-200">${c.roe}</strong>
+          </div>
+          <p class="text-[11px] text-amber-100/80 leading-snug mt-1.5">${c.thesis}</p>
+        `;
+        item.nodeEl.appendChild(card);
+        item.hoverCardEl = card;
+      }
+    }
+
+    function scheduleCompanyHover(item) {
+      if (pendingCompanyItem === item && (activeCompanyItem === item || companyDwellTimer !== null)) return;
+      clearTimeout(companyDwellTimer);
+      companyDwellTimer = null;
+      pendingCompanyItem = item;
+
+      if (!item) {
+        if (activeCompanyItem) {
+          removeCompanyCard(activeCompanyItem);
+          activeCompanyItem = null;
+        }
+        if (activeBasin) applyBasinHighlight(activeBasin);
+        else updateTelemetryIdle();
+        return;
+      }
+
+      if (activeCompanyItem && activeCompanyItem !== item) {
+        removeCompanyCard(activeCompanyItem);
+        activeCompanyItem = null;
+      }
+
+      companyDwellTimer = setTimeout(() => {
+        companyDwellTimer = null;
+        if (pendingCompanyItem === item) {
+          applyCompanyHighlight(item);
+        }
+      }, HOVER_DWELL_MS);
+    }
+
     sectorBasins.forEach(basin => {
       const surfaceY = evaluateTerrain(basin.cx, basin.cz).y;
       const leaderH = 0.62;
@@ -754,21 +865,20 @@
 
       const item = {
         basin,
-        anchor: new THREE.Vector3(basin.cx, surfaceY + leaderH + 0.04, basin.cz),
+        localAnchor: new THREE.Vector3(basin.cx, surfaceY + leaderH + 0.04, basin.cz),
         leaderLine,
         leaderMat,
         el
       };
 
-      el.addEventListener("pointerenter", () => setHoveredBasin(basin));
+      el.addEventListener("pointerenter", () => scheduleBasinHover(basin));
       el.addEventListener("pointerleave", () => {
-        if (hoveredBasin === basin && !hoveredCompanyItem) setHoveredBasin(null);
+        if (pendingBasin === basin && !pendingCompanyItem) scheduleBasinHover(null);
       });
 
       sectorUIItems.push(item);
     });
 
-    // Floating company text (never a tile, never dimmed, non-clickable, hover reveals details)
     peakNodes.forEach(p => {
       const summitY = evaluateTerrain(p.x, p.z).y;
       const stemH = p.rankInSector === 1 ? 0.72 : p.rankInSector <= 5 ? 0.54 : 0.38;
@@ -801,126 +911,21 @@
 
       const item = {
         node: p,
-        summitPos: new THREE.Vector3(p.x, summitY, p.z),
-        labelAnchor: new THREE.Vector3(p.x, summitY + stemH + 0.03, p.z),
+        localLabelAnchor: new THREE.Vector3(p.x, summitY + stemH + 0.03, p.z),
         stemLine, hitMesh, nodeEl, textEl, hoverCardEl: null
       };
       hitMesh.userData = { item };
 
-      textEl.addEventListener("pointerenter", () => revealCompanyHover(item));
-      textEl.addEventListener("pointerleave", () => clearCompanyHover(item));
+      textEl.addEventListener("pointerenter", () => scheduleCompanyHover(item));
+      textEl.addEventListener("pointerleave", () => {
+        if (pendingCompanyItem === item) scheduleCompanyHover(null);
+      });
 
       peakUIItems.push(item);
     });
 
-    const bgVeilEl = document.getElementById("bg-dim-veil");
-    const telKickerEl = document.getElementById("tel-kicker");
-    const telTitleEl = document.getElementById("tel-title");
-    const telSubEl = document.getElementById("tel-sub");
-
-    function refreshTerrainDimming() {
-      const targetBasin = hoveredCompanyItem ? hoveredCompanyItem.node.basin : hoveredBasin;
-      const hasHover = Boolean(targetBasin);
-      const activeIdx = hasHover ? targetBasin.index : -1;
-
-      bgVeilEl.classList.toggle("active", hasHover);
-
-      for (let i = 0; i < vertCount; i++) {
-        const i3 = i * 3;
-        const r = baseColors[i3], g = baseColors[i3 + 1], b = baseColors[i3 + 2];
-        if (!hasHover) {
-          dynamicColors[i3] = r;
-          dynamicColors[i3 + 1] = g;
-          dynamicColors[i3 + 2] = b;
-        } else if (vertexBasinIdx[i] === activeIdx) {
-          const lift = 1.08 + vertexPeakBoost[i] * 0.12;
-          dynamicColors[i3] = Math.min(1, r * lift);
-          dynamicColors[i3 + 1] = Math.min(1, g * lift);
-          dynamicColors[i3 + 2] = Math.min(1, b * lift);
-        } else {
-          dynamicColors[i3] = r * 0.16;
-          dynamicColors[i3 + 1] = g * 0.16;
-          dynamicColors[i3 + 2] = b * 0.16;
-        }
-      }
-      surfColorAttr.needsUpdate = true;
-      contourMat.opacity = hasHover ? 0.15 : 0.45;
-    }
-
-    function setHoveredBasin(basin) {
-      if (hoveredBasin === basin) return;
-      hoveredBasin = basin;
-      refreshTerrainDimming();
-
-      sectorUIItems.forEach(sItem => {
-        sItem.el.classList.toggle("is-hovered", sItem.basin === basin);
-      });
-
-      if (basin) {
-        telKickerEl.textContent = `SECTOR HOVER · ${basin.sector.num}`;
-        telTitleEl.textContent = `${basin.sector.name} (₹${basin.sector.mcapCr.toFixed(1)}L Cr)`;
-        telSubEl.textContent = `Hover a company name to inspect metrics · Everything else dimmed`;
-      } else if (!hoveredCompanyItem) {
-        telKickerEl.textContent = "OVERVIEW · 24 SECTORS";
-        telTitleEl.textContent = "Hover Any Sector to Reveal Company Peaks";
-        telSubEl.textContent = "Drag to orbit · Zoom in ~12% for sector labels · Scroll slightly for 45° angle";
-      }
-    }
-
-    function clearCompanyHover(item) {
-      if (item.hoverCardEl) {
-        item.hoverCardEl.remove();
-        item.hoverCardEl = null;
-      }
-      item.nodeEl.classList.remove("is-revealed");
-      if (hoveredCompanyItem === item) {
-        hoveredCompanyItem = null;
-        refreshTerrainDimming();
-      }
-    }
-
-    function revealCompanyHover(item) {
-      if (hoveredCompanyItem && hoveredCompanyItem !== item) {
-        clearCompanyHover(hoveredCompanyItem);
-      }
-      hoveredCompanyItem = item;
-      hoveredBasin = item.node.basin;
-      refreshTerrainDimming();
-      item.nodeEl.classList.add("is-revealed");
-
-      const c = item.node.company, s = item.node.sector;
-      telKickerEl.textContent = `${s.name.toUpperCase()} · PEAK #${item.node.rankInSector}`;
-      telTitleEl.textContent = `${c.name} (${c.ticker})`;
-      telSubEl.textContent = `M-Cap ₹${c.mcapCr.toFixed(2)}L Cr · P/E ${c.pe} · ROE ${c.roe}`;
-
-      if (!item.hoverCardEl) {
-        const card = document.createElement("div");
-        card.className = "peak-hover-card";
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-amber-300/15">
-            <div>
-              <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-amber-300 mono">${s.name} · #${item.node.rankInSector}</div>
-              <div class="text-xs font-bold text-amber-100/80 mono">${c.ticker} · ${item.node.basin.sharePct}% Sector Share</div>
-            </div>
-          </div>
-          <div class="pop-grid">
-            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Market Cap</div><div class="text-xs font-extrabold text-amber-300 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
-            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Valuation P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
-            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">Revenue YoY</div><div class="text-[11px] font-bold text-amber-50 mono">${c.rev}</div></div>
-            <div class="pop-cell"><div class="text-[9px] uppercase text-amber-200/60">PAT YoY</div><div class="text-[11px] font-bold text-orange-300 mono">${c.pat}</div></div>
-          </div>
-          <div class="mt-1.5 flex items-center justify-between text-[10px] mono text-amber-100/80 bg-amber-300/[0.05] px-2 py-1 rounded border border-amber-300/15">
-            <span>ROE</span><strong class="text-amber-200">${c.roe}</strong>
-          </div>
-          <p class="text-[11px] text-amber-100/80 leading-snug mt-1.5">${c.thesis}</p>
-        `;
-        item.nodeEl.appendChild(card);
-        item.hoverCardEl = card;
-      }
-    }
-
     // =========================================================================
-    // 4. CAMERA, HOVER PICKING & SCROLL-DRIVEN 45° SHIFT / FRONTIER TRANSITION
+    // 5. ORBIT / ZOOM / FRONTIER SCROLL (NO ISOMETRIC ANGLE SHIFTS)
     // =========================================================================
     let isDragging = false, lastX = 0, lastY = 0;
     let activePage = "landing", scrollTension = 0, tensionDecayTimer = null;
@@ -931,8 +936,8 @@
 
     function transitionToFrontier() {
       if (activePage === "frontier") return;
-      setHoveredBasin(null);
-      if (hoveredCompanyItem) clearCompanyHover(hoveredCompanyItem);
+      scheduleCompanyHover(null);
+      scheduleBasinHover(null);
       activePage = "frontier";
       scrollTension = 0;
       tensionFillEl.style.width = "0%";
@@ -949,11 +954,9 @@
       if (activePage === "landing") return;
       activePage = "landing";
       scrollTension = 0;
-      angleScrollShift = 0;
-      goalPhi = ISO_20_PHI;
-      goalRadius = DEFAULT_RADIUS;
+      goalGraphScale = LANDED_GRAPH_SCALE;
       tensionFillEl.style.width = "0%";
-      tensionLabelEl.textContent = "Scroll Down Slightly for 45° View · Keep Scrolling for India's Global Edge ↓";
+      tensionLabelEl.textContent = "Zoom Out & Keep Scrolling Down for India's Global Edge ↓";
       landingEl.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
       frontierEl.style.transition = "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease";
       landingEl.style.transform = "translateY(0%) scale(1)";
@@ -983,7 +986,7 @@
         if (activePage === "landing" && scrollTension > 0) {
           scrollTension = 0;
           tensionFillEl.style.width = "0%";
-          tensionLabelEl.textContent = "Scroll Down Slightly for 45° View · Keep Scrolling for India's Global Edge ↓";
+          tensionLabelEl.textContent = "Zoom Out & Keep Scrolling Down for India's Global Edge ↓";
           landingEl.style.transition = "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease";
           frontierEl.style.transition = "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease";
           landingEl.style.transform = "translateY(0px)";
@@ -1003,9 +1006,10 @@
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
 
-      if (hoveredBasin) {
+      const currentBasin = activeBasin || pendingBasin;
+      if (currentBasin) {
         const activePeakMeshes = peakUIItems
-          .filter(it => it.node.basin === hoveredBasin && it.nodeEl.style.display !== "none")
+          .filter(it => it.node.basin === currentBasin && it.nodeEl.style.display !== "none")
           .map(it => it.hitMesh);
         const pHits = raycaster.intersectObjects(activePeakMeshes, false);
         if (pHits.length > 0 && pHits[0].object.userData?.item) {
@@ -1013,11 +1017,13 @@
         }
       }
 
-      const surfHits = raycaster.intersectObject(rootGroup.children[0], false);
+      const surfHits = raycaster.intersectObject(terrainMesh, false);
       if (surfHits.length > 0) {
         const pt = surfHits[0].point;
-        if (Math.abs(pt.x) <= BASE_HALF && Math.abs(pt.z) <= BASE_HALF) {
-          return { kind: "sector", basin: findNearestBasins(pt.x, pt.z).primary };
+        const localX = pt.x / graphScale;
+        const localZ = pt.z / graphScale;
+        if (Math.abs(localX) <= BASE_HALF && Math.abs(localZ) <= BASE_HALF) {
+          return { kind: "sector", basin: findNearestBasins(localX, localZ).primary };
         }
       }
       return { kind: "none" };
@@ -1041,13 +1047,13 @@
       if (e.target !== renderer.domElement) return;
       const hit = pickScene(e.clientX, e.clientY);
       if (hit.kind === "company") {
-        revealCompanyHover(hit.item);
+        scheduleCompanyHover(hit.item);
       } else if (hit.kind === "sector") {
-        if (hoveredCompanyItem) clearCompanyHover(hoveredCompanyItem);
-        setHoveredBasin(hit.basin);
+        scheduleCompanyHover(null);
+        scheduleBasinHover(hit.basin);
       } else {
-        if (hoveredCompanyItem) clearCompanyHover(hoveredCompanyItem);
-        setHoveredBasin(null);
+        scheduleCompanyHover(null);
+        scheduleBasinHover(null);
       }
     });
 
@@ -1057,30 +1063,13 @@
       stageEl.classList.remove("grabbing");
     });
 
-    // Slight downward scroll moves from 20° isometric view to 45° slightly zoomed-in view;
-    // continued scroll down at outer range triggers Frontier transition
     renderer.domElement.addEventListener("wheel", (e) => {
       e.preventDefault();
       if (activePage !== "landing") return;
-
-      if (e.deltaY > 0) {
-        if (angleScrollShift < 1) {
-          angleScrollShift = Math.min(1, angleScrollShift + e.deltaY * 0.0032);
-          goalPhi = ISO_20_PHI + (ANGLE_45_PHI - ISO_20_PHI) * angleScrollShift;
-          goalRadius = DEFAULT_RADIUS + (ZOOMED_45_RADIUS - DEFAULT_RADIUS) * angleScrollShift;
-          return;
-        }
-        if (goalRadius >= ZOOMED_45_RADIUS - 0.4) {
-          applyRubberBandResistance(e.deltaY);
-          return;
-        }
-      } else if (e.deltaY < 0 && angleScrollShift > 0 && scrollTension <= 0) {
-        angleScrollShift = Math.max(0, angleScrollShift + e.deltaY * 0.0032);
-        goalPhi = ISO_20_PHI + (ANGLE_45_PHI - ISO_20_PHI) * angleScrollShift;
-        goalRadius = DEFAULT_RADIUS + (ZOOMED_45_RADIUS - DEFAULT_RADIUS) * angleScrollShift;
+      if (e.deltaY > 0 && goalRadius >= MAX_RADIUS - 0.15) {
+        applyRubberBandResistance(e.deltaY);
         return;
       }
-
       goalRadius = Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, goalRadius + e.deltaY * 0.015));
     }, { passive: false });
 
@@ -1091,13 +1080,13 @@
     document.getElementById("btn-jump-frontier").addEventListener("click", transitionToFrontier);
     document.getElementById("btn-return-topo").addEventListener("click", transitionToLanding);
     document.getElementById("btn-reset-cam").addEventListener("click", () => {
-      angleScrollShift = 0;
       goalTheta = 0.68;
-      goalPhi = ISO_20_PHI;
+      goalPhi = 1.02;
       goalRadius = DEFAULT_RADIUS;
+      goalGraphScale = LANDED_GRAPH_SCALE;
       camGoalTarget.copy(DEFAULT_TARGET);
-      setHoveredBasin(null);
-      if (hoveredCompanyItem) clearCompanyHover(hoveredCompanyItem);
+      scheduleCompanyHover(null);
+      scheduleBasinHover(null);
     });
 
     const btnLabels = document.getElementById("btn-toggle-labels");
@@ -1108,7 +1097,7 @@
     });
 
     // =========================================================================
-    // 5. FRONTIER SECTION RENDERING
+    // 6. FRONTIER SECTION RENDERING
     // =========================================================================
     document.getElementById("leadership-list").innerHTML = LEADERSHIP_METRICS.map(m => `
       <div class="leadership-ribbon">
@@ -1166,7 +1155,7 @@
     renderStartups();
 
     // =========================================================================
-    // 6. RENDER LOOP (70% -> 100% ENTRANCE OPACITY & HOVER-ONLY COMPANY NAMES)
+    // 7. RENDER LOOP
     // =========================================================================
     const proj = new THREE.Vector3();
 
@@ -1176,6 +1165,9 @@
       if (landingGraphOpacity < 1) {
         landingGraphOpacity = Math.min(1, landingGraphOpacity + 0.025);
       }
+
+      graphScale += (goalGraphScale - graphScale) * 0.08;
+      rootGroup.scale.setScalar(graphScale);
 
       theta += (goalTheta - theta) * 0.12;
       phi += (goalPhi - phi) * 0.12;
@@ -1194,35 +1186,26 @@
       camera.lookAt(camTarget);
 
       const w = window.innerWidth, h = window.innerHeight;
-      const activeBasin = hoveredCompanyItem ? hoveredCompanyItem.node.basin : hoveredBasin;
-
-      // Sector labels + leader lines appear only when zoomed in ~12%+ (radius <= 21.8)
       const zoomFade = Math.max(0, Math.min(1, (SECTOR_LABEL_ZOOM_THRESHOLD - radius) / 2.2));
       const zoomedEnoughForSectors = zoomFade > 0.02;
 
       sectorUIItems.forEach(sItem => {
-        const isHovered = activeBasin === sItem.basin;
         const activeByZoom = showLabels && zoomedEnoughForSectors;
-
         sItem.leaderLine.visible = activeByZoom;
         if (activeByZoom) {
-          const dimmed = Boolean(activeBasin && !isHovered);
-          sItem.leaderMat.opacity = (dimmed ? 0.12 : zoomFade * 0.85) * landingGraphOpacity;
+          sItem.leaderMat.opacity = zoomFade * 0.85 * landingGraphOpacity;
         }
 
-        proj.copy(sItem.anchor).project(camera);
+        proj.copy(sItem.localAnchor).multiplyScalar(graphScale).project(camera);
         const vis = activeByZoom && proj.z <= 1;
         sItem.el.style.display = vis ? "flex" : "none";
         if (vis) {
           sItem.el.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
           sItem.el.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
-          const dimmed = Boolean(activeBasin && !isHovered);
-          sItem.el.classList.toggle("dimmed", dimmed);
-          sItem.el.style.opacity = dimmed ? "" : (zoomFade * landingGraphOpacity).toFixed(2);
+          sItem.el.style.opacity = (zoomFade * landingGraphOpacity).toFixed(2);
         }
       });
 
-      // Company names ONLY appear when their sector is hovered (never otherwise)
       peakUIItems.forEach(item => {
         const showForHoveredSector = Boolean(showLabels && activeBasin && item.node.basin === activeBasin);
         item.stemLine.visible = showForHoveredSector;
@@ -1235,7 +1218,7 @@
           return;
         }
 
-        proj.copy(item.labelAnchor).project(camera);
+        proj.copy(item.localLabelAnchor).multiplyScalar(graphScale).project(camera);
         const vis = proj.z <= 1;
         item.nodeEl.style.display = vis ? "flex" : "none";
         if (vis) {
