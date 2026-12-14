@@ -1,60 +1,764 @@
-// Add after rootGroup.add(new THREE.LineSegments(quadGeo, wireMat));
-const vertexBasinIdx = new Uint8Array(vertCount);
-for (let iz = 0; iz <= GRID; iz++) {
-  const z = -BASE_HALF + (iz / GRID) * BASE_SIZE;
-  for (let ix = 0; ix <= GRID; ix++) {
-    const x = -BASE_HALF + (ix / GRID) * BASE_SIZE;
-    vertexBasinIdx[iz * stride + ix] = findNearestBasins(x, z).primary.index;
-  }
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invest India — Alpine Sector Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #090b0e;
+      --surface: rgba(14, 18, 23, 0.86);
+      --border: rgba(230, 184, 106, 0.24);
+      --text: #f5f3ef;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-// Secondary highlight wireframe that renders ONLY the active sector's ridges brightly
-const highlightWireGeo = new THREE.BufferGeometry();
-highlightWireGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-const highlightWireMat = new THREE.LineBasicMaterial({
-  color: 0xfbbf24,
-  transparent: true,
-  opacity: 0.85
-});
-const highlightWireMesh = new THREE.LineSegments(highlightWireGeo, highlightWireMat);
-highlightWireMesh.visible = false;
-rootGroup.add(highlightWireMesh);
+    .page-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    #page-landing { z-index: 10; transform: translateY(0%); opacity: 1; }
+    #page-frontier {
+      z-index: 20;
+      transform: translateY(100%);
+      opacity: 0;
+      overflow-y: auto;
+      background: #090b0e;
+    }
 
-function syncActiveSectorHighlight() {
-  const active = hoveredBasin || selectedBasin;
-  const hasFocus = Boolean(active || activeCompanyItem);
-  bgVeilEl.classList.toggle("active", hasFocus);
+    #topo-stage { position: absolute; inset: 0; cursor: grab; z-index: 10; }
+    #topo-stage.grabbing { cursor: grabbing; }
 
-  // Dim non-active sector tags; keep active/selected sector tag bright
-  sectorUIItems.forEach(sItem => {
-    const isTarget = active && sItem.basin === active;
-    sItem.el.classList.toggle("is-dimmed", Boolean(active && !isTarget));
-  });
+    /* Dims only the background; never dims highlighted/selected items above it */
+    #bg-dim-veil {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 12;
+    }
+    #bg-dim-veil.active { opacity: 1; }
 
-  if (!active) {
-    highlightWireMesh.visible = false;
-    return;
-  }
+    #labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+    .hud-layer { position: absolute; inset: 0; pointer-events: none; z-index: 26; }
+    .hud-interactive { pointer-events: auto; }
 
-  // Build line indices strictly for triangles/quads belonging to the active sector
-  const activeIdx = active.index;
-  const segIndices = [];
-  for (let iz = 0; iz <= GRID; iz++) {
-    for (let ix = 0; ix < GRID; ix++) {
-      const a = iz * stride + ix;
-      if (vertexBasinIdx[a] === activeIdx && vertexBasinIdx[a + 1] === activeIdx) {
-        segIndices.push(a, a + 1);
+    .glass-panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .glass-btn {
+      background: rgba(18, 22, 28, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .glass-btn:hover, .glass-btn.active {
+      border-color: rgba(251, 191, 36, 0.85);
+      background: rgba(34, 40, 48, 0.96);
+    }
+
+    .sector-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(13, 17, 21, 0.92);
+      border: 1px solid rgba(230, 184, 106, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      color: #f7f3eb;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 21;
+      transition: opacity 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .sector-tag.is-dimmed { opacity: 0.24 !important; }
+    .sector-tag.is-highlighted, .sector-tag.is-selected {
+      z-index: 32;
+      opacity: 1 !important;
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+    }
+
+    .peak-node {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      z-index: 28;
+    }
+    .peak-node.is-highlighted { z-index: 36; }
+
+    .peak-text {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fffdf8;
+      white-space: nowrap;
+      cursor: default;
+      user-select: none;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+    }
+    .peak-node.is-highlighted .peak-text {
+      color: #fde047;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 1), 0 0 10px rgba(250, 204, 21, 0.45);
+    }
+    .peak-mcap { color: #e6b86a; font-size: 10px; font-weight: 600; }
+
+    .peak-card {
+      margin-top: 5px;
+      width: 268px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(11, 14, 18, 0.97);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .metric-cell {
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: rgba(230, 184, 106, 0.06);
+      border: 1px solid rgba(230, 184, 106, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <section id="page-landing" class="page-layer">
+    <div id="topo-stage"></div>
+    <div id="bg-dim-veil"></div>
+    <div id="labels-layer"></div>
+
+    <div class="hud-layer flex flex-col justify-between p-4 sm:p-6">
+      <div class="flex items-start justify-between gap-3 flex-wrap">
+        <div class="glass-panel px-4 py-3 hud-interactive max-w-md">
+          <div id="hud-kicker" class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300 mono">
+            OVERVIEW · SECTORS
+          </div>
+          <div id="hud-title" class="text-sm sm:text-base font-extrabold text-white mt-0.5">
+            Click a Sector to Zoom · Hover 1s+ to Highlight
+          </div>
+          <div id="hud-sub" class="text-xs text-amber-100/75 mt-0.5">
+            Zoom &gt;60% to view sector companies · Drag to orbit
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 hud-interactive flex-wrap">
+          <button id="btn-zoom-out" type="button" class="glass-btn px-3 py-2 text-xs font-bold mono hidden">
+            Zoom Out
+          </button>
+          <button id="btn-labels" type="button" class="glass-btn active px-3 py-2 text-xs font-bold mono">
+            Labels: On
+          </button>
+          <button id="btn-reset" type="button" class="glass-btn px-3 py-2 text-xs font-bold mono">
+            Reset
+          </button>
+          <button id="btn-frontier" type="button" class="glass-btn px-3.5 py-2 text-xs font-extrabold mono text-amber-300">
+            Global Edge ↓
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-center">
+        <div class="text-[11px] text-amber-100/70 mono">
+          Scroll at max zoom-out for Global Edge
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-frontier" class="page-layer">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-8">
+      <div class="flex items-center justify-between gap-4 border-b border-amber-300/15 pb-4">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300 mono">INDIA'S FRONTIER</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Global Scale &amp; Deep Tech</h1>
+        </div>
+        <button id="btn-back-topo" type="button" class="glass-btn px-4 py-2 text-xs font-bold mono">↑ Back to Terrain</button>
+      </div>
+      <div id="frontier-content" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <script src="./data.js"></script>
+  <script>
+    const FALLBACK_DATA = {
+      sectorSeeds: [
+        { num: "01", name: "Semiconductors & EMS", mcapCr: 18.4, leaders: [
+          ["Kaynes Tech", "KAYNES", 0.36, "92x", "+48%", "+62%", "19.2%", "OSAT & electronics manufacturing expansion."],
+          [" Dixon Tech", "DIXON", 0.92, "88x", "+64%", "+71%", "24.1%", "Scale EMS leader across mobiles & IT hardware."]
+        ]},
+        { num: "02", name: "Defence & Aero", mcapCr: 22.1, leaders: [
+          ["HAL", "HAL", 2.85, "31x", "+14%", "+19%", "28.4%", "Fighter aircraft, helicopters & aero engines."],
+          ["BEL", "BEL", 2.15, "42x", "+18%", "+24%", "26.0%", "Radar, EW suites & defence electronics."]
+        ]},
+        { num: "03", name: "Clean Energy & Grid", mcapCr: 19.6, leaders: [
+          ["Tata Power", "TATAPOWER", 1.38, "34x", "+12%", "+16%", "13.5%", "Solar manufacturing, transmission & EV infra."],
+          ["Suzlon", "SUZLON", 0.88, "49x", "+52%", "+85%", "27.8%", "Wind turbine orders & EPC execution."]
+        ]},
+        { num: "04", name: "Space & Satellites", mcapCr: 11.2, leaders: [
+          ["MTAR Tech", "MTARTECH", 0.05, "68x", "+21%", "+26%", "14.2%", "Precision assemblies for launch vehicles."]
+        ]}
+      ],
+      leadershipMetrics: [
+        { rank: "#1", metric: "Digital Real-Time Payments", stat: "Global Volume Leader", detail: "High-throughput instant payments rails at population scale." },
+        { rank: "#3", metric: "Startups & Unicorns", stat: "Deep Tech & Consumer", detail: "Expanding space, AI, EV, and manufacturing ecosystems." }
+      ]
+    };
+
+    const DATA = window.INVEST_INDIA_DATA || FALLBACK_DATA;
+    const SECTORS = (DATA.sectorSeeds || FALLBACK_DATA.sectorSeeds).map(s => ({
+      ...s,
+      companies: (s.leaders || []).map(([name, ticker, mcapCr, pe, rev, pat, roe, thesis]) => ({
+        name, ticker, mcapCr, pe, rev, pat, roe, thesis
+      }))
+    }));
+
+    const BASE_SIZE = 16;
+    const BASE_HALF = BASE_SIZE * 0.5;
+    const totalMcap = SECTORS.reduce((sum, s) => sum + s.mcapCr, 0) || 1;
+
+    // Organic Voronoi centers across terrain
+    const basins = SECTORS.map((sector, idx) => {
+      const cols = Math.ceil(Math.sqrt(SECTORS.length));
+      const rows = Math.ceil(SECTORS.length / cols);
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const cellW = BASE_SIZE / cols;
+      const cellD = BASE_SIZE / rows;
+      return {
+        index: idx,
+        sector,
+        cx: -BASE_HALF + (col + 0.5) * cellW + Math.sin(idx * 2.31) * cellW * 0.28,
+        cz: -BASE_HALF + (row + 0.5) * cellD + Math.cos(idx * 1.87) * cellD * 0.28,
+        scale: 0.88 + Math.sqrt(sector.mcapCr / Math.max(1, totalMcap / SECTORS.length)) * 0.2,
+        sharePct: ((sector.mcapCr / totalMcap) * 100).toFixed(1)
+      };
+    });
+
+    function findBasin(x, z) {
+      const wx = x + 0.55 * Math.sin(z * 0.42 + x * 0.2);
+      const wz = z + 0.55 * Math.cos(x * 0.4 - z * 0.22);
+      let best = basins[0], bestD = Infinity;
+      for (let i = 0; i < basins.length; i++) {
+        const b = basins[i];
+        const d = Math.hypot(wx - b.cx, wz - b.cz) / b.scale;
+        if (d < bestD) { bestD = d; best = b; }
+      }
+      return best;
+    }
+
+    const peakNodes = [];
+    const maxPeak = Math.max(1, ...SECTORS.flatMap(s => s.companies.map(c => c.mcapCr)));
+    basins.forEach(basin => {
+      basin.sector.companies.slice(0, 12).forEach((co, i) => {
+        const angle = i * 2.39996;
+        const rad = i === 0 ? 0 : 0.65 + (i % 3) * 0.25;
+        peakNodes.push({
+          company: co,
+          sector: basin.sector,
+          basin,
+          rank: i + 1,
+          x: basin.cx + Math.cos(angle) * rad,
+          z: basin.cz + Math.sin(angle) * rad,
+          h: Math.max(0.6, Math.pow(co.mcapCr / maxPeak, 0.7) * 4.6),
+          sigma: i === 0 ? 0.42 : 0.28
+        });
+      });
+    });
+
+    function getHeight(x, z) {
+      const b = findBasin(x, z);
+      let y = 0.4 + Math.min(1.0, (b.sector.mcapCr / 30) * 1.0) + 0.14 * Math.sin(x * 0.55 + z * 0.4);
+      for (let i = 0; i < peakNodes.length; i++) {
+        const p = peakNodes[i];
+        const d2 = (x - p.x) ** 2 + (z - p.z) ** 2;
+        if (d2 < (p.sigma * 3) ** 2) {
+          y += p.h * Math.pow(Math.exp(-d2 / (2 * p.sigma * p.sigma)), 1.4);
+        }
+      }
+      return Math.max(0.2, y);
+    }
+
+    // Three.js Setup
+    const stageEl = document.getElementById("topo-stage");
+    const labelsEl = document.getElementById("labels-layer");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 180);
+
+    const DEFAULT_TARGET = new THREE.Vector3(0, 1.5, 0);
+    const camTarget = DEFAULT_TARGET.clone();
+    const camGoalTarget = DEFAULT_TARGET.clone();
+
+    const MIN_RADIUS = 6.5, MAX_RADIUS = 33.0, DEFAULT_RADIUS = 24.5, SECTOR_ZOOM_RADIUS = 10.5;
+    let theta = 0.68, phi = 1.02, radius = DEFAULT_RADIUS;
+    let goalTheta = theta, goalPhi = phi, goalRadius = radius;
+
+    // 30% smaller default (0.70) -> 15% larger after landing (0.805)
+    const INITIAL_SCALE = 0.70, LANDED_SCALE = INITIAL_SCALE * 1.15;
+    let graphScale = INITIAL_SCALE, goalGraphScale = LANDED_SCALE;
+    let opacityProgress = 0.70;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    stageEl.appendChild(renderer.domElement);
+
+    const rootGroup = new THREE.Group();
+    rootGroup.scale.setScalar(INITIAL_SCALE);
+    scene.add(rootGroup);
+
+    const GRID = 110, stride = GRID + 1, vertCount = stride * stride;
+    const positions = new Float32Array(vertCount * 3);
+    const colors = new Float32Array(vertCount * 3);
+    const vertBasin = new Uint8Array(vertCount);
+
+    const cValley = new THREE.Color(0x4a693d);
+    const cRock = new THREE.Color(0x7c756b);
+    const cSnow = new THREE.Color(0xe6edf4);
+    const tmpCol = new THREE.Color();
+
+    for (let iz = 0; iz <= GRID; iz++) {
+      const z = -BASE_HALF + (iz / GRID) * BASE_SIZE;
+      for (let ix = 0; ix <= GRID; ix++) {
+        const x = -BASE_HALF + (ix / GRID) * BASE_SIZE;
+        const idx = iz * stride + ix;
+        const y = getHeight(x, z);
+        positions[idx * 3] = x;
+        positions[idx * 3 + 1] = y;
+        positions[idx * 3 + 2] = z;
+        vertBasin[idx] = findBasin(x, z).index;
+
+        const t = Math.max(0, Math.min(1, (y - 0.3) / 4.8));
+        tmpCol.copy(cValley).lerp(cRock, Math.min(1, t / 0.7));
+        if (t > 0.7) tmpCol.lerp(cSnow, (t - 0.7) / 0.3);
+        colors[idx * 3] = tmpCol.r;
+        colors[idx * 3 + 1] = tmpCol.g;
+        colors[idx * 3 + 2] = tmpCol.b;
       }
     }
-  }
-  for (let iz = 0; iz < GRID; iz++) {
-    for (let ix = 0; ix <= GRID; ix++) {
-      const a = iz * stride + ix;
-      if (vertexBasinIdx[a] === activeIdx && vertexBasinIdx[a + stride] === activeIdx) {
-        segIndices.push(a, a + stride);
+
+    const surfGeo = new THREE.BufferGeometry();
+    surfGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    surfGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    const tris = [];
+    for (let iz = 0; iz < GRID; iz++) {
+      for (let ix = 0; ix < GRID; ix++) {
+        const a = iz * stride + ix, b = a + 1, c = (iz + 1) * stride + ix, d = c + 1;
+        tris.push(a, c, b, b, c, d);
       }
     }
-  }
-  highlightWireGeo.setIndex(segIndices);
-  highlightWireMesh.visible = true;
-}
+    surfGeo.setIndex(tris);
+    const surfMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false });
+    const terrainMesh = new THREE.Mesh(surfGeo, surfMat);
+    rootGroup.add(terrainMesh);
+
+    const lines = [];
+    for (let iz = 0; iz <= GRID; iz++) {
+      for (let ix = 0; ix < GRID; ix++) { const a = iz * stride + ix; lines.push(a, a + 1); }
+    }
+    for (let iz = 0; iz < GRID; iz++) {
+      for (let ix = 0; ix <= GRID; ix++) { const a = iz * stride + ix; lines.push(a, a + stride); }
+    }
+    const wireGeo = new THREE.BufferGeometry();
+    wireGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    wireGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    wireGeo.setIndex(lines);
+    const wireMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.72 });
+    rootGroup.add(new THREE.LineSegments(wireGeo, wireMat));
+
+    // Bright gold highlight wireframe for hovered/selected sector
+    const activeWireGeo = new THREE.BufferGeometry();
+    activeWireGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const activeWireMesh = new THREE.LineSegments(activeWireGeo, new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9 }));
+    activeWireMesh.visible = false;
+    rootGroup.add(activeWireMesh);
+
+    // State: 1-second hover dwell, background-only dim, click-to-zoom, >60% zoom for companies
+    const DWELL_MS = 1000;
+    const bgVeil = document.getElementById("bg-dim-veil");
+    const btnZoomOut = document.getElementById("btn-zoom-out");
+    const hudKicker = document.getElementById("hud-kicker");
+    const hudTitle = document.getElementById("hud-title");
+    const hudSub = document.getElementById("hud-sub");
+
+    let selectedBasin = null, hoveredBasin = null, pendingBasin = null, basinTimer = null;
+    let activeCompany = null, pendingCompany = null, companyTimer = null;
+    let showLabels = true;
+
+    function getZoomProgress(r) {
+      return Math.max(0, Math.min(1, (MAX_RADIUS - r) / (MAX_RADIUS - MIN_RADIUS)));
+    }
+
+    function updateActiveWire() {
+      const target = hoveredBasin || selectedBasin;
+      if (!target) { activeWireMesh.visible = false; return; }
+      const idx = target.index;
+      const segs = [];
+      for (let iz = 0; iz <= GRID; iz++) {
+        for (let ix = 0; ix < GRID; ix++) {
+          const a = iz * stride + ix;
+          if (vertBasin[a] === idx && vertBasin[a + 1] === idx) segs.push(a, a + 1);
+        }
+      }
+      for (let iz = 0; iz < GRID; iz++) {
+        for (let ix = 0; ix <= GRID; ix++) {
+          const a = iz * stride + ix;
+          if (vertBasin[a] === idx && vertBasin[a + stride] === idx) segs.push(a, a + stride);
+        }
+      }
+      activeWireGeo.setIndex(segs);
+      activeWireMesh.visible = true;
+    }
+
+    function syncUI() {
+      const target = hoveredBasin || selectedBasin;
+      bgVeil.classList.toggle("active", Boolean(target || activeCompany));
+      updateActiveWire();
+
+      sectorItems.forEach(s => {
+        const isFocus = target && s.basin === target;
+        s.el.classList.toggle("is-highlighted", hoveredBasin === s.basin);
+        s.el.classList.toggle("is-selected", selectedBasin === s.basin);
+        s.el.classList.toggle("is-dimmed", Boolean(target && !isFocus));
+      });
+
+      if (activeCompany) {
+        const c = activeCompany.node.company;
+        hudKicker.textContent = `${activeCompany.node.sector.name.toUpperCase()} · #${activeCompany.node.rank}`;
+        hudTitle.textContent = `${c.name} (${c.ticker})`;
+        hudSub.textContent = `M-Cap ₹${c.mcapCr.toFixed(2)}L Cr · P/E ${c.pe} · ROE ${c.roe}`;
+      } else if (target) {
+        hudKicker.textContent = `SECTOR · ${target.sector.num}`;
+        hudTitle.textContent = `${target.sector.name} (₹${target.sector.mcapCr.toFixed(1)}L Cr)`;
+        hudSub.textContent = getZoomProgress(radius) > 0.60
+          ? "Hover a company for 1s to view details"
+          : "Click to zoom in · Zoom >60% to view companies";
+      } else {
+        hudKicker.textContent = "OVERVIEW · SECTORS";
+        hudTitle.textContent = "Click a Sector to Zoom · Hover 1s+ to Highlight";
+        hudSub.textContent = "Zoom >60% to view sector companies · Drag to orbit";
+      }
+    }
+
+    function zoomToSector(basin) {
+      selectedBasin = basin;
+      btnZoomOut.classList.remove("hidden");
+      const y = getHeight(basin.cx, basin.cz) * 0.7 + 0.4;
+      camGoalTarget.set(basin.cx * graphScale, y * graphScale, basin.cz * graphScale);
+      goalRadius = SECTOR_ZOOM_RADIUS;
+      syncUI();
+    }
+
+    function zoomOutSector() {
+      selectedBasin = null;
+      btnZoomOut.classList.add("hidden");
+      camGoalTarget.copy(DEFAULT_TARGET);
+      goalRadius = DEFAULT_RADIUS;
+      syncUI();
+    }
+
+    btnZoomOut.addEventListener("click", zoomOutSector);
+
+    function setPendingBasin(basin) {
+      if (pendingBasin === basin && (hoveredBasin === basin || basinTimer !== null)) return;
+      clearTimeout(basinTimer);
+      basinTimer = null;
+      pendingBasin = basin;
+      if (!basin) { hoveredBasin = null; syncUI(); return; }
+      if (hoveredBasin === basin) return;
+      basinTimer = setTimeout(() => {
+        basinTimer = null;
+        if (pendingBasin === basin) { hoveredBasin = basin; syncUI(); }
+      }, DWELL_MS);
+    }
+
+    function clearCompanyCard(item) {
+      if (item.card) { item.card.remove(); item.card = null; }
+      item.el.classList.remove("is-highlighted");
+    }
+
+    function setPendingCompany(item) {
+      if (pendingCompany === item && (activeCompany === item || companyTimer !== null)) return;
+      clearTimeout(companyTimer);
+      companyTimer = null;
+      pendingCompany = item;
+
+      if (!item) {
+        if (activeCompany) { clearCompanyCard(activeCompany); activeCompany = null; }
+        syncUI();
+        return;
+      }
+      if (activeCompany && activeCompany !== item) {
+        clearCompanyCard(activeCompany);
+        activeCompany = null;
+      }
+
+      companyTimer = setTimeout(() => {
+        companyTimer = null;
+        if (pendingCompany === item) {
+          activeCompany = item;
+          if (!hoveredBasin) hoveredBasin = item.node.basin;
+          item.el.classList.add("is-highlighted");
+          if (!item.card) {
+            const c = item.node.company, s = item.node.sector;
+            const card = document.createElement("div");
+            card.className = "peak-card";
+            card.innerHTML = `
+              <div class="text-[9.5px] font-extrabold uppercase tracking-widest text-amber-300 mono">${s.name} · ${c.ticker}</div>
+              <div class="metric-grid">
+                <div class="metric-cell"><div class="text-[9px] text-amber-200/60">M-Cap</div><div class="text-xs font-extrabold text-amber-300 mono">₹${c.mcapCr.toFixed(2)}L Cr</div></div>
+                <div class="metric-cell"><div class="text-[9px] text-amber-200/60">P/E</div><div class="text-xs font-extrabold text-white mono">${c.pe}</div></div>
+                <div class="metric-cell"><div class="text-[9px] text-amber-200/60">Rev YoY</div><div class="text-[11px] font-bold text-amber-50 mono">${c.rev}</div></div>
+                <div class="metric-cell"><div class="text-[9px] text-amber-200/60">PAT YoY</div><div class="text-[11px] font-bold text-orange-300 mono">${c.pat}</div></div>
+              </div>
+              <div class="mt-1.5 text-[10px] text-amber-100/80 mono">ROE: <strong class="text-amber-200">${c.roe}</strong></div>
+              <p class="text-[11px] text-amber-100/80 mt-1 leading-snug">${c.thesis}</p>
+            `;
+            item.el.appendChild(card);
+            item.card = card;
+          }
+          syncUI();
+        }
+      }, DWELL_MS);
+    }
+
+    const sectorItems = basins.map(basin => {
+      const y = getHeight(basin.cx, basin.cz) + 0.55;
+      const el = document.createElement("div");
+      el.className = "sector-tag";
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span><span>${basin.sector.name}</span>`;
+      el.addEventListener("pointerenter", () => setPendingBasin(basin));
+      el.addEventListener("pointerleave", () => { if (pendingBasin === basin && !pendingCompany) setPendingBasin(null); });
+      el.addEventListener("click", (e) => { e.stopPropagation(); zoomToSector(basin); });
+      labelsEl.appendChild(el);
+      return { basin, localPos: new THREE.Vector3(basin.cx, y, basin.cz), el };
+    });
+
+    const peakItems = peakNodes.map(p => {
+      const y = getHeight(p.x, p.z) + 0.45;
+      const el = document.createElement("div");
+      el.className = "peak-node";
+      const txt = document.createElement("div");
+      txt.className = "peak-text";
+      txt.innerHTML = `<span>${p.company.name}</span><span class="peak-mcap mono">₹${p.company.mcapCr.toFixed(2)}L Cr</span>`;
+      txt.addEventListener("pointerenter", () => setPendingCompany(null) || setPendingCompany({ node: p, localPos: new THREE.Vector3(p.x, y, p.z), el, card: null }));
+      txt.addEventListener("pointerleave", () => { if (pendingCompany && pendingCompany.node === p) setPendingCompany(null); });
+      el.appendChild(txt);
+      labelsEl.appendChild(el);
+      return { node: p, localPos: new THREE.Vector3(p.x, y, p.z), el, card: null };
+    });
+
+    // Fix company pointerenter closure cleanly
+    peakItems.forEach(item => {
+      const txt = item.el.firstElementChild;
+      txt.replaceWith(txt.cloneNode(true));
+      const fresh = item.el.firstElementChild;
+      fresh.addEventListener("pointerenter", () => setPendingCompany(item));
+      fresh.addEventListener("pointerleave", () => { if (pendingCompany === item) setPendingCompany(null); });
+    });
+
+    // Controls & Raycasting
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    let dragging = false, moved = false, lastX = 0, lastY = 0;
+
+    function pickBasinAt(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObject(terrainMesh, false);
+      if (!hits.length) return null;
+      const lx = hits[0].point.x / graphScale;
+      const lz = hits[0].point.z / graphScale;
+      if (Math.abs(lx) > BASE_HALF || Math.abs(lz) > BASE_HALF) return null;
+      return findBasin(lx, lz);
+    }
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
+      stageEl.classList.add("grabbing");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (dragging) {
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.hypot(dx, dy) > 4) moved = true;
+        lastX = e.clientX; lastY = e.clientY;
+        goalTheta -= dx * 0.0075;
+        goalPhi = Math.max(0.24, Math.min(1.38, goalPhi - dy * 0.0065));
+        return;
+      }
+      if (e.target === renderer.domElement) {
+        const b = pickBasinAt(e.clientX, e.clientY);
+        if (!activeCompany) setPendingBasin(b);
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!dragging) return;
+      dragging = false;
+      stageEl.classList.remove("grabbing");
+      if (!moved && e.target === renderer.domElement) {
+        const b = pickBasinAt(e.clientX, e.clientY);
+        if (b) zoomToSector(b);
+      }
+    });
+
+    const pageLanding = document.getElementById("page-landing");
+    const pageFrontier = document.getElementById("page-frontier");
+    function openFrontier() {
+      setPendingCompany(null); setPendingBasin(null);
+      pageLanding.style.transform = "translateY(-15%)"; pageLanding.style.opacity = "0";
+      pageFrontier.style.transform = "translateY(0%)"; pageFrontier.style.opacity = "1";
+    }
+    function closeFrontier() {
+      pageLanding.style.transform = "translateY(0%)"; pageLanding.style.opacity = "1";
+      pageFrontier.style.transform = "translateY(100%)"; pageFrontier.style.opacity = "0";
+    }
+
+    renderer.domElement.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (e.deltaY > 0 && goalRadius >= MAX_RADIUS - 0.1) { openFrontier(); return; }
+      goalRadius = Math.max(MIN_RADIUS, Math.min(MAX_RADIUS, goalRadius + e.deltaY * 0.015));
+    }, { passive: false });
+
+    document.getElementById("btn-frontier").addEventListener("click", openFrontier);
+    document.getElementById("btn-back-topo").addEventListener("click", closeFrontier);
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      goalTheta = 0.68; goalPhi = 1.02; goalGraphScale = LANDED_SCALE;
+      setPendingCompany(null); setPendingBasin(null); zoomOutSector();
+    });
+
+    const btnLabels = document.getElementById("btn-labels");
+    btnLabels.addEventListener("click", () => {
+      showLabels = !showLabels;
+      btnLabels.textContent = showLabels ? "Labels: On" : "Labels: Off";
+      btnLabels.classList.toggle("active", showLabels);
+    });
+
+    document.getElementById("frontier-content").innerHTML = (DATA.leadershipMetrics || FALLBACK_DATA.leadershipMetrics).map(m => `
+      <div class="glass-panel p-4 flex items-center justify-between gap-4 flex-wrap">
+        <div><span class="text-amber-300 font-extrabold mono mr-2">${m.rank}</span><strong class="text-white">${m.metric}</strong><div class="text-xs text-orange-300 mono mt-0.5">${m.stat}</div></div>
+        <p class="text-xs text-amber-100/80 max-w-md">${m.detail}</p>
+      </div>
+    `).join("");
+
+    // Render loop with S-curve zoom easing
+    const proj = new THREE.Vector3();
+    let zoomStart = radius, zoomGoal = goalRadius, zoomT = 1;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (opacityProgress < 1) opacityProgress = Math.min(1, opacityProgress + 0.025);
+      graphScale += (goalGraphScale - graphScale) * 0.08;
+      rootGroup.scale.setScalar(graphScale);
+
+      if (Math.abs(goalRadius - zoomGoal) > 0.001) {
+        zoomStart = radius; zoomGoal = goalRadius; zoomT = 0;
+      }
+      if (zoomT < 1) {
+        zoomT = Math.min(1, zoomT + 0.055);
+        const sCurve = zoomT * zoomT * (3 - 2 * zoomT);
+        radius = zoomStart + (zoomGoal - zoomStart) * sCurve;
+      } else {
+        radius += (goalRadius - radius) * 0.08;
+      }
+
+      theta += (goalTheta - theta) * 0.12;
+      phi += (goalPhi - phi) * 0.12;
+      camTarget.lerp(camGoalTarget, 0.1);
+
+      surfMat.opacity = 0.24 * opacityProgress;
+      wireMat.opacity = 0.72 * opacityProgress;
+
+      camera.position.set(
+        camTarget.x + radius * Math.sin(phi) * Math.sin(theta),
+        Math.max(0.45, camTarget.y + radius * Math.cos(phi)),
+        camTarget.z + radius * Math.sin(phi) * Math.cos(theta)
+      );
+      camera.lookAt(camTarget);
+
+      const w = window.innerWidth, h = window.innerHeight;
+      const showSectors = showLabels && radius < 21.8;
+
+      sectorItems.forEach(s => {
+        proj.copy(s.localPos).multiplyScalar(graphScale).project(camera);
+        const vis = showSectors && proj.z <= 1;
+        s.el.style.display = vis ? "flex" : "none";
+        if (vis) {
+          s.el.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
+          s.el.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
+          s.el.style.opacity = String(opacityProgress);
+        }
+      });
+
+      const past60 = getZoomProgress(radius) > 0.60;
+      const targetBasin = hoveredBasin || selectedBasin;
+
+      peakItems.forEach(p => {
+        const show = Boolean(showLabels && past60 && targetBasin && p.node.basin === targetBasin);
+        if (!show) { p.el.style.display = "none"; return; }
+        proj.copy(p.localPos).multiplyScalar(graphScale).project(camera);
+        const vis = proj.z <= 1;
+        p.el.style.display = vis ? "flex" : "none";
+        if (vis) {
+          p.el.style.left = `${((proj.x * 0.5 + 0.5) * w).toFixed(1)}px`;
+          p.el.style.top = `${((-proj.y * 0.5 + 0.5) * h).toFixed(1)}px`;
+          p.el.style.opacity = String(opacityProgress);
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
