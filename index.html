@@ -1143,12 +1143,7 @@
         }
       };
 
-      sensorEl.addEventListener("pointerenter", handleDiscEnter);
-      sensorEl.addEventListener("pointerleave", handleDiscLeave);
       sensorEl.addEventListener("click", handleClick);
-
-      labelEl.addEventListener("pointerenter", handleLabelEnter);
-      labelEl.addEventListener("pointerleave", handleLabelLeave);
       labelEl.addEventListener("click", handleClick);
 
       return plane;
@@ -1162,25 +1157,24 @@
       } else {
         document.documentElement.classList.remove("scroll-locked");
         document.body.classList.remove("scroll-locked");
+        window.scrollTo({ top: lockedScrollY, behavior: "instant" });
       }
     }
 
-    function updateInspectorPosition() {
-      if (selectedIndex === null) return;
-      // Place the frosted tile directly above the selected disc while keeping both centered in the viewport
-      const discCenterOffset = Math.min(115, Math.max(82, window.innerHeight * 0.11));
-      const discTopRy = (DISC_DIAMETER * 0.5) * 1.24 * viewportScale * SELECTED_ISO_SIN;
-      const tileBottomY = (window.innerHeight * 0.5) + discCenterOffset - discTopRy - 16;
-      const clampedBottomY = Math.max(230, tileBottomY);
-      inspectorEl.style.top = `${clampedBottomY.toFixed(1)}px`;
+    function updateSlicesGradientFade() {
+      if (!slicesWrapEl || !slicesListEl) return;
+      const atBottom = slicesListEl.scrollTop + slicesListEl.clientHeight >= slicesListEl.scrollHeight - 4;
+      slicesWrapEl.classList.toggle("at-bottom", atBottom);
     }
+    slicesListEl.addEventListener("scroll", updateSlicesGradientFade, { passive: true });
 
     function setSelectedPlane(idx) {
+      const wasSelected = selectedIndex !== null;
       selectedIndex = idx;
       highlightedSliceIdx = null;
       if (idx !== null) {
+        hoveredIndex = null;
         ratchetedIndex = idx;
-        if (hoveredIndex !== idx) hoveredIndex = null;
       }
 
       planes.forEach((p, i) => {
@@ -1200,35 +1194,18 @@
       });
 
       if (idx === null) {
-        lockPageScroll(false);
+        if (wasSelected) lockPageScroll(false);
         btnResetEl.classList.add("hidden");
         inspectorEl.classList.remove("visible");
         hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · UNCOMPRESSED STACK";
       } else {
-        // Align the stage smoothly to viewport center, then lock page scrolling completely
-        const stageRect = stageEl.getBoundingClientRect();
-        const targetScrollTop = window.scrollY + stageRect.top + (stageRect.height - window.innerHeight) * 0.5;
-        if (Math.abs(window.scrollY - targetScrollTop) > 4) {
-          window.scrollTo({ top: Math.max(0, targetScrollTop), behavior: "auto" });
-        }
-        lockPageScroll(true);
-
+        if (!wasSelected) lockPageScroll(true);
         btnResetEl.classList.remove("hidden");
         renderInspector(planes[idx]);
-        updateInspectorPosition();
         inspectorEl.classList.add("visible");
-        hudAngleEl.textContent = `SECTOR #${String(idx + 1).padStart(2, "0")} · SCROLL LOCKED · ESC TO EXIT`;
+        hudAngleEl.textContent = `SECTOR #${String(idx + 1).padStart(2, "0")} · SCROLL LOCKED`;
       }
     }
-
-    function updateListScrollFade() {
-      const atBottom =
-        slicesListEl.scrollHeight <= slicesListEl.clientHeight + 2 ||
-        slicesListEl.scrollTop + slicesListEl.clientHeight >= slicesListEl.scrollHeight - 4;
-      slicesWrapEl.classList.toggle("at-bottom", atBottom);
-    }
-
-    slicesListEl.addEventListener("scroll", updateListScrollFade);
 
     function renderInspector(plane) {
       const { sector, slices, sliceTotal } = plane;
@@ -1237,15 +1214,15 @@
       document.getElementById("insp-mcap").textContent = `₹${sector.mcapCr.toFixed(1)}L Cr`;
       document.getElementById("insp-gdp").textContent = `Top 10 + Others`;
 
-      // Default to monotone pie until a specific company row is selected/hovered
-      highlightedSliceIdx = null;
+      highlightedSliceIdx = 0;
 
       slicesListEl.innerHTML = slices.map((sl, sIdx) => {
         const pct = ((sl.value / sliceTotal) * 100).toFixed(1);
+        const dotColor = sIdx === 0 ? HIGHLIGHT_ORANGE : sl.fill;
         return `
-          <div class="slice-row" data-slice="${sIdx}">
+          <div class="slice-row ${sIdx === 0 ? "active" : ""}" data-slice="${sIdx}">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="slice-dot w-2.5 h-2.5 rounded-full shrink-0 border border-white/30" data-base-fill="${sl.fill}" style="background:${sl.fill}"></span>
+              <span class="slice-dot w-2.5 h-2.5 rounded-full shrink-0 border border-white/30" style="background:${dotColor}"></span>
               <span class="truncate text-slate-100 ${sl.isOther ? "italic text-slate-300" : "font-medium"}">${sl.label}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0 mono text-[10.5px]">
@@ -1257,22 +1234,21 @@
       }).join("");
 
       slicesListEl.scrollTop = 0;
-      requestAnimationFrame(updateListScrollFade);
+      requestAnimationFrame(updateSlicesGradientFade);
 
       slicesListEl.querySelectorAll(".slice-row").forEach(row => {
         const sIdx = Number(row.dataset.slice);
         const activateSlice = () => {
           highlightedSliceIdx = sIdx;
-          slicesListEl.querySelectorAll(".slice-row").forEach(r => {
-            r.classList.remove("active");
+          slicesListEl.querySelectorAll(".slice-row").forEach((r, idx) => {
+            const isAct = idx === sIdx;
+            r.classList.toggle("active", isAct);
             const dot = r.querySelector(".slice-dot");
-            if (dot) dot.style.background = dot.dataset.baseFill;
+            if (dot) {
+              dot.style.background = isAct ? HIGHLIGHT_ORANGE : slices[idx].fill;
+            }
           });
-          row.classList.add("active");
-          const activeDot = row.querySelector(".slice-dot");
-          if (activeDot) activeDot.style.background = HIGHLIGHT_ORANGE;
         };
-        row.addEventListener("pointerenter", activateSlice);
         row.addEventListener("click", activateSlice);
       });
     }
@@ -1280,12 +1256,6 @@
     // =========================================================================
     // 4. ANCHORED ASYMMETRIC COMPRESSION (TOP #0 & BOTTOM #23 FIXED, ZERO BOUNCE)
     // =========================================================================
-    function getEffectiveActiveIndex() {
-      if (selectedIndex !== null) return selectedIndex;
-      if (hoveredIndex !== null) return hoveredIndex;
-      return ratchetedIndex;
-    }
-
     function computeTargetPositions() {
       const count = planes.length;
       const halfSpan = ((count - 1) * UNCOMPRESSED_SPACING) * 0.5;
@@ -1293,19 +1263,22 @@
       const bottomAnchorY = halfSpan;
 
       const baseYs = planes.map((_, idx) => topAnchorY + idx * UNCOMPRESSED_SPACING);
-      const activeIdx = getEffectiveActiveIndex();
+      const activeIdx = selectedIndex !== null
+        ? selectedIndex
+        : hoveredIndex !== null
+          ? hoveredIndex
+          : ratchetedIndex;
 
       if (activeIdx === null) {
         return baseYs;
       }
 
-      // Opening breathing room around the active extruded cylinder while keeping #0 and #23 strictly anchored
-      const openAbove = selectedIndex !== null ? 44 : 32;
-      const openBelow = selectedIndex !== null ? 64 : 46;
+      const openAbove = selectedIndex !== null ? 64 : 46;
+      const openBelow = selectedIndex !== null ? 96 : 68;
 
       const nominalY = baseYs[activeIdx];
-      const minAllowedY = topAnchorY + activeIdx * 7.5;
-      const maxAllowedY = bottomAnchorY - (count - 1 - activeIdx) * 7.5 - openBelow;
+      const minAllowedY = topAnchorY + activeIdx * 11.5;
+      const maxAllowedY = bottomAnchorY - (count - 1 - activeIdx) * 11.5 - openBelow;
       const activeTopY = activeIdx === 0
         ? topAnchorY
         : activeIdx === count - 1
@@ -1336,7 +1309,7 @@
     });
 
     // =========================================================================
-    // 5. 3D ISOMETRIC CYLINDER & TOP-10 + OTHERS PIE CHART RENDERER
+    // 5. 3D ISOMETRIC CYLINDER & MONOTONE PIE CHART (+ ORANGE SELECTION)
     // =========================================================================
     function renderPlaneCanvas(plane, isoSin, isSelected) {
       const { ctx, canvasW, canvasH, scale, extrudePx, pieMix, slices, sliceTotal, grainPattern } = plane;
@@ -1352,7 +1325,7 @@
       const ry = rx * isoSin;
 
       // 0. Rimless frosted-glass vertical glow skirt beneath each disc
-      const defaultDrop = 20;
+      const defaultDrop = 28;
       const skirtH = Math.max(defaultDrop, extrudePx);
       ctx.save();
       ctx.beginPath();
@@ -1365,7 +1338,7 @@
 
       const gradBottomY = cy + skirtH + ry * 0.92;
       const skirtGrad = ctx.createLinearGradient(0, cy, 0, gradBottomY);
-      const topAlpha = extrudePx > 0.5 ? lerp(0.32, 0.52, Math.min(1, extrudePx / 34)) : 0.28;
+      const topAlpha = extrudePx > 0.5 ? lerp(0.32, 0.52, Math.min(1, extrudePx / 48)) : 0.28;
       skirtGrad.addColorStop(0, `rgba(241, 245, 249, ${topAlpha.toFixed(3)})`);
       skirtGrad.addColorStop(0.45, `rgba(226, 232, 240, ${(topAlpha * 0.42).toFixed(3)})`);
       skirtGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
@@ -1404,52 +1377,132 @@
       ctx.fill();
       ctx.restore();
 
-      // 2. Animated Top-10 Companies + Cumulative 'Others' Pie Chart (Monotone default, Orange on selection)
+      // 2. Monotone Top-10 Companies + Cumulative 'Others' Pie Chart (Orange on Selected Company)
       if (pieMix > 0.01) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(1, isoSin);
-
         const pieRadius = rx * (0.86 + 0.14 * pieMix);
+        const pieRy = pieRadius * isoSin;
         let startAngle = -Math.PI * 0.5;
         const sweepTotal = Math.PI * 2 * pieMix;
 
-        slices.forEach((sl, sIdx) => {
+        const sliceGeoms = slices.map((sl, sIdx) => {
           const share = sl.value / sliceTotal;
           const sliceAngle = share * sweepTotal;
-          if (sliceAngle <= 0.001) return;
+          const geom = {
+            sl,
+            sIdx,
+            startAngle,
+            endAngle: startAngle + sliceAngle,
+            sliceAngle,
+            isSliceActive: isSelected && highlightedSliceIdx === sIdx
+          };
+          startAngle += sliceAngle;
+          return geom;
+        });
 
-          const midAngle = startAngle + sliceAngle * 0.5;
-          const isSliceActive = isSelected && highlightedSliceIdx === sIdx;
-          const popOut = isSliceActive ? 9 : 0;
-
-          ctx.save();
-          if (popOut > 0) {
-            ctx.translate(Math.cos(midAngle) * popOut, Math.sin(midAngle) * popOut);
-          }
+        // Draw non-selected monotone slices flat on the disc plane
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, isoSin);
+        sliceGeoms.forEach(({ sl, startAngle: a0, endAngle: a1, sliceAngle, isSliceActive }) => {
+          if (sliceAngle <= 0.001 || isSliceActive) return;
 
           ctx.beginPath();
           ctx.moveTo(0, 0);
-          ctx.arc(0, 0, pieRadius, startAngle, startAngle + sliceAngle);
+          ctx.arc(0, 0, pieRadius, a0, a1);
           ctx.closePath();
 
-          ctx.globalAlpha = (isSliceActive ? 0.98 : 0.92) * pieMix;
-          ctx.fillStyle = isSliceActive ? HIGHLIGHT_ORANGE : sl.fill;
+          ctx.globalAlpha = 0.92 * pieMix;
+          ctx.fillStyle = sl.fill;
           ctx.fill();
 
-          ctx.lineWidth = isSliceActive ? 2.2 : 1.1;
-          ctx.strokeStyle = isSliceActive ? "#fed7aa" : "rgba(24, 26, 29, 0.72)";
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = "rgba(24, 26, 29, 0.72)";
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Draw selected company slice extruded vertically UPWARD and highlighted in orange
+        const activeGeom = sliceGeoms.find((g) => g.isSliceActive && g.sliceAngle > 0.001);
+        if (activeGeom) {
+          const { startAngle: a0, endAngle: a1 } = activeGeom;
+          const liftY = 10 * pieMix;
+          const topCy = cy - liftY;
+
+          const x0 = cx + Math.cos(a0) * pieRadius;
+          const y0Base = cy + Math.sin(a0) * pieRy;
+          const y0Top = topCy + Math.sin(a0) * pieRy;
+
+          const x1 = cx + Math.cos(a1) * pieRadius;
+          const y1Base = cy + Math.sin(a1) * pieRy;
+          const y1Top = topCy + Math.sin(a1) * pieRy;
+
+          ctx.save();
+          ctx.globalAlpha = 0.96 * pieMix;
+
+          // Left/Start radial vertical wall
+          ctx.beginPath();
+          ctx.moveTo(cx, topCy);
+          ctx.lineTo(x0, y0Top);
+          ctx.lineTo(x0, y0Base);
+          ctx.lineTo(cx, cy);
+          ctx.closePath();
+          ctx.fillStyle = HIGHLIGHT_ORANGE;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+          ctx.fill();
+
+          // Right/End radial vertical wall
+          ctx.beginPath();
+          ctx.moveTo(cx, topCy);
+          ctx.lineTo(x1, y1Top);
+          ctx.lineTo(x1, y1Base);
+          ctx.lineTo(cx, cy);
+          ctx.closePath();
+          ctx.fillStyle = HIGHLIGHT_ORANGE;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.44)";
+          ctx.fill();
+
+          // Curved outer perimeter wall of the extruded wedge
+          ctx.beginPath();
+          ctx.ellipse(cx, topCy, pieRadius, pieRy, 0, a0, a1, false);
+          ctx.lineTo(x1, y1Base);
+          ctx.ellipse(cx, cy, pieRadius, pieRy, 0, a1, a0, true);
+          ctx.closePath();
+          ctx.fillStyle = HIGHLIGHT_ORANGE;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+          ctx.fill();
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.85)";
+          ctx.stroke();
+
+          // Elevated top face of the extruded orange slice
+          ctx.save();
+          ctx.translate(cx, topCy);
+          ctx.scale(1, isoSin);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, pieRadius, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = HIGHLIGHT_ORANGE;
+          ctx.fill();
+          ctx.lineWidth = 2.0;
+          ctx.strokeStyle = "#fdba74";
           ctx.stroke();
           ctx.restore();
 
-          startAngle += sliceAngle;
-        });
-
-        ctx.restore();
+          ctx.restore();
+        }
       }
 
       // 3. Cut out any area visually overlapped by higher rings (strictly alpha = 0)
-      const currentActiveIdx = getEffectiveActiveIndex();
+      const activeIdx = selectedIndex !== null
+        ? selectedIndex
+        : hoveredIndex !== null
+          ? hoveredIndex
+          : ratchetedIndex;
+
       ctx.save();
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0, 0, 0, 1)";
@@ -1457,9 +1510,8 @@
         if (j === plane.index) continue;
         const other = planes[j];
         const occludes =
-          (selectedIndex === j) ||
-          (selectedIndex !== plane.index && currentActiveIdx === j) ||
-          (selectedIndex !== plane.index && currentActiveIdx !== plane.index && j < plane.index);
+          (activeIdx === j) ||
+          (activeIdx !== plane.index && j < plane.index);
         if (!occludes) continue;
 
         const dy = other.y - plane.y;
@@ -1486,39 +1538,42 @@
     }
 
     // =========================================================================
-    // 6. HIGH-RESISTANCE FLAGSHIP SCROLL RATCHET ACROSS THE 24 SECTOR RINGS
+    // 6. SMOOTH SCROLL-LINKED DISK PROGRESSION ACROSS THE PAGE
     // =========================================================================
-    let ratchetAccum = 0;
-    let boundaryEscapeAccum = 0;
-    let ratchetReleaseTimer = null;
+    function updateScrollLinkedFocus() {
+      if (selectedIndex !== null) return;
 
-    // Deliberately heavy resistance so each ring transition demands intentional scroll effort
-    const RATCHET_STEP_PX = 165;
-    // Extra breakout resistance at #01 (top) and #24 (bottom) before releasing back to page scroll
-    const BOUNDARY_BREAKOUT_PX = 240;
-    const TOUCH_STEP_PX = 78;
+      const rect = stageEl.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const scrollY = window.scrollY;
 
-    function updateRatchetMeter() {
-      if (!ratchetMeterFillEl) return;
-      if (selectedIndex !== null) {
-        ratchetMeterFillEl.style.width = "100%";
+      // Before reaching the stack at the very top of Page 1, keep uncompressed stack
+      if (scrollY < 16 && rect.top > vh * 0.28) {
+        ratchetedIndex = null;
+        if (ratchetMeterFillEl) ratchetMeterFillEl.style.width = "0%";
         return;
       }
-      const pct = Math.min(100, Math.round((Math.abs(ratchetAccum) / RATCHET_STEP_PX) * 100));
-      ratchetMeterFillEl.style.width = `${pct}%`;
+
+      // Past the stack into Page 2, release focus smoothly
+      if (rect.bottom < vh * 0.35) {
+        ratchetedIndex = null;
+        if (ratchetMeterFillEl) ratchetMeterFillEl.style.width = "100%";
+        return;
+      }
+
+      // Map the viewport center line smoothly across the full height of #stage (#01 -> #24)
+      const activeTop = rect.top + rect.height * 0.14;
+      const activeBottom = rect.bottom - rect.height * 0.14;
+      const span = Math.max(1, activeBottom - activeTop);
+      const progress = Math.max(0, Math.min(1, (vh * 0.52 - activeTop) / span));
+
+      ratchetedIndex = Math.min(planes.length - 1, Math.floor(progress * planes.length));
+      if (ratchetMeterFillEl) {
+        ratchetMeterFillEl.style.width = `${Math.round(progress * 100)}%`;
+      }
     }
 
-    function resetRatchetTimer() {
-      clearTimeout(ratchetReleaseTimer);
-      ratchetReleaseTimer = setTimeout(() => {
-        ratchetAccum = 0;
-        boundaryEscapeAccum = 0;
-        updateRatchetMeter();
-        if (selectedIndex === null && hoveredIndex === null) {
-          ratchetedIndex = null;
-        }
-      }, 2400);
-    }
+    window.addEventListener("scroll", updateScrollLinkedFocus, { passive: true });
 
     window.addEventListener(
       "wheel",
@@ -1530,89 +1585,9 @@
             return;
           }
           e.preventDefault();
-          return;
         }
-
-        const rect = stageEl.getBoundingClientRect();
-        const vh = window.innerHeight;
-        // Engage ratchet while the flagship stack stage occupies center viewport
-        const stageEngaged = rect.top <= vh * 0.25 && rect.bottom >= vh * 0.75;
-        if (!stageEngaged) {
-          ratchetAccum = 0;
-          boundaryEscapeAccum = 0;
-          updateRatchetMeter();
-          return;
-        }
-
-        // Normalize wheel delta across mouse notches and high-DPI trackpads
-        const rawDelta = e.deltaMode === 1 ? e.deltaY * 28 : e.deltaY;
-        if (Math.abs(rawDelta) < 1) return;
-
-        // Require deliberate sustained scroll to break out at top (#01) or bottom (#24)
-        if (rawDelta < 0 && ratchetedIndex === 0) {
-          boundaryEscapeAccum += Math.abs(rawDelta);
-          if (boundaryEscapeAccum < BOUNDARY_BREAKOUT_PX) {
-            e.preventDefault();
-            return;
-          }
-          boundaryEscapeAccum = 0;
-          ratchetAccum = 0;
-          updateRatchetMeter();
-          return;
-        }
-        if (rawDelta > 0 && ratchetedIndex === planes.length - 1) {
-          boundaryEscapeAccum += Math.abs(rawDelta);
-          if (boundaryEscapeAccum < BOUNDARY_BREAKOUT_PX) {
-            e.preventDefault();
-            return;
-          }
-          boundaryEscapeAccum = 0;
-          ratchetAccum = 0;
-          updateRatchetMeter();
-          return;
-        }
-
-        boundaryEscapeAccum = 0;
-        e.preventDefault();
-
-        // Reset partial tension if scroll direction reverses
-        if ((ratchetAccum > 0 && rawDelta < 0) || (ratchetAccum < 0 && rawDelta > 0)) {
-          ratchetAccum = 0;
-        }
-
-        // Apply slight nonlinear damping to rapid flicks so fast wheel spins feel weighted
-        const dampedDelta = Math.sign(rawDelta) * Math.min(Math.abs(rawDelta), 88);
-        ratchetAccum += dampedDelta;
-
-        if (Math.abs(ratchetAccum) >= RATCHET_STEP_PX) {
-          const dir = ratchetAccum > 0 ? 1 : -1;
-          ratchetAccum = 0;
-          hoveredIndex = null;
-
-          if (ratchetedIndex === null) {
-            ratchetedIndex = dir > 0 ? 0 : planes.length - 1;
-          } else {
-            ratchetedIndex = Math.max(0, Math.min(planes.length - 1, ratchetedIndex + dir));
-          }
-          resetRatchetTimer();
-        } else {
-          resetRatchetTimer();
-        }
-        updateRatchetMeter();
       },
       { passive: false }
-    );
-
-    // High-resistance touch swipe ratchet for mobile/tablet when browsing the stack
-    let touchStartY = null;
-    window.addEventListener(
-      "touchstart",
-      (e) => {
-        if (e.touches.length === 1) {
-          touchStartY = e.touches[0].clientY;
-        }
-      },
-      { passive: true }
     );
 
     window.addEventListener(
@@ -1623,36 +1598,7 @@
             return;
           }
           e.preventDefault();
-          return;
         }
-        if (touchStartY === null || e.touches.length !== 1) return;
-
-        const rect = stageEl.getBoundingClientRect();
-        const vh = window.innerHeight;
-        const stageEngaged = rect.top <= vh * 0.25 && rect.bottom >= vh * 0.75;
-        if (!stageEngaged) return;
-
-        const dy = touchStartY - e.touches[0].clientY;
-        if (dy < 0 && ratchetedIndex === 0) return;
-        if (dy > 0 && ratchetedIndex === planes.length - 1) return;
-
-        e.preventDefault();
-        ratchetAccum = (dy / TOUCH_STEP_PX) * RATCHET_STEP_PX;
-        updateRatchetMeter();
-
-        if (Math.abs(dy) < TOUCH_STEP_PX) return;
-
-        touchStartY = e.touches[0].clientY;
-        ratchetAccum = 0;
-        updateRatchetMeter();
-        const dir = dy > 0 ? 1 : -1;
-        hoveredIndex = null;
-        if (ratchetedIndex === null) {
-          ratchetedIndex = dir > 0 ? 0 : planes.length - 1;
-        } else {
-          ratchetedIndex = Math.max(0, Math.min(planes.length - 1, ratchetedIndex + dir));
-        }
-        resetRatchetTimer();
       },
       { passive: false }
     );
@@ -1663,94 +1609,89 @@
     let currentIsoSin = DEFAULT_ISO_SIN;
     let currentZoom = 1.0;
     let currentPanY = 0;
-    let currentScreenOffsetY = 0;
     let viewportScale = 1.0;
 
     function updateViewportScale() {
-      const hRatio = window.innerHeight / 1060;
-      const wRatio = window.innerWidth / 1380;
-      viewportScale = Math.max(0.68, Math.min(1.18, Math.min(hRatio * 0.90 + 0.10, wRatio * 0.65 + 0.35)));
-      if (selectedIndex !== null) {
-        updateInspectorPosition();
-      }
+      const hRatio = window.innerHeight / 980;
+      const wRatio = window.innerWidth / 1280;
+      viewportScale = Math.max(0.68, Math.min(1.22, Math.min(hRatio * 0.90 + 0.08, wRatio * 0.65 + 0.35)));
     }
     updateViewportScale();
     window.addEventListener("resize", updateViewportScale);
 
     const LERP_FACTOR = 0.14;
-    const HOVER_LERP_FACTOR = 0.085;
+    const HOVER_LERP_FACTOR = 0.075;
 
     function animate() {
       requestAnimationFrame(animate);
 
       const anySelected = selectedIndex !== null;
-      const activeIdx = getEffectiveActiveIndex();
-      const anyHighlighted = activeIdx !== null;
+      const focusIdx = anySelected
+        ? selectedIndex
+        : hoveredIndex !== null
+          ? hoveredIndex
+          : ratchetedIndex;
+      const hasFocus = focusIdx !== null;
 
       const activeRate = anySelected ? LERP_FACTOR : HOVER_LERP_FACTOR;
       const goalIsoSin = anySelected ? SELECTED_ISO_SIN : DEFAULT_ISO_SIN;
       currentIsoSin = lerp(currentIsoSin, goalIsoSin, activeRate);
 
-      // Balanced zoom on click so the 75%-larger disc + dialogue tile above sit centered together
-      const goalZoom = (anySelected ? 1.24 : 1.0) * viewportScale;
+      // +44% centered zoom when clicked, scaled proportionally to current screen size
+      const goalZoom = (anySelected ? 1.44 : 1.0) * viewportScale;
       currentZoom = lerp(currentZoom, goalZoom, LERP_FACTOR);
 
       const targetYs = computeTargetPositions();
 
-      // Align clicked disc slightly below mid-center so the frosted tile above + disc are centered together
-      const goalScreenOffsetY = anySelected ? Math.min(115, Math.max(82, window.innerHeight * 0.11)) : 0;
-      currentScreenOffsetY = lerp(currentScreenOffsetY, goalScreenOffsetY, LERP_FACTOR);
-
-      const targetPanY = anySelected ? targetYs[selectedIndex] : 0;
+      // When clicked, align selected disc slightly lower than mid-center so the dialogue tile + disc sit centered together
+      let targetPanY = 0;
+      if (anySelected) {
+        const stageRect = stageEl.getBoundingClientRect();
+        const stageCenterY = stageRect.top + stageRect.height * 0.5;
+        const desiredScreenY = window.innerHeight * 0.5 + 112;
+        const scrollShiftInStackSpace = (stageCenterY - desiredScreenY) / Math.max(0.1, goalZoom);
+        targetPanY = targetYs[selectedIndex] + scrollShiftInStackSpace;
+      }
       currentPanY = lerp(currentPanY, targetPanY, LERP_FACTOR);
 
-      // Apply screen-space lower-center offset first, then zoom around it, then pan to selected plane
-      stackCamera.style.transform = `translate3d(0px, ${currentScreenOffsetY.toFixed(2)}px, 0px) scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
+      stackCamera.style.transform = `scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
 
-      if (!anySelected) {
-        if (ratchetedIndex !== null) {
-          hudAngleEl.textContent = `RATCHET FOCUS: #${String(ratchetedIndex + 1).padStart(2, "0")} ${SECTORS[ratchetedIndex].name.toUpperCase()}`;
-        } else {
-          hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · UNCOMPRESSED STACK";
-        }
+      if (!anySelected && ratchetedIndex !== null) {
+        hudAngleEl.textContent = `SECTOR #${String(ratchetedIndex + 1).padStart(2, "0")} / 24 · SCROLLING STACK`;
+      } else if (!anySelected) {
+        hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · UNCOMPRESSED STACK";
       }
 
       for (let i = 0; i < planes.length; i++) {
         const p = planes[i];
         const isSelected = selectedIndex === i;
-        const isActive = activeIdx === i;
+        const isFocused = focusIdx === i;
         const planeRate = isSelected ? LERP_FACTOR : HOVER_LERP_FACTOR;
 
-        // Monotonic linear interpolation for vertical spacing (top & bottom anchored)
         p.y = lerp(p.y, targetYs[i], planeRate);
         p.scale = 1.0;
 
-        // 3D cylinder extrusion depth when hovered, ratcheted, or clicked
-        const goalExtrude = isSelected ? 34 : isActive ? 26 : 0;
+        // 3D cylinder extrusion depth when focused or clicked
+        const goalExtrude = isSelected ? 49 : isFocused ? 38.5 : 0;
         p.extrudePx = lerp(p.extrudePx, goalExtrude, planeRate);
 
         // Top-10 + Others pie chart blend
-        const goalPie = isActive ? 1.0 : 0.0;
+        const goalPie = isFocused ? 1.0 : 0.0;
         p.pieMix = lerp(p.pieMix, goalPie, planeRate);
 
-        // Smooth 20% dimming of all other discs on hover, ratchet, or click (0.75 -> 0.55)
+        // Smooth 20% dimming of all other discs on scroll-focus or click (0.75 -> 0.55)
         let goalOpacity = 0.75;
-        if (anySelected) {
-          goalOpacity = isSelected ? 1.0 : 0.55;
-        } else if (anyHighlighted) {
-          goalOpacity = isActive ? 0.96 : 0.55;
+        if (hasFocus) {
+          goalOpacity = isFocused ? (isSelected ? 1.0 : 0.96) : 0.55;
         }
         p.opacity = lerp(p.opacity, goalOpacity, planeRate);
 
-        // Position disc unit at (0, p.y) relative to stackCamera
         p.unitEl.style.transform = `translate3d(0px, ${p.y.toFixed(2)}px, 0px)`;
-        p.unitEl.style.zIndex = isSelected ? "55" : isActive ? "50" : i === 0 ? "45" : String(30 - i);
+        p.unitEl.style.zIndex = isSelected ? "55" : isFocused ? "50" : i === 0 ? "45" : String(30 - i);
 
-        // Center hit canvas at top ellipse center (canvasW * 0.5, canvasH * 0.42)
         p.hitEl.style.transform = `translate3d(${(-p.canvasW * 0.5).toFixed(1)}px, ${(-p.canvasH * 0.42).toFixed(1)}px, 0px)`;
         p.hitEl.style.opacity = p.opacity.toFixed(3);
 
-        // Match interactive ellipse hit sensor strictly to the visible disc silhouette
         const sensorW = DISC_DIAMETER * p.scale;
         const sensorH = Math.max(24, sensorW * currentIsoSin + p.extrudePx);
         p.sensorEl.style.width = `${sensorW.toFixed(1)}px`;
@@ -1759,8 +1700,8 @@
 
         // Frame-synced alternating left/right plain-text sector labels
         const discVisualRadius = (DISC_DIAMETER * 0.5) * p.scale;
-        const gap = 14;
-        const isLabelHighlighted = isActive || p.labelHovered;
+        const gap = 18;
+        const isLabelHighlighted = (isFocused && !isSelected) || p.labelHovered;
         const goalLabelScale = isSelected ? 1.12 : isLabelHighlighted ? 1.07 : 1.0;
         p.labelScale = lerp(p.labelScale, goalLabelScale, planeRate);
 
@@ -1770,11 +1711,7 @@
           : (discVisualRadius + gap);
 
         p.labelX = lerp(p.labelX, goalLabelX, planeRate);
-        const goalLabelOpacity = anySelected
-          ? (isSelected ? 1.0 : 0.45)
-          : anyHighlighted
-            ? (isActive ? 1.0 : 0.55)
-            : 1.0;
+        const goalLabelOpacity = hasFocus ? (isFocused ? 1.0 : 0.52) : 1.0;
         p.labelOpacity = lerp(p.labelOpacity, goalLabelOpacity, planeRate);
 
         p.labelEl.classList.toggle("is-hovered", isLabelHighlighted && !isSelected);
