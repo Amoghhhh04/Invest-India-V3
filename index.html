@@ -1,147 +1,26 @@
-<!DOCTYPE html><html lang="en" class="dark"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Invest India — 24 Sector Isometric Stack</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config" data-stitch-original-src="51fae763ca93861d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'copper-glow': '#E07A5F',
-        'champagne-gold': '#F2CC8F',
-        'jade-mint': '#5EDBC1',
-        'light-primary': '#9A442D',
-        'light-on-primary': '#FFFFFF',
-        'light-primary-container': '#E07A5F',
-        'light-on-primary-container': '#5B1604',
-        'light-secondary': '#765A28',
-        'light-on-secondary': '#FFFFFF',
-        'light-secondary-container': '#FED799',
-        'light-on-secondary-container': '#785C2A',
-        'light-tertiary': '#006B5B',
-        'light-on-tertiary': '#FFFFFF',
-        'light-background': '#FAF8FF',
-        'light-on-background': '#171B27',
-        'light-surface': '#FAF8FF',
-        'light-surface-container-low': '#F2F3FF',
-        'light-surface-container': '#EAEDFD',
-        'light-surface-container-high': '#E5E7F8',
-        'light-on-surface': '#171B27',
-        'light-on-surface-variant': '#55423E',
-        'light-outline': '#88726D',
-        'light-outline-variant': '#DBC1BA',
-        'dark-primary': '#FFB4A1',
-        'dark-on-primary': '#5D1805',
-        'dark-primary-container': '#E07A5F',
-        'dark-on-primary-container': '#5B1604',
-        'dark-secondary': '#E6C185',
-        'dark-on-secondary': '#422C00',
-        'dark-secondary-container': '#5C4212',
-        'dark-on-secondary-container': '#D4B075',
-        'dark-tertiary': '#5EDBC1',
-        'dark-on-tertiary': '#00382F',
-        'dark-error': '#FFB4AB',
-        'dark-on-error': '#690005',
-        'dark-background': '#0F131E',
-        'dark-on-background': '#DFE2F2',
-        'dark-surface': '#0F131E',
-        'dark-surface-container-lowest': '#0A0E19',
-        'dark-surface-container-low': '#171B27',
-        'dark-surface-container': '#1B1F2B',
-        'dark-surface-container-high': '#262A36',
-        'dark-surface-container-highest': '#313441',
-        'dark-on-surface': '#DFE2F2',
-        'dark-on-surface-variant': '#DBC1BA',
-        'dark-outline': '#A38B86',
-        'dark-outline-variant': '#55423E',
-      },
-      borderRadius: {
-        'sm': '6px',
-        'DEFAULT': '10px',
-        'md': '14px',
-        'lg': '18px',
-        'xl': '24px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '16px',
-        'gutter-lg': '24px',
-        'gutter-xl': '32px',
-        'section': '64px',
-        'page-margin': '28px',
-      },
-      fontFamily: {
-        'display': ['"Outfit"', 'sans-serif'],
-        'headline': ['"Outfit"', 'sans-serif'],
-        'title': ['"Outfit"', 'sans-serif'],
-        'body': ['"Hanken Grotesk"', 'sans-serif'],
-        'label': ['"Geist Mono"', 'sans-serif'],
-      },
-      fontSize: {
-        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
-        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
-        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.4px', fontWeight: '600' }],
-        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
-        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
-        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-md': ['11px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
-        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '500' }],
-      },
-      transitionDuration: {
-        'state-change': '160ms',
-        'surface-enter': '240ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Hanken+Grotesk:wght@400;500;600&amp;family=Geist+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
     :root {
-      --bg-indigo-deep: #0A0E19;
-      --bg-indigo: #0F131E;
-      --bg-indigo-elevated: #171B27;
-      --ink-primary: #F4F5F8;
-      --ink-secondary: #C3C6D6;
-      --ink-muted: #8D909F;
-      --copper: #E07A5F;
-      --champagne: #F2CC8F;
-      --jade: #5EDBC1;
-      --glass-hud: rgba(17, 21, 33, 0.82);
-      --border-subtle: rgba(242, 204, 143, 0.16);
-      --border-card: rgba(223, 226, 242, 0.11);
+      --bg-charcoal: #181a1d;
+      --bg-charcoal-deep: #111316;
+      --ink-primary: #f8fafc;
+      --ink-secondary: #cbd5e1;
+      --ink-muted: #94a3b8;
+      --glass-hud: rgba(24, 26, 29, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --border-card: rgba(255, 255, 255, 0.12);
     }
+
     * {
       box-sizing: border-box;
     }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -151,84 +30,76 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       overflow-y: auto;
       scroll-behavior: smooth;
       background:
-        radial-gradient(ellipse 70% 50% at 50% 48%, rgba(224, 122, 95, 0.065) 0%, rgba(242, 204, 143, 0.03) 38%, rgba(15, 19, 30, 0.94) 72%, var(--bg-indigo-deep) 100%),
-        var(--bg-indigo);
+        radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.055) 0%, rgba(24, 26, 29, 0.92) 55%, var(--bg-charcoal-deep) 100%),
+        var(--bg-charcoal);
       color: var(--ink-primary);
-      font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
       user-select: none;
     }
-    .font-display-serif, h1, h2, h3 {
-      font-family: "Outfit", sans-serif;
-    }
+
     .mono {
-      font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
     /* Two-page scrollable editorial container bridged by the 3D stack */
     .page-section {
       position: relative;
       z-index: 20;
-      max-width: 1120px;
+      width: 100%;
+      max-width: min(1120px, 92vw);
       margin: 0 auto;
-      padding: 64px 28px;
+      padding: clamp(28px, 5vh, 56px) clamp(16px, 3vw, 32px);
+      text-align: center;
       pointer-events: auto;
     }
+
+    #page-top {
+      min-height: 56vh;
+      padding-top: clamp(32px, 6vh, 64px);
+    }
+
+    #page-bottom {
+      min-height: 85vh;
+      padding-top: clamp(48px, 8vh, 96px);
+      padding-bottom: clamp(64px, 10vh, 120px);
+    }
+
     .editorial-card {
-      position: relative;
-      background: linear-gradient(165deg, rgba(27, 31, 43, 0.82) 0%, rgba(17, 21, 33, 0.72) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border-card);
-      border-radius: 18px;
-      padding: 22px 24px;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.07),
-        0 18px 40px rgba(4, 7, 15, 0.45);
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      background: transparent;
+      border: none;
+      padding: clamp(14px, 2vh, 24px) clamp(16px, 2vw, 24px);
+      text-align: center;
     }
-    .editorial-card:hover {
-      border-color: rgba(242, 204, 143, 0.28);
-    }
-    /* Bridge stage hosting the centered 3D isometric stack */
+
+    /* Bridge stage hosting the centered 3D isometric stack across all viewport sizes */
     #stage {
       position: relative;
       width: 100%;
-      min-height: 760px;
+      height: clamp(820px, 102vh, 1180px);
       display: grid;
       place-items: center;
-      padding: 0;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(242, 204, 143, 0.045) 0%, rgba(224, 122, 95, 0.025) 35%, transparent 68%);
-      border-top: 1px solid rgba(242, 204, 143, 0.12);
-      border-bottom: 1px solid rgba(242, 204, 143, 0.12);
+      padding-top: 0;
+      margin-top: -14vh;
+      margin-bottom: -8vh;
+      overflow: visible;
+      background: transparent;
+      border: none;
       z-index: 10;
     }
-    /* Subtle architectural axis spine bridging Page 1 through the 3D stack to Page 2 */
-    #stage::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      width: 1px;
-      transform: translateX(-50%);
-      background: linear-gradient(to bottom, rgba(242, 204, 143, 0.24), rgba(242, 204, 143, 0.12) 22%, rgba(242, 204, 143, 0.12) 78%, rgba(242, 204, 143, 0.24));
-      pointer-events: none;
-      z-index: 0;
-    }
-    /* Subtle architectural grid */
+
+    /* Subtle architectural grid matching reference framing */
     #backdrop-grid {
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(223, 226, 242, 0.024) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(223, 226, 242, 0.024) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
       background-size: 56px 56px;
       pointer-events: none;
       z-index: 1;
     }
+
     /* Zero-size origin at exact mathematical center of screen */
     #stack-camera {
       position: relative;
@@ -236,8 +107,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       height: 0;
       transform-origin: 0 0;
       will-change: transform;
-      z-index: 5;
     }
+
     /* Minimal HUD framing */
     .hud-overlay {
       position: absolute;
@@ -247,32 +118,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 22px 28px;
+      padding: clamp(80px, 14vh, 150px) clamp(16px, 2.5vw, 32px) clamp(56px, 10vh, 110px);
     }
-    .hud-btn {
+
+    .hud-panel {
       pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(23, 27, 39, 0.85);
+      background: var(--glass-hud);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(242, 204, 143, 0.3);
-      color: var(--champagne);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+      border-radius: 14px;
+      padding: 13px 17px;
+      max-width: 440px;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--ink-primary);
       border-radius: 10px;
       padding: 8px 14px;
       font-size: 11.5px;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
     }
     .hud-btn:hover {
-      background: rgba(224, 122, 95, 0.18);
-      border-color: var(--champagne);
-      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.45);
     }
+
     /* Individual sector plane unit anchored at stack center (0, 0) */
     .plane-unit {
       position: absolute;
@@ -283,6 +163,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       will-change: transform;
       pointer-events: none;
     }
+
     /* Plain floating sector text alternating left & right — no tiles or boxes */
     .sector-label {
       position: absolute;
@@ -290,11 +171,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       top: 0;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       white-space: nowrap;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 500;
-      letter-spacing: 0.015em;
+      letter-spacing: 0.01em;
       color: var(--ink-primary);
       background: transparent;
       border: none;
@@ -302,48 +183,52 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       pointer-events: auto;
       cursor: pointer;
       will-change: transform, opacity;
-      text-shadow: 0 2px 8px rgba(10, 14, 25, 0.92);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
       transition: color 0.16s ease;
     }
+
     .sector-label.is-hovered,
     .sector-label.is-selected {
-      color: var(--champagne);
+      color: #7dd3fc;
       font-weight: 600;
-      text-shadow: 0 2px 14px rgba(242, 204, 143, 0.35), 0 1px 6px rgba(10, 14, 25, 0.95);
+      text-shadow: 0 2px 12px rgba(56, 189, 248, 0.35), 0 1px 6px rgba(0, 0, 0, 0.9);
     }
+
     .sector-label.is-hovered .rank-tag,
-    .sector-label.is-selected .rank-tag {
-      color: var(--copper);
-    }
+    .sector-label.is-selected .rank-tag,
     .sector-label.is-hovered .mcap-tag,
     .sector-label.is-selected .mcap-tag {
-      color: #FFEED9;
+      color: #e0f2fe;
     }
+
     .sector-label.is-hovered .leader-line,
     .sector-label.is-selected .leader-line {
-      background: linear-gradient(90deg, rgba(224, 122, 95, 0.85), rgba(242, 204, 143, 0.85));
-      width: 24px;
+      background: rgba(125, 211, 252, 0.72);
     }
+
     .leader-line {
       display: inline-block;
       width: 18px;
       height: 1px;
-      background: rgba(223, 226, 242, 0.25);
+      background: rgba(255, 255, 255, 0.28);
       flex-shrink: 0;
-      transition: background 0.16s ease, width 0.16s ease;
+      transition: background-color 0.16s ease;
     }
+
     .sector-label .rank-tag {
       font-size: 8.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink-muted);
       transition: color 0.16s ease;
     }
+
     .sector-label .mcap-tag {
       font-size: 8.5px;
       font-weight: 500;
       color: var(--ink-secondary);
       transition: color 0.16s ease;
     }
+
     /* Interactive disc hit wrapper */
     .plane-hit {
       position: absolute;
@@ -352,6 +237,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       pointer-events: none;
       will-change: transform, opacity;
     }
+
     .plane-ellipse-sensor {
       position: absolute;
       left: 50%;
@@ -361,68 +247,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       pointer-events: auto;
       cursor: pointer;
     }
+
     .plane-canvas {
       display: block;
       width: 100%;
       height: 100%;
       pointer-events: none;
     }
+
+    .plane-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
     /* Fixed right-hand inspector panel (never shifts centered 3D stack) */
     #sector-inspector {
       position: fixed;
-      right: 26px;
+      right: 24px;
       top: 50%;
       z-index: 45;
-      width: 360px;
+      width: 348px;
       max-width: calc(100vw - 40px);
-      background: linear-gradient(170deg, rgba(23, 27, 39, 0.92) 0%, rgba(12, 16, 28, 0.94) 100%);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(242, 204, 143, 0.22);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 26px 56px rgba(4, 7, 15, 0.65);
-      border-radius: 18px;
-      padding: 18px 20px;
+      background: rgba(22, 24, 28, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+      border-radius: 16px;
+      padding: 16px 18px;
       opacity: 0;
       transform: translate3d(18px, -50%, 0);
       pointer-events: none;
-      transition: opacity 0.24s cubic-bezier(0.2, 0, 0, 1), transform 0.24s cubic-bezier(0.2, 0, 0, 1);
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
     #sector-inspector.visible {
       opacity: 1;
       transform: translate3d(0, -50%, 0);
       pointer-events: auto;
     }
+
     .slice-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 9px;
-      border-radius: 9px;
-      border: 1px solid transparent;
+      padding: 5px 8px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: background-color 0.14s ease, border-color 0.14s ease;
+      transition: background-color 0.14s ease;
     }
-    .slice-row:hover {
-      background: rgba(242, 204, 143, 0.07);
+    .slice-row:hover, .slice-row.active {
+      background: rgba(255, 255, 255, 0.1);
     }
-    .slice-row.active {
-      background: rgba(224, 122, 95, 0.12);
-      border-color: rgba(242, 204, 143, 0.28);
-    }
-    /* Custom subtle scrollbar for inspector slice list */
-    #insp-slices::-webkit-scrollbar {
-      width: 4px;
-    }
-    #insp-slices::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    #insp-slices::-webkit-scrollbar-thumb {
-      background: rgba(242, 204, 143, 0.22);
-      border-radius: 9999px;
-    }
+
     @media (max-width: 768px) {
       #sector-inspector {
         top: auto;
@@ -438,115 +316,99 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </style>
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body">
+<body>
   <div id="backdrop-grid"></div>
 
   <!-- PAGE 1: CAPITAL ARCHITECTURE & MACRO OVERVIEW -->
-  <section id="page-top" class="page-section">
-    <header class="flex flex-col items-center text-center pb-2">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dark-surface-container-high/80 border border-champagne-gold/25 mb-4">
-        <span class="w-1.5 h-1.5 rounded-full bg-copper-glow"></span>
-        <span class="mono text-[10.5px] font-semibold uppercase tracking-widest text-champagne-gold">
-          INVEST INDIA · SECTOR ARCHITECTURE
-        </span>
-      </div>
-      <h1 class="font-display text-display-lg-mobile md:text-display-lg tracking-tight text-dark-on-surface text-balance">
-        Invest India
+  <section id="page-top" class="page-section flex flex-col items-center justify-start pb-0">
+    <div class="flex flex-col items-center justify-center text-center">
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
+        INVEST INDIA
       </h1>
-      <p class="font-body text-body-md text-dark-on-surface-variant max-w-2xl mt-3 text-pretty">
-        An interactive architectural cross-section of India’s 24 primary economic sectors ranked by market capitalization and GDP contribution. Hover or click any disc in the isometric stack below to inspect its top-10 company composition.
+      <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mt-3">
+        An interactive architectural cross-section of India’s 24 primary economic sectors ranked by market capitalization and GDP contribution. Scroll into the isometric stack below to inspect individual sectors and their top-10 company compositions.
       </p>
-    </header>
+    </div>
   </section>
 
-  <!-- BRIDGE: CENTERED 3D ISOMETRIC STACK -->
+  <!-- BRIDGE: CENTERED 3D ISOMETRIC STACK (HALF IN LANDING VIEWPORT, HALF IN PAGE BELOW) -->
   <main id="stage">
     <div id="stack-camera"></div>
-    <!-- Indigo Vault & Champagne HUD -->
+
+    <!-- Minimal Slate-Charcoal & Frosted-White HUD -->
     <div class="hud-overlay">
-      <div class="flex items-start justify-between gap-4 flex-wrap">
-        <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-dark-surface-container-low/75 backdrop-blur-md border border-white/10">
-          <span class="w-2 h-2 rounded-full bg-jade-mint"></span>
-          <span class="mono text-[10.5px] tracking-wider text-dark-on-surface-variant">
-            24 LISTED SECTORS · HOVER TO EXTRUDE · CLICK TO INSPECT
-          </span>
-        </div>
-        <div class="flex items-center gap-2 ml-auto">
-          <button id="btn-reset" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="hud-btn mono hidden">
-            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">restart_alt</span>
-            <span>Reset View (Esc)</span>
+      <div class="flex items-start justify-end gap-4 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button id="btn-reset" type="button" class="hud-btn mono hidden">
+            Reset View (Esc)
           </button>
         </div>
       </div>
-      <div class="flex items-center justify-between text-[11px] mono text-dark-on-surface-variant/80 flex-wrap gap-2">
-        <span id="hud-angle" class="px-2.5 py-1 rounded bg-dark-surface-container-low/70 border border-white/10">
-          ISOMETRIC VIEW: 10.0° · UNCOMPRESSED STACK
-        </span>
-        <a href="#page-bottom" class="px-2.5 py-1 rounded bg-dark-surface-container-low/70 border border-white/10 hover:border-champagne-gold/40 hover:text-champagne-gold transition-colors">
-          SCROLL DOWN FOR GLOBAL BENCHMARKS &amp; DEEP TECH ↓
-        </a>
+
+      <div class="flex items-center justify-between text-[11px] mono text-slate-400 flex-wrap gap-2">
+        <span id="hud-angle">ISOMETRIC VIEW: 10.0° · UNCOMPRESSED STACK</span>
+        <span>SCROLL DOWN FOR GLOBAL BENCHMARKS &amp; DEEP TECH ↓</span>
       </div>
     </div>
   </main>
 
   <!-- PAGE 2: GLOBAL BENCHMARKS & STRATEGIC BUILDOUTS -->
-  <section id="page-bottom" class="page-section space-y-10">
-    <div class="space-y-2 pb-8 border-b border-dark-outline-variant/60">
-      <div class="mono text-[10.5px] font-semibold uppercase tracking-widest text-champagne-gold">
+  <section id="page-bottom" class="page-section space-y-12">
+    <div class="flex flex-col items-center text-center space-y-2 pb-4">
+      <div class="text-[10.5px] font-bold uppercase tracking-widest mono text-slate-400">
         PAGE 02 · STRATEGIC HORIZONS
       </div>
-      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg tracking-tight text-dark-on-surface text-balance">
+      <div class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
         Global Benchmarks &amp; Deep-Tech Buildouts
-      </h2>
-      <p class="font-body text-body-md text-dark-on-surface-variant max-w-2xl text-pretty">
+      </div>
+      <p class="text-sm text-slate-300 max-w-2xl leading-relaxed">
         Beyond immediate listed capitalization, India’s multi-decade growth thesis rests on export scale, domestic semiconductor &amp; clean-energy localization, and digital public infrastructure.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-      <article class="editorial-card space-y-2.5 h-full">
-        <div class="mono text-[10px] font-semibold uppercase tracking-widest text-copper-glow">PILLAR A · MANUFACTURING &amp; EXPORTS</div>
-        <h3 class="font-headline text-headline-md text-dark-on-surface">PLI &amp; Global Value Chain Integration</h3>
-        <p class="text-body-sm text-dark-on-surface-variant leading-relaxed text-pretty">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="editorial-card space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-widest mono text-sky-300">PILLAR A · MANUFACTURING &amp; EXPORTS</div>
+        <div class="text-lg font-bold text-white">PLI &amp; Global Value Chain Integration</div>
+        <p class="text-xs text-slate-300 leading-relaxed">
           Production-Linked Incentives across electronics, specialty chemicals, pharmaceuticals, and auto components are expanding export share and domestic value addition.
         </p>
-      </article>
-
-      <article class="editorial-card space-y-2.5 h-full">
-        <div class="mono text-[10px] font-semibold uppercase tracking-widest text-jade-mint">PILLAR B · ENERGY &amp; GRID TRANSITION</div>
-        <h3 class="font-headline text-headline-md text-dark-on-surface">Renewables, Storage &amp; Transmission</h3>
-        <p class="text-body-sm text-dark-on-surface-variant leading-relaxed text-pretty">
+      </div>
+      <div class="editorial-card space-y-2">
+        <div class="text-[10px] font-bold uppercase tracking-widest mono text-slate-300">PILLAR B · ENERGY &amp; GRID TRANSITION</div>
+        <div class="text-lg font-bold text-white">Renewables, Storage &amp; Transmission</div>
+        <p class="text-xs text-slate-300 leading-relaxed">
           Utility solar, wind, pumped hydro, green hydrogen, and high-voltage interstate corridors underpin industrial decarbonization and grid reliability.
         </p>
-      </article>
+      </div>
     </div>
   </section>
 
   <!-- Fixed Side Inspector for Clicked Sector (Top 10 Companies + Cumulative Others) -->
   <aside id="sector-inspector" aria-live="polite">
-    <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
-      <div class="min-w-0">
-        <div id="insp-kicker" class="text-[10px] font-semibold uppercase tracking-widest mono text-champagne-gold"></div>
-        <div id="insp-title" class="font-headline text-title-md text-dark-on-surface mt-0.5 leading-snug"></div>
+    <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-white/10">
+      <div>
+        <div id="insp-kicker" class="text-[10px] font-bold uppercase tracking-widest mono text-slate-400"></div>
+        <div id="insp-title" class="text-sm font-bold text-white mt-0.5"></div>
       </div>
-      <div class="text-right shrink-0">
-        <div id="insp-mcap" class="text-xs font-bold mono text-copper-glow"></div>
-        <div id="insp-gdp" class="text-[10px] mono text-dark-on-surface-variant"></div>
+      <div class="text-right">
+        <div id="insp-mcap" class="text-xs font-bold mono text-white"></div>
+        <div id="insp-gdp" class="text-[10px] mono text-slate-400"></div>
       </div>
     </div>
 
     <!-- Selected slice fundamentals -->
-    <div class="mt-3 p-3 rounded-xl bg-dark-surface-container-high/65 border border-champagne-gold/20 text-xs">
+    <div class="mt-2.5 p-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
       <div class="flex items-center justify-between gap-2">
-        <span id="comp-name" class="font-headline font-semibold text-dark-on-surface">Select a slice</span>
-        <span id="comp-metrics" class="mono text-[10.5px] font-semibold text-champagne-gold"></span>
+        <span id="comp-name" class="font-bold text-white">Select a slice</span>
+        <span id="comp-metrics" class="mono text-[10.5px] font-semibold text-slate-300"></span>
       </div>
-      <p id="comp-thesis" class="text-[11.5px] text-dark-on-surface-variant mt-1.5 leading-relaxed">
+      <p id="comp-thesis" class="text-[11px] text-slate-300 mt-1 leading-snug">
         Hover or click any company below to highlight its pie share and metrics.
       </p>
     </div>
 
-    <div id="insp-slices" class="mt-3 space-y-1 max-h-60 overflow-y-auto pr-1 text-xs"></div>
+    <div id="insp-slices" class="mt-2.5 space-y-0.5 max-h-56 overflow-y-auto pr-1 text-xs"></div>
   </aside>
 
   <script src="./data.js"></script>
@@ -1015,6 +877,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           };
         });
       }
+
       return FALLBACK_SECTORS_RAW.map((s) => {
         const top10 = s.companies.slice(0, 10).map(([name, mcapCr, pe, rev, pat, roe, thesis]) => ({
           name,
@@ -1041,57 +904,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const SECTORS = loadSectorSource().sort((a, b) => b.mcapCr - a.mcapCr);
 
     // =========================================================================
-    // 2. ISOMETRIC PROJECTION & JEWEL-TONED SOVEREIGN PIE PALETTE
+    // 2. ISOMETRIC PROJECTION & PIE PALETTE
     // =========================================================================
     const DEFAULT_ISO_DEG = 10;
     const SELECTED_ISO_DEG = 10;
-    const DEFAULT_ISO_SIN = Math.sin((DEFAULT_ISO_DEG * Math.PI) / 180);
-    const SELECTED_ISO_SIN = Math.sin((SELECTED_ISO_DEG * Math.PI) / 180);
-    const UNCOMPRESSED_SPACING = 22;
+    const DEFAULT_ISO_SIN = Math.sin((DEFAULT_ISO_DEG * Math.PI) / 180); // ~0.1736
+    const SELECTED_ISO_SIN = Math.sin((SELECTED_ISO_DEG * Math.PI) / 180); // ~0.1736
+
+    // Uncompressed uniform vertical spacing (+35% over 22px -> 29.7px)
+    const UNCOMPRESSED_SPACING = 29.7;
+    // 30% smaller disc diameter (380px * 0.70 = 266px)
     const DISC_DIAMETER = 266;
 
-    // Indigo Vault jewel-toned palette for Top 10 + Others
+    // Distinct high-contrast monochrome & slate-silver palette for Top 10 + Others
     const SLICE_PALETTE = [
-      "#E07A5F", // #1 Burnished Copper
-      "#F2CC8F", // #2 Champagne Gold
-      "#F4F5F8", // #3 Frosted Alabaster
-      "#5EDBC1", // #4 Reserve Jade
-      "#D4B075", // #5 Warm Sand
-      "#FFB4A1", // #6 Muted Coral
-      "#C3C6D6", // #7 Slate Mist
-      "#2A9D8F", // #8 Deep Teal
-      "#FFEED9", // #9 Pale Ivory
-      "#5A657D"  // #10 Indigo Slate
+      "#ffffff", // #1 Pure bright white
+      "#38bdf8", // #2 Ice cyan highlight
+      "#e2e8f0", // #3 Frosted silver
+      "#94a3b8", // #4 Cool slate
+      "#cbd5e1", // #5 Mist grey
+      "#64748b", // #6 Medium slate
+      "#f1f5f9", // #7 Alabaster white
+      "#475569", // #8 Deep slate
+      "#bae6fd", // #9 Pale glacier
+      "#334155"  // #10 Charcoal slate
     ];
-    const OTHERS_SLICE_COLOR = "rgba(141, 144, 159, 0.36)";
+    const OTHERS_SLICE_COLOR = "rgba(148, 163, 184, 0.42)";
 
     const stackCamera = document.getElementById("stack-camera");
     const inspectorEl = document.getElementById("sector-inspector");
     const btnResetEl = document.getElementById("btn-reset");
     const hudAngleEl = document.getElementById("hud-angle");
 
-    let selectedIndex = null;
-    let hoveredIndex = null;
-    let highlightedSliceIdx = null;
-
     function lerp(a, b, t) {
       return a + (b - a) * t;
     }
 
-    // Pre-generate subtle frosted alabaster grain pattern once
+    // Pre-generate subtle frosted grain pattern once before cylinder & disc canvas setup
     const grainCanvas = document.createElement("canvas");
     grainCanvas.width = 96;
     grainCanvas.height = 96;
     const gCtx = grainCanvas.getContext("2d");
     const gImg = gCtx.createImageData(96, 96);
     for (let i = 0; i < gImg.data.length; i += 4) {
-      const v = Math.random() > 0.5 ? 248 : 220;
+      const v = Math.random() > 0.48 ? 255 : 210;
       gImg.data[i] = v;
-      gImg.data[i + 1] = v - 4;
-      gImg.data[i + 2] = v - 10;
-      gImg.data[i + 3] = Math.floor(Math.random() * 24);
+      gImg.data[i + 1] = v;
+      gImg.data[i + 2] = v;
+      gImg.data[i + 3] = Math.floor(Math.random() * 28);
     }
     gCtx.putImageData(gImg, 0, 0);
+
+    let selectedIndex = null;
+    let hoveredIndex = null;
+    let highlightedSliceIdx = null;
 
     // =========================================================================
     // 3. BUILD 24 UNIFORM CIRCULAR DISCS + ALTERNATING PLAIN-TEXT LABELS
@@ -1100,11 +966,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const unitEl = document.createElement("div");
       unitEl.className = "plane-unit";
       unitEl.style.zIndex = String(30 - i);
+
       const isLeft = i % 2 === 0;
       const labelEl = document.createElement("button");
       labelEl.type = "button";
       labelEl.className = "sector-label";
       const rankStr = String(i + 1).padStart(2, "0");
+
       labelEl.innerHTML = isLeft
         ? `
           <span class="mcap-tag mono">₹${sector.mcapCr.toFixed(1)}L Cr</span>
@@ -1119,8 +987,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="mcap-tag mono">₹${sector.mcapCr.toFixed(1)}L Cr</span>
         `;
 
+      // Canvas accommodates 266px disc width + 3D cylinder extrusion skirt below top ellipse
       const canvasW = 340;
       const canvasH = 220;
+
       const hitEl = document.createElement("div");
       hitEl.className = "plane-hit";
       hitEl.style.width = `${canvasW}px`;
@@ -1140,6 +1010,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       unitEl.appendChild(hitEl);
       stackCamera.appendChild(unitEl);
 
+      // Top 10 companies + 11th cumulative 'Others' slice
       const slices = [
         ...sector.top10.map((co, idx) => ({
           label: co.name,
@@ -1177,7 +1048,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         extrudePx: 0,
         pieMix: 0,
         opacity: 1.0,
-        labelX: null,
+        labelX: isLeft ? -140 : 140,
         labelScale: 1,
         labelOpacity: 1,
         hovered: false,
@@ -1190,17 +1061,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         plane.hovered = true;
         hoveredIndex = i;
       };
+
       const handleDiscLeave = () => {
         plane.hovered = false;
         if (hoveredIndex === i) hoveredIndex = null;
       };
+
       const handleLabelEnter = () => {
         if (selectedIndex !== null && selectedIndex !== i) return;
         plane.labelHovered = true;
       };
+
       const handleLabelLeave = () => {
         plane.labelHovered = false;
       };
+
       const handleClick = (ev) => {
         if (selectedIndex !== null && selectedIndex !== i) return;
         ev.stopPropagation();
@@ -1214,6 +1089,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       sensorEl.addEventListener("pointerenter", handleDiscEnter);
       sensorEl.addEventListener("pointerleave", handleDiscLeave);
       sensorEl.addEventListener("click", handleClick);
+
       labelEl.addEventListener("pointerenter", handleLabelEnter);
       labelEl.addEventListener("pointerleave", handleLabelLeave);
       labelEl.addEventListener("click", handleClick);
@@ -1227,6 +1103,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (idx !== null && hoveredIndex !== idx) {
         hoveredIndex = null;
       }
+
       planes.forEach((p, i) => {
         if (idx !== null && i !== idx) {
           p.hovered = false;
@@ -1242,6 +1119,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           p.labelEl.style.cursor = "pointer";
         }
       });
+
       if (idx === null) {
         btnResetEl.classList.add("hidden");
         inspectorEl.classList.remove("visible");
@@ -1274,13 +1152,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const pct = ((sl.value / sliceTotal) * 100).toFixed(1);
         return `
           <div class="slice-row ${sIdx === 0 ? "active" : ""}" data-slice="${sIdx}">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-white/25" style="background:${sl.fill}"></span>
-              <span class="truncate text-dark-on-surface ${sl.isOther ? "italic text-dark-on-surface-variant" : "font-medium"}">${sl.label}</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30" style="background:${sl.fill}"></span>
+              <span class="truncate text-slate-100 ${sl.isOther ? "italic text-slate-300" : "font-medium"}">${sl.label}</span>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0 mono text-[10.5px]">
-              <span class="text-dark-on-surface-variant">₹${sl.value.toFixed(2)}L</span>
-              <span class="font-semibold text-champagne-gold w-11 text-right">${pct}%</span>
+            <div class="flex items-center gap-2 shrink-0 mono text-[10.5px]">
+              <span class="text-slate-400">₹${sl.value.toFixed(2)}L</span>
+              <span class="font-bold text-white w-11 text-right">${pct}%</span>
             </div>
           </div>
         `;
@@ -1317,13 +1195,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const halfSpan = ((count - 1) * UNCOMPRESSED_SPACING) * 0.5;
       const topAnchorY = -halfSpan;
       const bottomAnchorY = halfSpan;
+
       const baseYs = planes.map((_, idx) => topAnchorY + idx * UNCOMPRESSED_SPACING);
       const activeIdx = selectedIndex !== null ? selectedIndex : hoveredIndex;
+
       if (activeIdx === null) {
         return baseYs;
       }
+
+      // Opening breathing room around the active extruded cylinder while keeping #0 and #23 strictly anchored
       const openAbove = selectedIndex !== null ? 36 : 26;
       const openBelow = selectedIndex !== null ? 54 : 38;
+
       const nominalY = baseYs[activeIdx];
       const minAllowedY = topAnchorY + activeIdx * 6.5;
       const maxAllowedY = bottomAnchorY - (count - 1 - activeIdx) * 6.5 - openBelow;
@@ -1332,16 +1215,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         : activeIdx === count - 1
           ? bottomAnchorY - openBelow * 0.55
           : Math.max(minAllowedY, Math.min(maxAllowedY, nominalY - openAbove * 0.35));
+
       const upperBoundY = activeIdx === 0 ? topAnchorY : activeTopY - openAbove * 0.65;
       const lowerBoundY = activeIdx === count - 1 ? bottomAnchorY : activeTopY + openBelow;
+
       return planes.map((_, idx) => {
         if (idx === 0) return topAnchorY;
         if (idx === count - 1) return bottomAnchorY;
         if (idx === activeIdx) return activeTopY;
+
         if (idx < activeIdx) {
+          // Asymmetric compression above active disc
           const t = idx / activeIdx;
           return topAnchorY + t * (upperBoundY - topAnchorY);
         } else {
+          // Asymmetric compression below active disc
           const t = (idx - activeIdx) / (count - 1 - activeIdx);
           return lowerBoundY + t * (bottomAnchorY - lowerBoundY);
         }
@@ -1358,145 +1246,139 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     // =========================================================================
     function renderPlaneCanvas(plane, isoSin, isSelected) {
       const { ctx, canvasW, canvasH, scale, extrudePx, pieMix, slices, sliceTotal, grainPattern } = plane;
-      const dpr = 2;
+
       ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvasW * 2, canvasH * 2);
+      ctx.scale(2, 2);
+
       const cx = canvasW * 0.5;
       const cy = canvasH * 0.42;
       const rx = (DISC_DIAMETER * 0.5) * scale;
       const ry = rx * isoSin;
 
-      // 0. Subtle ambient cast shadow beneath extruded cylinder
-      if (extrudePx > 0.5) {
+      // 0. Rimless frosted-glass vertical glow skirt beneath each disc (continuous across full disc width)
+      const defaultDrop = 16;
+      const skirtH = Math.max(defaultDrop, extrudePx);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy);
+      ctx.lineTo(cx - rx, cy + skirtH);
+      ctx.ellipse(cx, cy + skirtH, rx, ry, 0, Math.PI, 0, true);
+      ctx.lineTo(cx + rx, cy);
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI, false);
+      ctx.closePath();
+
+      // Fade alpha completely to 0 before reaching the lower arc boundary so no hard bottom seam appears
+      const gradBottomY = cy + skirtH + ry * 0.92;
+      const skirtGrad = ctx.createLinearGradient(0, cy, 0, gradBottomY);
+      const topAlpha = extrudePx > 0.5 ? lerp(0.32, 0.52, Math.min(1, extrudePx / 28)) : 0.28;
+      skirtGrad.addColorStop(0, `rgba(241, 245, 249, ${topAlpha.toFixed(3)})`);
+      skirtGrad.addColorStop(0.45, `rgba(226, 232, 240, ${(topAlpha * 0.42).toFixed(3)})`);
+      skirtGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = skirtGrad;
+      ctx.fill();
+
+      // Feather frosted grain using the same vertical alpha fade so no hard bottom grain edge appears
+      if (grainPattern) {
         ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + extrudePx + 6, rx * 1.04, ry * 1.15, 0, 0, Math.PI * 2);
-        const shadowGrad = ctx.createRadialGradient(cx, cy + extrudePx + 6, rx * 0.25, cx, cy + extrudePx + 6, rx * 1.04);
-        shadowGrad.addColorStop(0, "rgba(4, 7, 15, 0.52)");
-        shadowGrad.addColorStop(1, "rgba(4, 7, 15, 0)");
-        ctx.fillStyle = shadowGrad;
+        ctx.clip();
+        const grainFade = ctx.createLinearGradient(0, cy, 0, gradBottomY);
+        grainFade.addColorStop(0, "rgba(255, 255, 255, 0.35)");
+        grainFade.addColorStop(0.6, "rgba(255, 255, 255, 0.08)");
+        grainFade.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = grainPattern;
         ctx.fill();
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.fillStyle = grainFade;
+        ctx.fillRect(cx - rx - 2, cy - ry - 2, rx * 2 + 4, skirtH + ry * 2 + 4);
         ctx.restore();
       }
+      ctx.restore();
 
-      // 1. Extruded 3D frosted-alabaster & champagne-tinted cylinder skirt
-      if (extrudePx > 0.5) {
-        const h = extrudePx;
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(cx - rx, cy);
-        ctx.lineTo(cx - rx, cy + h);
-        ctx.ellipse(cx, cy + h, rx, ry, 0, Math.PI, 0, true);
-        ctx.lineTo(cx + rx, cy);
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI, false);
-        ctx.closePath();
-
-        const cylGrad = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy + h + ry);
-        cylGrad.addColorStop(0, "rgba(242, 204, 143, 0.42)");
-        cylGrad.addColorStop(0.35, "rgba(244, 245, 248, 0.28)");
-        cylGrad.addColorStop(0.7, "rgba(195, 198, 214, 0.16)");
-        cylGrad.addColorStop(1, "rgba(23, 27, 39, 0.14)");
-        ctx.fillStyle = cylGrad;
-        ctx.fill();
-
-        ctx.strokeStyle = "rgba(242, 204, 143, 0.38)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 2. Top disc surface: translucent center, frosted alabaster & champagne-tinted edge
+      // 1. Top disc surface: original frosted-glass radial gradient and opacity
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(1, isoSin);
       ctx.beginPath();
       ctx.arc(0, 0, rx, 0, Math.PI * 2);
+
       const discGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-      discGrad.addColorStop(0, "rgba(15, 19, 30, 0.04)");
-      discGrad.addColorStop(0.54, "rgba(223, 226, 242, 0.22)");
-      discGrad.addColorStop(0.86, "rgba(242, 204, 143, 0.34)");
-      discGrad.addColorStop(1, "rgba(244, 245, 248, 0.72)");
+      discGrad.addColorStop(0, "rgba(24, 26, 29, 0.52)");
+      discGrad.addColorStop(0.55, "rgba(148, 163, 184, 0.24)");
+      discGrad.addColorStop(0.86, "rgba(226, 232, 240, 0.42)");
+      discGrad.addColorStop(1, "rgba(255, 255, 255, 0.55)");
       ctx.fillStyle = discGrad;
       ctx.fill();
-
-      if (grainPattern) {
-        ctx.save();
-        ctx.globalAlpha = 0.48;
-        ctx.fillStyle = grainPattern;
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Fine architectural inner ring etching
-      ctx.beginPath();
-      ctx.arc(0, 0, rx * 0.66, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(242, 204, 143, 0.16)";
-      ctx.lineWidth = 0.85;
-      ctx.stroke();
       ctx.restore();
 
-      // 3. Animated Top-10 Companies + Cumulative 'Others' Pie Chart on Hover / Click
+      // 2. Animated Top-10 Companies + Cumulative 'Others' Pie Chart on Hover / Click
       if (pieMix > 0.01) {
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.scale(1, isoSin);
+        ctx.scale(1, isoSin); // Isometric foreshortening of pie chart onto disc top
+
         const pieRadius = rx * (0.86 + 0.14 * pieMix);
         let startAngle = -Math.PI * 0.5;
         const sweepTotal = Math.PI * 2 * pieMix;
+
         slices.forEach((sl, sIdx) => {
           const share = sl.value / sliceTotal;
           const sliceAngle = share * sweepTotal;
           if (sliceAngle <= 0.001) return;
+
           const midAngle = startAngle + sliceAngle * 0.5;
           const isSliceActive = isSelected && highlightedSliceIdx === sIdx;
           const popOut = isSliceActive ? 7 : 0;
+
           ctx.save();
           if (popOut > 0) {
             ctx.translate(Math.cos(midAngle) * popOut, Math.sin(midAngle) * popOut);
           }
+
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.arc(0, 0, pieRadius, startAngle, startAngle + sliceAngle);
           ctx.closePath();
-          ctx.globalAlpha = 0.94 * pieMix;
+
+          ctx.globalAlpha = 0.92 * pieMix;
           ctx.fillStyle = sl.fill;
           ctx.fill();
-          ctx.lineWidth = isSliceActive ? 2.2 : 1.0;
-          ctx.strokeStyle = isSliceActive ? "#F2CC8F" : "rgba(15, 19, 30, 0.78)";
+
+          ctx.lineWidth = isSliceActive ? 2.0 : 1.0;
+          ctx.strokeStyle = isSliceActive ? "#38bdf8" : "rgba(24, 26, 29, 0.72)";
           ctx.stroke();
           ctx.restore();
+
           startAngle += sliceAngle;
         });
+
         ctx.restore();
       }
 
-      // 4. Crisp luminous champagne / alabaster outer rim
-      ctx.save();
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = pieMix > 0.2 ? "rgba(242, 204, 143, 0.95)" : "rgba(244, 245, 248, 0.62)";
-      ctx.lineWidth = pieMix > 0.2 ? 1.7 : 1.2;
-      ctx.stroke();
-      ctx.restore();
-
-      // 5. Cut out any area visually overlapped by higher rings (strictly alpha = 0)
+      // 4. Cut out any area visually overlapped by higher rings (strictly alpha = 0)
       ctx.save();
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0, 0, 0, 1)";
       for (let j = 0; j < planes.length; j++) {
         if (j === plane.index) continue;
         const other = planes[j];
+        // A disc visually occludes another if it is higher in the stack (smaller index),
+        // or if it is the actively hovered/selected disc rendered on top
         const occludes =
           (selectedIndex === j) ||
           (selectedIndex !== plane.index && hoveredIndex === j) ||
           (selectedIndex !== plane.index && hoveredIndex !== plane.index && j < plane.index);
         if (!occludes) continue;
+
         const dy = other.y - plane.y;
         const oRx = (DISC_DIAMETER * 0.5) * other.scale;
         const oRy = oRx * isoSin;
         const oH = other.extrudePx;
+
+        // Skip if completely outside vertical bounds of this canvas
         if (cy + dy - oRy > canvasH || cy + dy + oH + oRy < 0) continue;
+
         ctx.beginPath();
         if (oH > 0.5) {
           ctx.ellipse(cx, cy + dy, oRx, oRy, 0, Math.PI, 0, false);
@@ -1509,6 +1391,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         ctx.fill();
       }
       ctx.restore();
+
       ctx.restore();
     }
 
@@ -1518,23 +1401,39 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     let currentIsoSin = DEFAULT_ISO_SIN;
     let currentZoom = 1.0;
     let currentPanY = 0;
+    let viewportScale = 1.0;
+
+    function updateViewportScale() {
+      // Normalize stack geometry so preview panes and full-screen monitors share identical proportions
+      const hRatio = window.innerHeight / 980;
+      const wRatio = window.innerWidth / 1280;
+      viewportScale = Math.max(0.72, Math.min(1.26, Math.min(hRatio * 0.92 + 0.08, wRatio * 0.65 + 0.35)));
+    }
+    updateViewportScale();
+    window.addEventListener("resize", updateViewportScale);
+
     const LERP_FACTOR = 0.14;
     const HOVER_LERP_FACTOR = 0.055;
 
     function animate() {
       requestAnimationFrame(animate);
+
       const anySelected = selectedIndex !== null;
       const activeRate = anySelected ? LERP_FACTOR : HOVER_LERP_FACTOR;
       const goalIsoSin = anySelected ? SELECTED_ISO_SIN : DEFAULT_ISO_SIN;
       currentIsoSin = lerp(currentIsoSin, goalIsoSin, activeRate);
 
-      const goalZoom = anySelected ? 1.60 : 1.0;
+      // +60% centered zoom when clicked, scaled proportionally to current screen size
+      const goalZoom = (anySelected ? 1.60 : 1.0) * viewportScale;
       currentZoom = lerp(currentZoom, goalZoom, LERP_FACTOR);
 
       const targetYs = computeTargetPositions();
+
+      // Center vertically on the selected plane so it stays locked to viewport center (0, 0)
       const targetPanY = anySelected ? targetYs[selectedIndex] : 0;
       currentPanY = lerp(currentPanY, targetPanY, LERP_FACTOR);
 
+      // Apply zoom FIRST, then translate by -currentPanY so zoom never shifts the centered origin
       stackCamera.style.transform = `scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
 
       for (let i = 0; i < planes.length; i++) {
@@ -1544,15 +1443,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const isActive = isSelected || isHovered;
         const planeRate = isSelected ? LERP_FACTOR : HOVER_LERP_FACTOR;
 
+        // Monotonic linear interpolation for vertical spacing (top & bottom anchored)
         p.y = lerp(p.y, targetYs[i], planeRate);
+
+        // Keep disc radius constant on hover & click (only 3D cylinder depth expands)
         p.scale = 1.0;
 
+        // 3D cylinder extrusion depth when hovered or clicked
         const goalExtrude = isSelected ? 28 : isHovered ? 22 : 0;
         p.extrudePx = lerp(p.extrudePx, goalExtrude, planeRate);
 
+        // Top-10 + Others pie chart blend
         const goalPie = isActive ? 1.0 : 0.0;
         p.pieMix = lerp(p.pieMix, goalPie, planeRate);
 
+        // 75% default opacity; reduce other discs by 10% (-0.10 -> 0.65) on hover, and by 25% (-0.25 -> 0.50) on click
         let goalOpacity = 0.75;
         if (anySelected) {
           goalOpacity = isSelected ? 1.0 : 0.50;
@@ -1561,37 +1466,41 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
         p.opacity = lerp(p.opacity, goalOpacity, planeRate);
 
+        // Position disc unit at (0, p.y) relative to centered stackCamera
         p.unitEl.style.transform = `translate3d(0px, ${p.y.toFixed(2)}px, 0px)`;
         p.unitEl.style.zIndex = isSelected ? "55" : isHovered ? "50" : String(30 - i);
 
+        // Center hit canvas at top ellipse center (canvasW * 0.5, canvasH * 0.42)
         p.hitEl.style.transform = `translate3d(${(-p.canvasW * 0.5).toFixed(1)}px, ${(-p.canvasH * 0.42).toFixed(1)}px, 0px)`;
         p.hitEl.style.opacity = p.opacity.toFixed(3);
 
+        // Match interactive ellipse hit sensor strictly to the visible disc silhouette
         const sensorW = DISC_DIAMETER * p.scale;
         const sensorH = Math.max(18, sensorW * currentIsoSin + p.extrudePx);
         p.sensorEl.style.width = `${sensorW.toFixed(1)}px`;
         p.sensorEl.style.height = `${sensorH.toFixed(1)}px`;
         p.sensorEl.style.top = `${(p.canvasH * 0.42 + p.extrudePx * 0.5).toFixed(1)}px`;
 
+        // Frame-synced alternating left/right plain-text sector labels
         const discVisualRadius = (DISC_DIAMETER * 0.5) * p.scale;
         const gap = 12;
         const isLabelHighlighted = isHovered || p.labelHovered;
         const goalLabelScale = isSelected ? 1.12 : isLabelHighlighted ? 1.07 : 1.0;
         p.labelScale = lerp(p.labelScale, goalLabelScale, planeRate);
-        const goalLabelX = p.isLeft
-          ? -(discVisualRadius + gap)
-          : (discVisualRadius + gap);
-        p.labelX = p.labelX === null ? goalLabelX : lerp(p.labelX, goalLabelX, planeRate);
 
+        const scaledLabelW = p.labelEl.offsetWidth * p.labelScale;
+        const goalLabelX = p.isLeft
+          ? -(discVisualRadius + gap + scaledLabelW)
+          : (discVisualRadius + gap);
+
+        p.labelX = lerp(p.labelX, goalLabelX, planeRate);
         const goalLabelOpacity = anySelected ? (isSelected ? 1.0 : 0.42) : 1.0;
         p.labelOpacity = lerp(p.labelOpacity, goalLabelOpacity, planeRate);
 
         p.labelEl.classList.toggle("is-hovered", isLabelHighlighted && !isSelected);
         p.labelEl.classList.toggle("is-selected", isSelected);
-        p.labelEl.style.transformOrigin = p.isLeft ? "100% 50%" : "0% 50%";
-        p.labelEl.style.transform = p.isLeft
-          ? `translate3d(${p.labelX.toFixed(2)}px, -50%, 0px) translateX(-100%) scale(${p.labelScale.toFixed(4)})`
-          : `translate3d(${p.labelX.toFixed(2)}px, -50%, 0px) scale(${p.labelScale.toFixed(4)})`;
+        p.labelEl.style.transformOrigin = "0 50%";
+        p.labelEl.style.transform = `translate3d(${p.labelX.toFixed(2)}px, -50%, 0px) scale(${p.labelScale.toFixed(4)})`;
         p.labelEl.style.opacity = p.labelOpacity.toFixed(3);
 
         renderPlaneCanvas(p, currentIsoSin, isSelected);
@@ -1606,7 +1515,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         setSelectedPlane(null);
       }
     });
+
     btnResetEl.addEventListener("click", () => setSelectedPlane(null));
+
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && selectedIndex !== null) {
         setSelectedPlane(null);
@@ -1615,6 +1526,5 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     animate();
   </script>
-
-
-</body></html>
+</body>
+</html>
