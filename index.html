@@ -1310,46 +1310,122 @@
 
       // 2. Animated Top-10 Companies + Cumulative 'Others' Pie Chart on Hover / Click
       if (pieMix > 0.01) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(1, isoSin); // Isometric foreshortening of pie chart onto disc top
-
         const pieRadius = rx * (0.86 + 0.14 * pieMix);
+        const pieRy = pieRadius * isoSin;
         let startAngle = -Math.PI * 0.5;
         const sweepTotal = Math.PI * 2 * pieMix;
 
-        slices.forEach((sl, sIdx) => {
+        // Build slice geometry first so non-selected slices draw cleanly underneath the extruded slice
+        const sliceGeoms = slices.map((sl, sIdx) => {
           const share = sl.value / sliceTotal;
           const sliceAngle = share * sweepTotal;
-          if (sliceAngle <= 0.001) return;
+          const geom = {
+            sl,
+            sIdx,
+            startAngle,
+            endAngle: startAngle + sliceAngle,
+            sliceAngle,
+            isSliceActive: isSelected && highlightedSliceIdx === sIdx
+          };
+          startAngle += sliceAngle;
+          return geom;
+        });
 
-          const midAngle = startAngle + sliceAngle * 0.5;
-          const isSliceActive = isSelected && highlightedSliceIdx === sIdx;
-          const popOut = isSliceActive ? 12 : 0;
-
-          ctx.save();
-          if (popOut > 0) {
-            ctx.translate(Math.cos(midAngle) * popOut, Math.sin(midAngle) * popOut);
-          }
+        // Draw non-extruded flat slices on disc plane
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, isoSin);
+        sliceGeoms.forEach(({ sl, startAngle: a0, endAngle: a1, sliceAngle, isSliceActive }) => {
+          if (sliceAngle <= 0.001 || isSliceActive) return;
 
           ctx.beginPath();
           ctx.moveTo(0, 0);
-          ctx.arc(0, 0, pieRadius, startAngle, startAngle + sliceAngle);
+          ctx.arc(0, 0, pieRadius, a0, a1);
           ctx.closePath();
 
           ctx.globalAlpha = 0.92 * pieMix;
           ctx.fillStyle = sl.fill;
           ctx.fill();
 
-          ctx.lineWidth = isSliceActive ? 2.5 : 1.25;
-          ctx.strokeStyle = isSliceActive ? "#38bdf8" : "rgba(24, 26, 29, 0.72)";
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = "rgba(24, 26, 29, 0.72)";
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Draw selected company slice extruded vertically UPWARD (no radial pull-out)
+        const activeGeom = sliceGeoms.find((g) => g.isSliceActive && g.sliceAngle > 0.001);
+        if (activeGeom) {
+          const { sl, startAngle: a0, endAngle: a1 } = activeGeom;
+          const liftY = 10 * pieMix;
+          const topCy = cy - liftY;
+
+          const x0 = cx + Math.cos(a0) * pieRadius;
+          const y0Base = cy + Math.sin(a0) * pieRy;
+          const y0Top = topCy + Math.sin(a0) * pieRy;
+
+          const x1 = cx + Math.cos(a1) * pieRadius;
+          const y1Base = cy + Math.sin(a1) * pieRy;
+          const y1Top = topCy + Math.sin(a1) * pieRy;
+
+          ctx.save();
+          ctx.globalAlpha = 0.96 * pieMix;
+
+          // Left/Start radial vertical wall
+          ctx.beginPath();
+          ctx.moveTo(cx, topCy);
+          ctx.lineTo(x0, y0Top);
+          ctx.lineTo(x0, y0Base);
+          ctx.lineTo(cx, cy);
+          ctx.closePath();
+          ctx.fillStyle = sl.fill;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+          ctx.fill();
+
+          // Right/End radial vertical wall
+          ctx.beginPath();
+          ctx.moveTo(cx, topCy);
+          ctx.lineTo(x1, y1Top);
+          ctx.lineTo(x1, y1Base);
+          ctx.lineTo(cx, cy);
+          ctx.closePath();
+          ctx.fillStyle = sl.fill;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.44)";
+          ctx.fill();
+
+          // Curved outer perimeter wall of the extruded wedge
+          ctx.beginPath();
+          ctx.ellipse(cx, topCy, pieRadius, pieRy, 0, a0, a1, false);
+          ctx.lineTo(x1, y1Base);
+          ctx.ellipse(cx, cy, pieRadius, pieRy, 0, a1, a0, true);
+          ctx.closePath();
+          ctx.fillStyle = sl.fill;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+          ctx.fill();
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+          ctx.stroke();
+
+          // Elevated top face of the extruded slice
+          ctx.save();
+          ctx.translate(cx, topCy);
+          ctx.scale(1, isoSin);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, pieRadius, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = sl.fill;
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = "#38bdf8";
           ctx.stroke();
           ctx.restore();
 
-          startAngle += sliceAngle;
-        });
-
-        ctx.restore();
+          ctx.restore();
+        }
       }
 
       // 4. Cut out any area visually overlapped by higher rings (strictly alpha = 0)
