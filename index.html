@@ -57,6 +57,7 @@
     #page-top {
       min-height: 56vh;
       padding-top: clamp(32px, 6vh, 64px);
+      pointer-events: none;
     }
 
     #page-bottom {
@@ -1468,7 +1469,7 @@
 
         // Position disc unit at (0, p.y) relative to centered stackCamera
         p.unitEl.style.transform = `translate3d(0px, ${p.y.toFixed(2)}px, 0px)`;
-        p.unitEl.style.zIndex = isSelected ? "55" : isHovered ? "50" : String(30 - i);
+        p.unitEl.style.zIndex = isSelected ? "55" : isHovered ? "50" : i === 0 ? "45" : String(30 - i);
 
         // Center hit canvas at top ellipse center (canvasW * 0.5, canvasH * 0.42)
         p.hitEl.style.transform = `translate3d(${(-p.canvasW * 0.5).toFixed(1)}px, ${(-p.canvasH * 0.42).toFixed(1)}px, 0px)`;
