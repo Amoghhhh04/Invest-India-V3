@@ -77,7 +77,7 @@
     #stage {
       position: relative;
       width: 100%;
-      height: clamp(820px, 102vh, 1180px);
+      height: clamp(1320px, 165vh, 1850px);
       display: grid;
       place-items: center;
       padding-top: 0;
@@ -254,12 +254,6 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-    }
-
-    .plane-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
     }
 
     /* Fixed right-hand inspector panel (never shifts centered 3D stack) */
@@ -912,10 +906,10 @@
     const DEFAULT_ISO_SIN = Math.sin((DEFAULT_ISO_DEG * Math.PI) / 180); // ~0.1736
     const SELECTED_ISO_SIN = Math.sin((SELECTED_ISO_DEG * Math.PI) / 180); // ~0.1736
 
-    // Uncompressed uniform vertical spacing (+35% over 22px -> 29.7px)
-    const UNCOMPRESSED_SPACING = 29.7;
-    // 30% smaller disc diameter (380px * 0.70 = 266px)
-    const DISC_DIAMETER = 266;
+    // Uncompressed uniform vertical spacing (+75% over 29.7px -> 52px)
+    const UNCOMPRESSED_SPACING = 52;
+    // 75% larger disc diameter (266px * 1.75 = 465.5px)
+    const DISC_DIAMETER = 465.5;
 
     // Distinct high-contrast monochrome & slate-silver palette for Top 10 + Others
     const SLICE_PALETTE = [
@@ -988,9 +982,9 @@
           <span class="mcap-tag mono">₹${sector.mcapCr.toFixed(1)}L Cr</span>
         `;
 
-      // Canvas accommodates 266px disc width + 3D cylinder extrusion skirt below top ellipse
-      const canvasW = 340;
-      const canvasH = 220;
+      // Canvas accommodates 465.5px disc width + 3D cylinder extrusion skirt below top ellipse
+      const canvasW = 560;
+      const canvasH = 340;
 
       const hitEl = document.createElement("div");
       hitEl.className = "plane-hit";
@@ -1049,7 +1043,7 @@
         extrudePx: 0,
         pieMix: 0,
         opacity: 1.0,
-        labelX: isLeft ? -140 : 140,
+        labelX: isLeft ? -245 : 245,
         labelScale: 1,
         labelOpacity: 1,
         hovered: false,
@@ -1205,12 +1199,12 @@
       }
 
       // Opening breathing room around the active extruded cylinder while keeping #0 and #23 strictly anchored
-      const openAbove = selectedIndex !== null ? 36 : 26;
-      const openBelow = selectedIndex !== null ? 54 : 38;
+      const openAbove = selectedIndex !== null ? 62 : 45;
+      const openBelow = selectedIndex !== null ? 92 : 66;
 
       const nominalY = baseYs[activeIdx];
-      const minAllowedY = topAnchorY + activeIdx * 6.5;
-      const maxAllowedY = bottomAnchorY - (count - 1 - activeIdx) * 6.5 - openBelow;
+      const minAllowedY = topAnchorY + activeIdx * 11.5;
+      const maxAllowedY = bottomAnchorY - (count - 1 - activeIdx) * 11.5 - openBelow;
       const activeTopY = activeIdx === 0
         ? topAnchorY
         : activeIdx === count - 1
@@ -1259,7 +1253,7 @@
       const ry = rx * isoSin;
 
       // 0. Rimless frosted-glass vertical glow skirt beneath each disc (continuous across full disc width)
-      const defaultDrop = 16;
+      const defaultDrop = 28;
       const skirtH = Math.max(defaultDrop, extrudePx);
       ctx.save();
       ctx.beginPath();
@@ -1273,7 +1267,7 @@
       // Fade alpha completely to 0 before reaching the lower arc boundary so no hard bottom seam appears
       const gradBottomY = cy + skirtH + ry * 0.92;
       const skirtGrad = ctx.createLinearGradient(0, cy, 0, gradBottomY);
-      const topAlpha = extrudePx > 0.5 ? lerp(0.32, 0.52, Math.min(1, extrudePx / 28)) : 0.28;
+      const topAlpha = extrudePx > 0.5 ? lerp(0.32, 0.52, Math.min(1, extrudePx / 48)) : 0.28;
       skirtGrad.addColorStop(0, `rgba(241, 245, 249, ${topAlpha.toFixed(3)})`);
       skirtGrad.addColorStop(0.45, `rgba(226, 232, 240, ${(topAlpha * 0.42).toFixed(3)})`);
       skirtGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
@@ -1330,7 +1324,7 @@
 
           const midAngle = startAngle + sliceAngle * 0.5;
           const isSliceActive = isSelected && highlightedSliceIdx === sIdx;
-          const popOut = isSliceActive ? 7 : 0;
+          const popOut = isSliceActive ? 12 : 0;
 
           ctx.save();
           if (popOut > 0) {
@@ -1346,7 +1340,7 @@
           ctx.fillStyle = sl.fill;
           ctx.fill();
 
-          ctx.lineWidth = isSliceActive ? 2.0 : 1.0;
+          ctx.lineWidth = isSliceActive ? 2.5 : 1.25;
           ctx.strokeStyle = isSliceActive ? "#38bdf8" : "rgba(24, 26, 29, 0.72)";
           ctx.stroke();
           ctx.restore();
@@ -1450,8 +1444,8 @@
         // Keep disc radius constant on hover & click (only 3D cylinder depth expands)
         p.scale = 1.0;
 
-        // 3D cylinder extrusion depth when hovered or clicked
-        const goalExtrude = isSelected ? 28 : isHovered ? 22 : 0;
+        // 3D cylinder extrusion depth when hovered or clicked (+75%)
+        const goalExtrude = isSelected ? 49 : isHovered ? 38.5 : 0;
         p.extrudePx = lerp(p.extrudePx, goalExtrude, planeRate);
 
         // Top-10 + Others pie chart blend
@@ -1477,14 +1471,14 @@
 
         // Match interactive ellipse hit sensor strictly to the visible disc silhouette
         const sensorW = DISC_DIAMETER * p.scale;
-        const sensorH = Math.max(18, sensorW * currentIsoSin + p.extrudePx);
+        const sensorH = Math.max(24, sensorW * currentIsoSin + p.extrudePx);
         p.sensorEl.style.width = `${sensorW.toFixed(1)}px`;
         p.sensorEl.style.height = `${sensorH.toFixed(1)}px`;
         p.sensorEl.style.top = `${(p.canvasH * 0.42 + p.extrudePx * 0.5).toFixed(1)}px`;
 
         // Frame-synced alternating left/right plain-text sector labels
         const discVisualRadius = (DISC_DIAMETER * 0.5) * p.scale;
-        const gap = 12;
+        const gap = 16;
         const isLabelHighlighted = isHovered || p.labelHovered;
         const goalLabelScale = isSelected ? 1.12 : isLabelHighlighted ? 1.07 : 1.0;
         p.labelScale = lerp(p.labelScale, goalLabelScale, planeRate);
