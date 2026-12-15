@@ -926,6 +926,7 @@
     ];
     const OTHERS_SLICE_COLOR = "rgba(148, 163, 184, 0.42)";
 
+    const stageEl = document.getElementById("stage");
     const stackCamera = document.getElementById("stack-camera");
     const inspectorEl = document.getElementById("sector-inspector");
     const btnResetEl = document.getElementById("btn-reset");
@@ -1123,7 +1124,7 @@
         btnResetEl.classList.remove("hidden");
         renderInspector(planes[idx]);
         inspectorEl.classList.add("visible");
-        hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · +60% CENTERED ZOOM · COMPRESSED STACK";
+        hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · +44% CENTERED ZOOM · COMPRESSED STACK";
       }
     }
 
@@ -1418,17 +1419,24 @@
       const goalIsoSin = anySelected ? SELECTED_ISO_SIN : DEFAULT_ISO_SIN;
       currentIsoSin = lerp(currentIsoSin, goalIsoSin, activeRate);
 
-      // +60% centered zoom when clicked, scaled proportionally to current screen size
-      const goalZoom = (anySelected ? 1.60 : 1.0) * viewportScale;
+      // +44% centered zoom when clicked (-10% from 1.60 -> 1.44), scaled proportionally to screen size
+      const goalZoom = (anySelected ? 1.44 : 1.0) * viewportScale;
       currentZoom = lerp(currentZoom, goalZoom, LERP_FACTOR);
 
       const targetYs = computeTargetPositions();
 
-      // Center vertically on the selected plane so it stays locked to viewport center (0, 0)
-      const targetPanY = anySelected ? targetYs[selectedIndex] : 0;
+      // Center vertically in the live browser viewport regardless of page scroll position
+      let targetPanY = 0;
+      if (anySelected) {
+        const stageRect = stageEl.getBoundingClientRect();
+        const stageCenterY = stageRect.top + stageRect.height * 0.5;
+        const viewportCenterY = window.innerHeight * 0.5;
+        const scrollShiftInStackSpace = (stageCenterY - viewportCenterY) / Math.max(0.1, goalZoom);
+        targetPanY = targetYs[selectedIndex] + scrollShiftInStackSpace;
+      }
       currentPanY = lerp(currentPanY, targetPanY, LERP_FACTOR);
 
-      // Apply zoom FIRST, then translate by -currentPanY so zoom never shifts the centered origin
+      // Apply zoom FIRST, then translate by -currentPanY so the selected disc lands at exact viewport center
       stackCamera.style.transform = `scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
 
       for (let i = 0; i < planes.length; i++) {
@@ -1505,7 +1513,7 @@
     // =========================================================================
     // 7. BACKGROUND CLICK, ESCAPE & RESET HANDLERS
     // =========================================================================
-    document.getElementById("stage").addEventListener("click", () => {
+    stageEl.addEventListener("click", () => {
       if (selectedIndex !== null) {
         setSelectedPlane(null);
       }
