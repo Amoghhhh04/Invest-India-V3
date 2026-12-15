@@ -77,7 +77,7 @@
     #stage {
       position: relative;
       width: 100%;
-      height: clamp(1320px, 165vh, 1850px);
+      height: clamp(820px, 102vh, 1180px);
       display: grid;
       place-items: center;
       padding-top: 0;
@@ -293,7 +293,7 @@
       transition: background-color 0.14s ease;
     }
     .slice-row:hover, .slice-row.active {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(249, 115, 22, 0.16);
     }
 
     @media (max-width: 768px) {
@@ -396,10 +396,10 @@
     <div class="mt-2.5 p-2.5 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
       <div class="flex items-center justify-between gap-2">
         <span id="comp-name" class="font-bold text-white">Select a slice</span>
-        <span id="comp-metrics" class="mono text-[10.5px] font-semibold text-slate-300"></span>
+        <span id="comp-metrics" class="mono text-[10.5px] font-semibold text-orange-300"></span>
       </div>
       <p id="comp-thesis" class="text-[11px] text-slate-300 mt-1 leading-snug">
-        Hover or click any company below to highlight its pie share and metrics.
+        Hover or click any company below to highlight its pie share in orange and view metrics.
       </p>
     </div>
 
@@ -899,34 +899,34 @@
     const SECTORS = loadSectorSource().sort((a, b) => b.mcapCr - a.mcapCr);
 
     // =========================================================================
-    // 2. ISOMETRIC PROJECTION & PIE PALETTE
+    // 2. ISOMETRIC PROJECTION & MONOTONE PIE PALETTE (+ ORANGE SELECTION)
     // =========================================================================
     const DEFAULT_ISO_DEG = 10;
     const SELECTED_ISO_DEG = 10;
     const DEFAULT_ISO_SIN = Math.sin((DEFAULT_ISO_DEG * Math.PI) / 180); // ~0.1736
     const SELECTED_ISO_SIN = Math.sin((SELECTED_ISO_DEG * Math.PI) / 180); // ~0.1736
 
-    // Uncompressed uniform vertical spacing (+75% over 29.7px -> 52px)
-    const UNCOMPRESSED_SPACING = 52;
-    // 75% larger disc diameter (266px * 1.75 = 465.5px)
-    const DISC_DIAMETER = 465.5;
+    // Uncompressed uniform vertical spacing (+35% over 22px -> 29.7px)
+    const UNCOMPRESSED_SPACING = 29.7;
+    // 30% smaller disc diameter (380px * 0.70 = 266px)
+    const DISC_DIAMETER = 266;
 
-    // Distinct high-contrast monochrome & slate-silver palette for Top 10 + Others
+    // Strictly monotone white/slate-silver scale for Top 10 + Others
     const SLICE_PALETTE = [
-      "#ffffff", // #1 Pure bright white
-      "#38bdf8", // #2 Ice cyan highlight
-      "#e2e8f0", // #3 Frosted silver
-      "#94a3b8", // #4 Cool slate
-      "#cbd5e1", // #5 Mist grey
-      "#64748b", // #6 Medium slate
-      "#f1f5f9", // #7 Alabaster white
-      "#475569", // #8 Deep slate
-      "#bae6fd", // #9 Pale glacier
-      "#334155"  // #10 Charcoal slate
+      "#f8fafc", // #1 Bright alabaster
+      "#cbd5e1", // #2 Light slate
+      "#94a3b8", // #3 Cool slate
+      "#64748b", // #4 Medium slate
+      "#e2e8f0", // #5 Frosted silver
+      "#475569", // #6 Deep slate
+      "#b0bec5", // #7 Ash silver
+      "#334155", // #8 Charcoal slate
+      "#78909c", // #9 Muted steel
+      "#1e293b"  // #10 Obsidian slate
     ];
-    const OTHERS_SLICE_COLOR = "rgba(148, 163, 184, 0.42)";
+    const OTHERS_SLICE_COLOR = "rgba(100, 116, 139, 0.36)";
+    const HIGHLIGHT_ORANGE = "#f97316";
 
-    const stageEl = document.getElementById("stage");
     const stackCamera = document.getElementById("stack-camera");
     const inspectorEl = document.getElementById("sector-inspector");
     const btnResetEl = document.getElementById("btn-reset");
@@ -983,9 +983,9 @@
           <span class="mcap-tag mono">₹${sector.mcapCr.toFixed(1)}L Cr</span>
         `;
 
-      // Canvas accommodates 465.5px disc width + 3D cylinder extrusion skirt below top ellipse
-      const canvasW = 560;
-      const canvasH = 340;
+      // Canvas accommodates 266px disc width + 3D cylinder extrusion skirt below top ellipse
+      const canvasW = 340;
+      const canvasH = 220;
 
       const hitEl = document.createElement("div");
       hitEl.className = "plane-hit";
@@ -1044,7 +1044,7 @@
         extrudePx: 0,
         pieMix: 0,
         opacity: 1.0,
-        labelX: isLeft ? -245 : 245,
+        labelX: isLeft ? -140 : 140,
         labelScale: 1,
         labelOpacity: 1,
         hovered: false,
@@ -1124,7 +1124,7 @@
         btnResetEl.classList.remove("hidden");
         renderInspector(planes[idx]);
         inspectorEl.classList.add("visible");
-        hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · +44% CENTERED ZOOM · COMPRESSED STACK";
+        hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · +60% CENTERED ZOOM · COMPRESSED STACK";
       }
     }
 
@@ -1135,21 +1135,19 @@
       document.getElementById("insp-mcap").textContent = `₹${sector.mcapCr.toFixed(1)}L Cr`;
       document.getElementById("insp-gdp").textContent = `Top 10 + Others`;
 
-      const firstCo = slices[0].company;
-      if (firstCo) {
-        highlightedSliceIdx = 0;
-        document.getElementById("comp-name").textContent = `#1 ${firstCo.name}`;
-        document.getElementById("comp-metrics").textContent = `₹${firstCo.mcapCr.toFixed(2)}L Cr · P/E ${firstCo.pe}`;
-        document.getElementById("comp-thesis").textContent = `${firstCo.thesis} (Rev ${firstCo.rev}, PAT ${firstCo.pat}, ROE ${firstCo.roe})`;
-      }
+      // Default to monotone pie until a specific company row is selected/hovered
+      highlightedSliceIdx = null;
+      document.getElementById("comp-name").textContent = "Select a company below";
+      document.getElementById("comp-metrics").textContent = `${slices.length - 1} Leaders + Others`;
+      document.getElementById("comp-thesis").textContent = "Click or hover any company row below to highlight its pie share in orange and inspect metrics.";
 
       const listEl = document.getElementById("insp-slices");
       listEl.innerHTML = slices.map((sl, sIdx) => {
         const pct = ((sl.value / sliceTotal) * 100).toFixed(1);
         return `
-          <div class="slice-row ${sIdx === 0 ? "active" : ""}" data-slice="${sIdx}">
+          <div class="slice-row" data-slice="${sIdx}">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30" style="background:${sl.fill}"></span>
+              <span class="slice-dot w-2.5 h-2.5 rounded-full shrink-0 border border-white/30" data-base-fill="${sl.fill}" style="background:${sl.fill}"></span>
               <span class="truncate text-slate-100 ${sl.isOther ? "italic text-slate-300" : "font-medium"}">${sl.label}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0 mono text-[10.5px]">
@@ -1164,8 +1162,15 @@
         const sIdx = Number(row.dataset.slice);
         const activateSlice = () => {
           highlightedSliceIdx = sIdx;
-          listEl.querySelectorAll(".slice-row").forEach(r => r.classList.remove("active"));
+          listEl.querySelectorAll(".slice-row").forEach(r => {
+            r.classList.remove("active");
+            const dot = r.querySelector(".slice-dot");
+            if (dot) dot.style.background = dot.dataset.baseFill;
+          });
           row.classList.add("active");
+          const activeDot = row.querySelector(".slice-dot");
+          if (activeDot) activeDot.style.background = HIGHLIGHT_ORANGE;
+
           const sl = slices[sIdx];
           if (sl.company) {
             const c = sl.company;
@@ -1200,12 +1205,12 @@
       }
 
       // Opening breathing room around the active extruded cylinder while keeping #0 and #23 strictly anchored
-      const openAbove = selectedIndex !== null ? 62 : 45;
-      const openBelow = selectedIndex !== null ? 92 : 66;
+      const openAbove = selectedIndex !== null ? 36 : 26;
+      const openBelow = selectedIndex !== null ? 54 : 38;
 
       const nominalY = baseYs[activeIdx];
-      const minAllowedY = topAnchorY + activeIdx * 11.5;
-      const maxAllowedY = bottomAnchorY - (count - 1 - activeIdx) * 11.5 - openBelow;
+      const minAllowedY = topAnchorY + activeIdx * 6.5;
+      const maxAllowedY = bottomAnchorY - (count - 1 - activeIdx) * 6.5 - openBelow;
       const activeTopY = activeIdx === 0
         ? topAnchorY
         : activeIdx === count - 1
@@ -1254,7 +1259,7 @@
       const ry = rx * isoSin;
 
       // 0. Rimless frosted-glass vertical glow skirt beneath each disc (continuous across full disc width)
-      const defaultDrop = 28;
+      const defaultDrop = 16;
       const skirtH = Math.max(defaultDrop, extrudePx);
       ctx.save();
       ctx.beginPath();
@@ -1268,7 +1273,7 @@
       // Fade alpha completely to 0 before reaching the lower arc boundary so no hard bottom seam appears
       const gradBottomY = cy + skirtH + ry * 0.92;
       const skirtGrad = ctx.createLinearGradient(0, cy, 0, gradBottomY);
-      const topAlpha = extrudePx > 0.5 ? lerp(0.32, 0.52, Math.min(1, extrudePx / 48)) : 0.28;
+      const topAlpha = extrudePx > 0.5 ? lerp(0.32, 0.52, Math.min(1, extrudePx / 28)) : 0.28;
       skirtGrad.addColorStop(0, `rgba(241, 245, 249, ${topAlpha.toFixed(3)})`);
       skirtGrad.addColorStop(0.45, `rgba(226, 232, 240, ${(topAlpha * 0.42).toFixed(3)})`);
       skirtGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
@@ -1308,124 +1313,48 @@
       ctx.fill();
       ctx.restore();
 
-      // 2. Animated Top-10 Companies + Cumulative 'Others' Pie Chart on Hover / Click
+      // 2. Animated Top-10 Companies + Cumulative 'Others' Pie Chart (Monotone default, Orange on selection)
       if (pieMix > 0.01) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, isoSin); // Isometric foreshortening of pie chart onto disc top
+
         const pieRadius = rx * (0.86 + 0.14 * pieMix);
-        const pieRy = pieRadius * isoSin;
         let startAngle = -Math.PI * 0.5;
         const sweepTotal = Math.PI * 2 * pieMix;
 
-        // Build slice geometry first so non-selected slices draw cleanly underneath the extruded slice
-        const sliceGeoms = slices.map((sl, sIdx) => {
+        slices.forEach((sl, sIdx) => {
           const share = sl.value / sliceTotal;
           const sliceAngle = share * sweepTotal;
-          const geom = {
-            sl,
-            sIdx,
-            startAngle,
-            endAngle: startAngle + sliceAngle,
-            sliceAngle,
-            isSliceActive: isSelected && highlightedSliceIdx === sIdx
-          };
+          if (sliceAngle <= 0.001) return;
+
+          const midAngle = startAngle + sliceAngle * 0.5;
+          const isSliceActive = isSelected && highlightedSliceIdx === sIdx;
+          const popOut = isSliceActive ? 7 : 0;
+
+          ctx.save();
+          if (popOut > 0) {
+            ctx.translate(Math.cos(midAngle) * popOut, Math.sin(midAngle) * popOut);
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, pieRadius, startAngle, startAngle + sliceAngle);
+          ctx.closePath();
+
+          ctx.globalAlpha = (isSliceActive ? 0.98 : 0.92) * pieMix;
+          ctx.fillStyle = isSliceActive ? HIGHLIGHT_ORANGE : sl.fill;
+          ctx.fill();
+
+          ctx.lineWidth = isSliceActive ? 2.0 : 1.0;
+          ctx.strokeStyle = isSliceActive ? "#fed7aa" : "rgba(24, 26, 29, 0.72)";
+          ctx.stroke();
+          ctx.restore();
+
           startAngle += sliceAngle;
-          return geom;
         });
 
-        // Draw non-extruded flat slices on disc plane
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(1, isoSin);
-        sliceGeoms.forEach(({ sl, startAngle: a0, endAngle: a1, sliceAngle, isSliceActive }) => {
-          if (sliceAngle <= 0.001 || isSliceActive) return;
-
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.arc(0, 0, pieRadius, a0, a1);
-          ctx.closePath();
-
-          ctx.globalAlpha = 0.92 * pieMix;
-          ctx.fillStyle = sl.fill;
-          ctx.fill();
-
-          ctx.lineWidth = 1.25;
-          ctx.strokeStyle = "rgba(24, 26, 29, 0.72)";
-          ctx.stroke();
-        });
         ctx.restore();
-
-        // Draw selected company slice extruded vertically UPWARD (no radial pull-out)
-        const activeGeom = sliceGeoms.find((g) => g.isSliceActive && g.sliceAngle > 0.001);
-        if (activeGeom) {
-          const { sl, startAngle: a0, endAngle: a1 } = activeGeom;
-          const liftY = 10 * pieMix;
-          const topCy = cy - liftY;
-
-          const x0 = cx + Math.cos(a0) * pieRadius;
-          const y0Base = cy + Math.sin(a0) * pieRy;
-          const y0Top = topCy + Math.sin(a0) * pieRy;
-
-          const x1 = cx + Math.cos(a1) * pieRadius;
-          const y1Base = cy + Math.sin(a1) * pieRy;
-          const y1Top = topCy + Math.sin(a1) * pieRy;
-
-          ctx.save();
-          ctx.globalAlpha = 0.96 * pieMix;
-
-          // Left/Start radial vertical wall
-          ctx.beginPath();
-          ctx.moveTo(cx, topCy);
-          ctx.lineTo(x0, y0Top);
-          ctx.lineTo(x0, y0Base);
-          ctx.lineTo(cx, cy);
-          ctx.closePath();
-          ctx.fillStyle = sl.fill;
-          ctx.fill();
-          ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
-          ctx.fill();
-
-          // Right/End radial vertical wall
-          ctx.beginPath();
-          ctx.moveTo(cx, topCy);
-          ctx.lineTo(x1, y1Top);
-          ctx.lineTo(x1, y1Base);
-          ctx.lineTo(cx, cy);
-          ctx.closePath();
-          ctx.fillStyle = sl.fill;
-          ctx.fill();
-          ctx.fillStyle = "rgba(15, 23, 42, 0.44)";
-          ctx.fill();
-
-          // Curved outer perimeter wall of the extruded wedge
-          ctx.beginPath();
-          ctx.ellipse(cx, topCy, pieRadius, pieRy, 0, a0, a1, false);
-          ctx.lineTo(x1, y1Base);
-          ctx.ellipse(cx, cy, pieRadius, pieRy, 0, a1, a0, true);
-          ctx.closePath();
-          ctx.fillStyle = sl.fill;
-          ctx.fill();
-          ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
-          ctx.fill();
-          ctx.lineWidth = 1.25;
-          ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
-          ctx.stroke();
-
-          // Elevated top face of the extruded slice
-          ctx.save();
-          ctx.translate(cx, topCy);
-          ctx.scale(1, isoSin);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.arc(0, 0, pieRadius, a0, a1);
-          ctx.closePath();
-          ctx.fillStyle = sl.fill;
-          ctx.fill();
-          ctx.lineWidth = 2.2;
-          ctx.strokeStyle = "#38bdf8";
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.restore();
-        }
       }
 
       // 4. Cut out any area visually overlapped by higher rings (strictly alpha = 0)
@@ -1495,24 +1424,17 @@
       const goalIsoSin = anySelected ? SELECTED_ISO_SIN : DEFAULT_ISO_SIN;
       currentIsoSin = lerp(currentIsoSin, goalIsoSin, activeRate);
 
-      // +44% centered zoom when clicked (-10% from 1.60 -> 1.44), scaled proportionally to screen size
-      const goalZoom = (anySelected ? 1.44 : 1.0) * viewportScale;
+      // +60% centered zoom when clicked, scaled proportionally to current screen size
+      const goalZoom = (anySelected ? 1.60 : 1.0) * viewportScale;
       currentZoom = lerp(currentZoom, goalZoom, LERP_FACTOR);
 
       const targetYs = computeTargetPositions();
 
-      // Center vertically in the live browser viewport regardless of page scroll position
-      let targetPanY = 0;
-      if (anySelected) {
-        const stageRect = stageEl.getBoundingClientRect();
-        const stageCenterY = stageRect.top + stageRect.height * 0.5;
-        const viewportCenterY = window.innerHeight * 0.5;
-        const scrollShiftInStackSpace = (stageCenterY - viewportCenterY) / Math.max(0.1, goalZoom);
-        targetPanY = targetYs[selectedIndex] + scrollShiftInStackSpace;
-      }
+      // Center vertically on the selected plane so it stays locked to viewport center (0, 0)
+      const targetPanY = anySelected ? targetYs[selectedIndex] : 0;
       currentPanY = lerp(currentPanY, targetPanY, LERP_FACTOR);
 
-      // Apply zoom FIRST, then translate by -currentPanY so the selected disc lands at exact viewport center
+      // Apply zoom FIRST, then translate by -currentPanY so zoom never shifts the centered origin
       stackCamera.style.transform = `scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
 
       for (let i = 0; i < planes.length; i++) {
@@ -1528,8 +1450,8 @@
         // Keep disc radius constant on hover & click (only 3D cylinder depth expands)
         p.scale = 1.0;
 
-        // 3D cylinder extrusion depth when hovered or clicked (+75%)
-        const goalExtrude = isSelected ? 49 : isHovered ? 38.5 : 0;
+        // 3D cylinder extrusion depth when hovered or clicked
+        const goalExtrude = isSelected ? 28 : isHovered ? 22 : 0;
         p.extrudePx = lerp(p.extrudePx, goalExtrude, planeRate);
 
         // Top-10 + Others pie chart blend
@@ -1555,14 +1477,14 @@
 
         // Match interactive ellipse hit sensor strictly to the visible disc silhouette
         const sensorW = DISC_DIAMETER * p.scale;
-        const sensorH = Math.max(24, sensorW * currentIsoSin + p.extrudePx);
+        const sensorH = Math.max(18, sensorW * currentIsoSin + p.extrudePx);
         p.sensorEl.style.width = `${sensorW.toFixed(1)}px`;
         p.sensorEl.style.height = `${sensorH.toFixed(1)}px`;
         p.sensorEl.style.top = `${(p.canvasH * 0.42 + p.extrudePx * 0.5).toFixed(1)}px`;
 
         // Frame-synced alternating left/right plain-text sector labels
         const discVisualRadius = (DISC_DIAMETER * 0.5) * p.scale;
-        const gap = 16;
+        const gap = 12;
         const isLabelHighlighted = isHovered || p.labelHovered;
         const goalLabelScale = isSelected ? 1.12 : isLabelHighlighted ? 1.07 : 1.0;
         p.labelScale = lerp(p.labelScale, goalLabelScale, planeRate);
@@ -1589,7 +1511,7 @@
     // =========================================================================
     // 7. BACKGROUND CLICK, ESCAPE & RESET HANDLERS
     // =========================================================================
-    stageEl.addEventListener("click", () => {
+    document.getElementById("stage").addEventListener("click", () => {
       if (selectedIndex !== null) {
         setSelectedPlane(null);
       }
