@@ -37,12 +37,6 @@
       user-select: none;
     }
 
-    html.scroll-locked,
-    body.scroll-locked {
-      overflow: hidden !important;
-      overscroll-behavior: none;
-    }
-
     .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -124,28 +118,8 @@
       z-index: 40;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-end;
       padding: clamp(24px, 4vh, 48px) clamp(16px, 2.5vw, 32px) clamp(24px, 4vh, 48px);
-    }
-
-    .hud-btn {
-      pointer-events: auto;
-      background: rgba(255, 255, 255, 0.09);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: var(--ink-primary);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      transition: background-color 0.16s ease, border-color 0.16s ease;
-    }
-    .hud-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.45);
     }
 
     /* Individual sector plane unit anchored at stack center (0, 0) */
@@ -224,23 +198,13 @@
       transition: color 0.16s ease;
     }
 
-    /* Interactive disc hit wrapper */
+    /* Non-clickable disc wrapper */
     .plane-hit {
       position: absolute;
       left: 0;
       top: 0;
       pointer-events: none;
       will-change: transform, opacity;
-    }
-
-    .plane-ellipse-sensor {
-      position: absolute;
-      left: 50%;
-      top: 42%;
-      border-radius: 9999px;
-      transform: translate(-50%, -50%);
-      pointer-events: auto;
-      cursor: pointer;
     }
 
     .plane-canvas {
@@ -250,98 +214,115 @@
       pointer-events: none;
     }
 
-    /* Centered frosted dialogue tile positioned directly ABOVE the selected disc */
-    #sector-inspector {
-      position: fixed;
-      left: 50%;
-      top: calc(50% - 88px);
-      z-index: 60;
-      width: 390px;
-      max-width: calc(100vw - 32px);
-      background: rgba(24, 26, 29, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
-      border-radius: 16px;
-      padding: 15px 18px 12px;
-      opacity: 0;
-      transform: translate3d(-50%, calc(-100% + 14px), 0);
-      pointer-events: none;
-      transition: opacity 0.24s ease, transform 0.24s ease;
-    }
-    #sector-inspector.visible {
-      opacity: 1;
-      transform: translate3d(-50%, -100%, 0);
-      pointer-events: auto;
-    }
-
-    /* Subtle bottom gradient fade on the company list to signal scrollable overflow */
-    .slices-scroll-wrap {
-      position: relative;
-      margin-top: 8px;
-    }
-
-    .slices-scroll-wrap::after {
-      content: "";
+    /* Transparent floating curved company list below the active disc */
+    .cylinder-ribbon-overlay {
       position: absolute;
       left: 0;
-      right: 4px;
-      bottom: 0;
-      height: 30px;
+      top: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
-      background: linear-gradient(
-        to bottom,
-        rgba(24, 26, 29, 0) 0%,
-        rgba(24, 26, 29, 0.88) 100%
-      );
-      border-bottom-left-radius: 10px;
-      border-bottom-right-radius: 10px;
-      transition: opacity 0.18s ease;
-    }
-
-    .slices-scroll-wrap.at-bottom::after {
       opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .cylinder-ribbon-overlay.visible {
+      opacity: 1;
     }
 
-    #insp-slices {
-      max-height: 176px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding-right: 4px;
-      padding-bottom: 18px;
+    /* Centered viewport mask with smooth side alpha gradients framing 4 visible names */
+    .ribbon-labels-mask {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        transparent 16%,
+        rgba(0, 0, 0, 0.25) 22%,
+        #000 31%,
+        #000 69%,
+        rgba(0, 0, 0, 0.25) 78%,
+        transparent 84%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        transparent 16%,
+        rgba(0, 0, 0, 0.25) 22%,
+        #000 31%,
+        #000 69%,
+        rgba(0, 0, 0, 0.25) 78%,
+        transparent 84%,
+        transparent 100%
+      );
     }
 
-    #insp-slices::-webkit-scrollbar {
-      width: 4px;
+    .ribbon-drag-zone {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      cursor: grab;
     }
-    #insp-slices::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 9999px;
+    .ribbon-drag-zone:active {
+      cursor: grabbing;
     }
 
-    .slice-row {
-      display: flex;
+    .curved-rim-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 5px 8px;
-      border-radius: 8px;
+      gap: 4px;
+      white-space: nowrap;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: #e2e8f0;
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
       cursor: pointer;
-      transition: background-color 0.14s ease;
-    }
-    .slice-row:hover, .slice-row.active {
-      background: rgba(249, 115, 22, 0.16);
+      pointer-events: auto;
+      transform-origin: 50% 50%;
+      will-change: transform, opacity;
+      text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.95),
+        0 0 8px rgba(17, 19, 22, 0.92);
+      transition: color 0.16s ease;
     }
 
-    @media (max-width: 768px) {
-      #sector-inspector {
-        top: calc(50% - 68px);
-        width: calc(100vw - 28px);
-      }
-      #insp-slices {
-        max-height: 148px;
-      }
+    .curved-rim-label:hover {
+      color: #ffffff;
+    }
+
+    .curved-rim-label.active {
+      color: #fb923c;
+      font-weight: 700;
+      text-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.98),
+        0 0 12px rgba(249, 115, 22, 0.45);
+    }
+
+    .curved-rim-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .ribbon-scroll-hint {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8.5px;
+      letter-spacing: 0.08em;
+      color: rgba(203, 213, 225, 0.65);
+      white-space: nowrap;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
   </style>
 </head>
@@ -355,7 +336,7 @@
         INVEST INDIA
       </h1>
       <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mt-3">
-        An interactive architectural cross-section of India’s 24 primary economic sectors ranked by market capitalization and GDP contribution. Scroll into the isometric stack below to step through sectors or click any disc to inspect its company composition.
+        An interactive architectural cross-section of India’s 24 primary economic sectors ranked by market capitalization and GDP contribution. Scroll into the isometric stack below to step through sectors and click any company along the rim to inspect its slice.
       </p>
     </div>
   </section>
@@ -366,16 +347,8 @@
 
     <!-- Minimal Slate-Charcoal & Frosted-White HUD -->
     <div class="hud-overlay">
-      <div class="flex items-start justify-end gap-4 flex-wrap">
-        <div class="flex items-center gap-2">
-          <button id="btn-reset" type="button" class="hud-btn mono hidden">
-            Reset View (Esc)
-          </button>
-        </div>
-      </div>
-
       <div class="flex items-center justify-end text-[11px] mono text-slate-400 flex-wrap gap-2">
-        <span>SCROLL TO STEP DISCS · CLICK TO INSPECT</span>
+        <span>SCROLL TO STEP SECTORS · CLICK COMPANY ON RIM</span>
       </div>
     </div>
   </main>
@@ -411,24 +384,6 @@
       </div>
     </div>
   </section>
-
-  <!-- Centered Frosted Tile Directly Above Selected Disc (Top 10 Companies + Cumulative Others) -->
-  <aside id="sector-inspector" aria-live="polite">
-    <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-white/10">
-      <div>
-        <div id="insp-kicker" class="text-[10px] font-bold uppercase tracking-widest mono text-slate-400"></div>
-        <div id="insp-title" class="text-sm font-bold text-white mt-0.5"></div>
-      </div>
-      <div class="text-right">
-        <div id="insp-mcap" class="text-xs font-bold mono text-white"></div>
-        <div id="insp-gdp" class="text-[10px] mono text-slate-400"></div>
-      </div>
-    </div>
-
-    <div id="slices-scroll-wrap" class="slices-scroll-wrap">
-      <div id="insp-slices" class="space-y-0.5 text-xs"></div>
-    </div>
-  </aside>
 
   <script>
     // =========================================================================
@@ -924,12 +879,11 @@
     // =========================================================================
     // 2. ISOMETRIC PROJECTION & MONOTONE PIE PALETTE (+ ORANGE SELECTION)
     // =========================================================================
-    const DEFAULT_ISO_DEG = 10;
-    const SELECTED_ISO_DEG = 10;
-    const DEFAULT_ISO_SIN = Math.sin((DEFAULT_ISO_DEG * Math.PI) / 180);
-    const SELECTED_ISO_SIN = Math.sin((SELECTED_ISO_DEG * Math.PI) / 180);
+    const ISO_DEG = 10;
+    const ISO_SIN = Math.sin((ISO_DEG * Math.PI) / 180);
 
     const UNCOMPRESSED_SPACING = 34.0;
+    const COMPRESSED_TOP_SPACING = 11.5;
     const DISC_DIAMETER = 465.5;
 
     const SLICE_PALETTE = [
@@ -949,10 +903,6 @@
 
     const stageEl = document.getElementById("stage");
     const stackCamera = document.getElementById("stack-camera");
-    const inspectorEl = document.getElementById("sector-inspector");
-    const slicesWrapEl = document.getElementById("slices-scroll-wrap");
-    const slicesListEl = document.getElementById("insp-slices");
-    const btnResetEl = document.getElementById("btn-reset");
 
     function lerp(a, b, t) {
       return a + (b - a) * t;
@@ -973,14 +923,16 @@
     }
     gCtx.putImageData(gImg, 0, 0);
 
-    let selectedIndex = null;
-    let hoveredIndex = null;
-    let ratchetedIndex = null;
-    let highlightedSliceIdx = null;
-    let lockedScrollY = 0;
+    let activeDiscIndex = null;
+    let highlightedSliceIdx = 0;
+    let ribbonScrollAngle = 0;
+    let ribbonTargetAngle = 0;
+    let isDraggingRibbon = false;
+    let ribbonDragLastX = 0;
+    let ribbonDidDrag = false;
 
     // =========================================================================
-    // 3. BUILD 24 UNIFORM CIRCULAR DISCS + ALTERNATING PLAIN-TEXT LABELS
+    // 3. BUILD 24 UNIFORM CIRCULAR DISCS + CENTERED 4-ITEM CURVED RIM WINDOW
     // =========================================================================
     const planes = SECTORS.map((sector, i) => {
       const unitEl = document.createElement("div");
@@ -1015,19 +967,10 @@
       hitEl.style.width = `${canvasW}px`;
       hitEl.style.height = `${canvasH}px`;
 
-      const sensorEl = document.createElement("div");
-      sensorEl.className = "plane-ellipse-sensor";
-
       const canvas = document.createElement("canvas");
       canvas.className = "plane-canvas";
       canvas.width = canvasW * 2;
       canvas.height = canvasH * 2;
-
-      hitEl.appendChild(canvas);
-      hitEl.appendChild(sensorEl);
-      unitEl.appendChild(labelEl);
-      unitEl.appendChild(hitEl);
-      stackCamera.appendChild(unitEl);
 
       const slices = [
         ...sector.top10.map((co, idx) => ({
@@ -1047,6 +990,52 @@
       ];
       const sliceTotal = slices.reduce((sum, s) => sum + s.value, 0) || 1;
 
+      // Transparent floating curved company list below the active disc (4 centered items + edge alpha masks)
+      const ribbonEl = document.createElement("div");
+      ribbonEl.className = "cylinder-ribbon-overlay";
+
+      const dragZoneEl = document.createElement("div");
+      dragZoneEl.className = "ribbon-drag-zone";
+      ribbonEl.appendChild(dragZoneEl);
+
+      const labelsMaskEl = document.createElement("div");
+      labelsMaskEl.className = "ribbon-labels-mask";
+      ribbonEl.appendChild(labelsMaskEl);
+
+      const ribbonHintEl = document.createElement("div");
+      ribbonHintEl.className = "ribbon-scroll-hint mono";
+      ribbonHintEl.textContent = "DRAG OR SCROLL RIM FOR MORE COMPANIES · CLICK TO HIGHLIGHT";
+      ribbonEl.appendChild(ribbonHintEl);
+
+      const rimLabelEls = slices.map((sl, sIdx) => {
+        const pct = ((sl.value / sliceTotal) * 100).toFixed(1);
+        const rowIdx = sIdx % 2;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `curved-rim-label ${sIdx === 0 ? "active" : ""}`;
+        const dotColor = sIdx === 0 ? HIGHLIGHT_ORANGE : sl.fill;
+        btn.innerHTML = `
+          <span class="curved-rim-dot" style="background:${dotColor}"></span>
+          <span>${sl.label} (${pct}%)</span>
+        `;
+
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (ribbonDidDrag) return;
+          highlightedSliceIdx = sIdx;
+          updateRibbonPillStates(plane);
+        });
+
+        labelsMaskEl.appendChild(btn);
+        return { btn, dotEl: btn.querySelector(".curved-rim-dot"), rowIdx, colIdx: Math.floor(sIdx / 2) };
+      });
+
+      hitEl.appendChild(canvas);
+      hitEl.appendChild(ribbonEl);
+      unitEl.appendChild(labelEl);
+      unitEl.appendChild(hitEl);
+      stackCamera.appendChild(unitEl);
+
       const plane = {
         index: i,
         sector,
@@ -1059,145 +1048,119 @@
         unitEl,
         labelEl,
         hitEl,
-        sensorEl,
+        ribbonEl,
+        dragZoneEl,
+        ribbonHintEl,
+        rimLabelEls,
         isLeft,
         y: 0,
-        scale: 1,
         extrudePx: 0,
         pieMix: 0,
         opacity: 0.75,
+        labelWidth: 160,
         labelX: isLeft ? -250 : 250,
         labelScale: 1,
         labelOpacity: 1,
-        hovered: false,
-        labelHovered: false
+        labelHovered: false,
+        lastRenderSig: ""
       };
       plane.grainPattern = plane.ctx.createPattern(grainCanvas, "repeat");
 
-      const handleClick = (ev) => {
-        if (selectedIndex !== null && selectedIndex !== i) return;
+      // Clicking a sector label jumps scroll focus directly to that disc
+      labelEl.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        if (selectedIndex === i) {
-          setSelectedPlane(null);
+        if (!isStageIntercepted) {
+          engageDiscStack(i);
         } else {
-          setSelectedPlane(i);
+          setActiveScrollDisc(i);
         }
-      };
+      });
 
-      sensorEl.addEventListener("click", handleClick);
-      labelEl.addEventListener("click", handleClick);
+      // Hovering a sector name expands it slightly without scrolling
+      labelEl.addEventListener("pointerenter", () => {
+        plane.labelHovered = true;
+      });
+      labelEl.addEventListener("pointerleave", () => {
+        plane.labelHovered = false;
+      });
 
       return plane;
     });
 
-    function lockPageScroll(lock) {
-      if (lock) {
-        lockedScrollY = window.scrollY;
-        document.documentElement.classList.add("scroll-locked");
-        document.body.classList.add("scroll-locked");
-      } else {
-        document.documentElement.classList.remove("scroll-locked");
-        document.body.classList.remove("scroll-locked");
-        window.scrollTo({ top: lockedScrollY, behavior: "instant" });
-      }
+    function measureAllLabels() {
+      planes.forEach((p) => {
+        p.labelWidth = p.labelEl.offsetWidth || 160;
+      });
+    }
+    measureAllLabels();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(measureAllLabels);
     }
 
-    function updateSlicesGradientFade() {
-      if (!slicesWrapEl || !slicesListEl) return;
-      const atBottom = slicesListEl.scrollTop + slicesListEl.clientHeight >= slicesListEl.scrollHeight - 4;
-      slicesWrapEl.classList.toggle("at-bottom", atBottom);
-    }
-    slicesListEl.addEventListener("scroll", updateSlicesGradientFade, { passive: true });
-
-    function setSelectedPlane(idx) {
-      const wasSelected = selectedIndex !== null;
-      selectedIndex = idx;
-      highlightedSliceIdx = null;
-      if (idx !== null) {
-        hoveredIndex = null;
-        ratchetedIndex = idx;
-      }
-
-      planes.forEach((p, i) => {
-        if (idx !== null && i !== idx) {
-          p.hovered = false;
-          p.labelHovered = false;
-          p.sensorEl.style.pointerEvents = "none";
-          p.sensorEl.style.cursor = "default";
-          p.labelEl.style.pointerEvents = "none";
-          p.labelEl.style.cursor = "default";
-        } else {
-          p.sensorEl.style.pointerEvents = "auto";
-          p.sensorEl.style.cursor = "pointer";
-          p.labelEl.style.pointerEvents = "auto";
-          p.labelEl.style.cursor = "pointer";
+    function updateRibbonPillStates(plane) {
+      if (!plane || !plane.rimLabelEls) return;
+      plane.rimLabelEls.forEach((item, idx) => {
+        const isAct = idx === highlightedSliceIdx;
+        item.btn.classList.toggle("active", isAct);
+        if (item.dotEl) {
+          item.dotEl.style.background = isAct ? HIGHLIGHT_ORANGE : plane.slices[idx].fill;
         }
       });
-
-      if (idx === null) {
-        if (wasSelected) lockPageScroll(false);
-        btnResetEl.classList.add("hidden");
-        inspectorEl.classList.remove("visible");
-      } else {
-        if (!wasSelected) lockPageScroll(true);
-        btnResetEl.classList.remove("hidden");
-        renderInspector(planes[idx]);
-        inspectorEl.classList.add("visible");
-      }
     }
 
-    function renderInspector(plane) {
-      const { sector, slices, sliceTotal } = plane;
-      document.getElementById("insp-kicker").textContent = `RANK #${String(plane.index + 1).padStart(2, "0")} · ${sector.gdpShare}`;
-      document.getElementById("insp-title").textContent = sector.name;
-      document.getElementById("insp-mcap").textContent = `₹${sector.mcapCr.toFixed(1)}L Cr`;
-      document.getElementById("insp-gdp").textContent = `Top 10 + Others`;
-
+    function setActiveScrollDisc(idx) {
+      if (activeDiscIndex === idx) return;
+      activeDiscIndex = idx;
       highlightedSliceIdx = 0;
+      ribbonScrollAngle = 0;
+      ribbonTargetAngle = 0;
 
-      slicesListEl.innerHTML = slices.map((sl, sIdx) => {
-        const pct = ((sl.value / sliceTotal) * 100).toFixed(1);
-        const dotColor = sIdx === 0 ? HIGHLIGHT_ORANGE : sl.fill;
-        return `
-          <div class="slice-row ${sIdx === 0 ? "active" : ""}" data-slice="${sIdx}">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="slice-dot w-2.5 h-2.5 rounded-full shrink-0 border border-white/30" style="background:${dotColor}"></span>
-              <span class="truncate text-slate-100 ${sl.isOther ? "italic text-slate-300" : "font-medium"}">${sl.label}</span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0 mono text-[10.5px]">
-              <span class="text-slate-400">₹${sl.value.toFixed(2)}L</span>
-              <span class="font-bold text-white w-11 text-right">${pct}%</span>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      slicesListEl.scrollTop = 0;
-      requestAnimationFrame(updateSlicesGradientFade);
-
-      slicesListEl.querySelectorAll(".slice-row").forEach(row => {
-        const sIdx = Number(row.dataset.slice);
-        const activateSlice = () => {
-          highlightedSliceIdx = sIdx;
-          slicesListEl.querySelectorAll(".slice-row").forEach((r, idx) => {
-            const isAct = idx === sIdx;
-            r.classList.toggle("active", isAct);
-            const dot = r.querySelector(".slice-dot");
-            if (dot) {
-              dot.style.background = isAct ? HIGHLIGHT_ORANGE : slices[idx].fill;
-            }
-          });
-        };
-        row.addEventListener("click", activateSlice);
+      planes.forEach((p, i) => {
+        p.lastRenderSig = "";
+        const isCurrent = idx !== null && i === idx;
+        p.ribbonEl.classList.toggle("visible", isCurrent);
+        if (isCurrent) {
+          updateRibbonPillStates(p);
+        }
       });
     }
 
+    // Horizontal drag rotation along the curved cylinder rim
+    const RIBBON_MIN_ANGLE = -3.45;
+    const RIBBON_MAX_ANGLE = 0.08;
+
+    window.addEventListener("pointerdown", (e) => {
+      if (activeDiscIndex === null) return;
+      const activePlane = planes[activeDiscIndex];
+      if (activePlane && activePlane.ribbonEl.contains(e.target)) {
+        isDraggingRibbon = true;
+        ribbonDidDrag = false;
+        ribbonDragLastX = e.clientX;
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDraggingRibbon || activeDiscIndex === null) return;
+      const dx = e.clientX - ribbonDragLastX;
+      if (Math.abs(dx) > 3) ribbonDidDrag = true;
+      ribbonDragLastX = e.clientX;
+      ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle + dx * 0.0068));
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (isDraggingRibbon) {
+        isDraggingRibbon = false;
+        setTimeout(() => {
+          ribbonDidDrag = false;
+        }, 40);
+      }
+    });
+
     // =========================================================================
-    // 4. DOWNWARD DISC EXPANSION LAYOUT
+    // 4. UPPER COMPRESSION (ZERO GAP ABOVE) & DOWNWARD DISC EXPANSION LAYOUT
     // =========================================================================
     function computePositionsForDiscreteIndex(activeIdx) {
       const count = planes.length;
-      // Shift the uncompressed stack slightly downward (~155px) so Disc #01 sits near mid-center on load
       const stackOffsetY = 155;
       const halfSpan = ((count - 1) * UNCOMPRESSED_SPACING) * 0.5;
       const topAnchorY = -halfSpan + stackOffsetY;
@@ -1208,14 +1171,17 @@
         return baseYs;
       }
 
-      const openBelow = selectedIndex !== null ? 112 : 96;
       const activeTopY = baseYs[activeIdx];
-      // Allow the bottom-most discs to expand smoothly downward past bottomAnchorY so #23 and #24 never collide
+      const openBelow = 114;
       const extendedBottomAnchorY = Math.max(bottomAnchorY, activeTopY + openBelow + (count - 1 - activeIdx) * 14);
       const lowerBoundY = activeTopY + openBelow;
 
       return planes.map((_, idx) => {
-        if (idx <= activeIdx) return baseYs[idx];
+        if (idx < activeIdx) {
+          const stepsAbove = activeIdx - idx;
+          return activeTopY - stepsAbove * COMPRESSED_TOP_SPACING;
+        }
+        if (idx === activeIdx) return activeTopY;
         if (idx === count - 1) return extendedBottomAnchorY;
         const t = (idx - activeIdx) / (count - 1 - activeIdx);
         return lowerBoundY + t * (extendedBottomAnchorY - lowerBoundY);
@@ -1230,8 +1196,24 @@
     // =========================================================================
     // 5. 3D ISOMETRIC CYLINDER & MONOTONE PIE CHART (+ ORANGE SELECTION)
     // =========================================================================
-    function renderPlaneCanvas(plane, isoSin, isSelected) {
-      const { ctx, canvasW, canvasH, scale, extrudePx, pieMix, slices, sliceTotal, grainPattern } = plane;
+    function renderPlaneCanvas(plane, isFocused) {
+      const prevDy = plane.index > 0 ? (planes[plane.index - 1].y - plane.y).toFixed(2) : "0";
+      const actDy = activeDiscIndex !== null && activeDiscIndex !== plane.index
+        ? (planes[activeDiscIndex].y - plane.y).toFixed(2)
+        : "none";
+      const renderSig = [
+        plane.extrudePx.toFixed(2),
+        plane.pieMix.toFixed(3),
+        isFocused ? `1:${highlightedSliceIdx}` : "0",
+        activeDiscIndex,
+        prevDy,
+        actDy
+      ].join("|");
+
+      if (plane.lastRenderSig === renderSig) return;
+      plane.lastRenderSig = renderSig;
+
+      const { ctx, canvasW, canvasH, extrudePx, pieMix, slices, sliceTotal, grainPattern } = plane;
 
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1240,10 +1222,10 @@
 
       const cx = canvasW * 0.5;
       const cy = canvasH * 0.42;
-      const rx = (DISC_DIAMETER * 0.5) * scale;
-      const ry = rx * isoSin;
+      const rx = DISC_DIAMETER * 0.5;
+      const ry = rx * ISO_SIN;
 
-      // 0. Rimless frosted-glass vertical glow skirt beneath each disc
+      // 0. Transparent rimless frosted-glass vertical glow skirt beneath every disc
       const defaultDrop = 28;
       const skirtH = Math.max(defaultDrop, extrudePx);
       ctx.save();
@@ -1257,9 +1239,9 @@
 
       const gradBottomY = cy + skirtH + ry * 0.92;
       const skirtGrad = ctx.createLinearGradient(0, cy, 0, gradBottomY);
-      const topAlpha = extrudePx > 0.5 ? lerp(0.32, 0.52, Math.min(1, extrudePx / 48)) : 0.28;
+      const topAlpha = extrudePx > 0.5 ? lerp(0.30, 0.44, Math.min(1, extrudePx / 54)) : 0.28;
       skirtGrad.addColorStop(0, `rgba(241, 245, 249, ${topAlpha.toFixed(3)})`);
-      skirtGrad.addColorStop(0.45, `rgba(226, 232, 240, ${(topAlpha * 0.42).toFixed(3)})`);
+      skirtGrad.addColorStop(0.45, `rgba(226, 232, 240, ${(topAlpha * 0.38).toFixed(3)})`);
       skirtGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = skirtGrad;
       ctx.fill();
@@ -1268,7 +1250,7 @@
         ctx.save();
         ctx.clip();
         const grainFade = ctx.createLinearGradient(0, cy, 0, gradBottomY);
-        grainFade.addColorStop(0, "rgba(255, 255, 255, 0.35)");
+        grainFade.addColorStop(0, "rgba(255, 255, 255, 0.32)");
         grainFade.addColorStop(0.6, "rgba(255, 255, 255, 0.08)");
         grainFade.addColorStop(1, "rgba(255, 255, 255, 0)");
         ctx.fillStyle = grainPattern;
@@ -1283,7 +1265,7 @@
       // 1. Top disc surface: frosted-glass radial gradient
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.scale(1, isoSin);
+      ctx.scale(1, ISO_SIN);
       ctx.beginPath();
       ctx.arc(0, 0, rx, 0, Math.PI * 2);
 
@@ -1299,7 +1281,7 @@
       // 2. Monotone Top-10 Companies + Cumulative 'Others' Pie Chart
       if (pieMix > 0.01) {
         const pieRadius = rx * (0.86 + 0.14 * pieMix);
-        const pieRy = pieRadius * isoSin;
+        const pieRy = pieRadius * ISO_SIN;
         let startAngle = -Math.PI * 0.5;
         const sweepTotal = Math.PI * 2 * pieMix;
 
@@ -1312,7 +1294,7 @@
             startAngle,
             endAngle: startAngle + sliceAngle,
             sliceAngle,
-            isSliceActive: isSelected && highlightedSliceIdx === sIdx
+            isSliceActive: isFocused && highlightedSliceIdx === sIdx
           };
           startAngle += sliceAngle;
           return geom;
@@ -1320,7 +1302,7 @@
 
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.scale(1, isoSin);
+        ctx.scale(1, ISO_SIN);
         sliceGeoms.forEach(({ sl, startAngle: a0, endAngle: a1, sliceAngle, isSliceActive }) => {
           if (sliceAngle <= 0.001 || isSliceActive) return;
 
@@ -1393,7 +1375,7 @@
 
           ctx.save();
           ctx.translate(cx, topCy);
-          ctx.scale(1, isoSin);
+          ctx.scale(1, ISO_SIN);
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.arc(0, 0, pieRadius, a0, a1);
@@ -1410,12 +1392,6 @@
       }
 
       // 3. Cut out any area visually overlapped by higher rings
-      const activeIdx = selectedIndex !== null
-        ? selectedIndex
-        : hoveredIndex !== null
-          ? hoveredIndex
-          : ratchetedIndex;
-
       ctx.save();
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0, 0, 0, 1)";
@@ -1423,13 +1399,13 @@
         if (j === plane.index) continue;
         const other = planes[j];
         const occludes =
-          (activeIdx === j) ||
-          (activeIdx !== plane.index && j < plane.index);
+          (activeDiscIndex === j) ||
+          (activeDiscIndex !== plane.index && j < plane.index);
         if (!occludes) continue;
 
         const dy = other.y - plane.y;
-        const oRx = (DISC_DIAMETER * 0.5) * other.scale;
-        const oRy = oRx * isoSin;
+        const oRx = DISC_DIAMETER * 0.5;
+        const oRy = oRx * ISO_SIN;
         const oH = other.extrudePx;
 
         if (cy + dy - oRy > canvasH || cy + dy + oH + oRy < 0) continue;
@@ -1458,6 +1434,7 @@
     let accumulatedDiscDelta = 0;
     let boundaryExitCooldownUntil = 0;
     let touchStartY = null;
+    let touchStartX = null;
     let pageScrollAnimId = null;
 
     function smoothScrollToY(targetY, durationMs = 1100) {
@@ -1473,7 +1450,6 @@
       function step(now) {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / durationMs);
-        // Quartic ease-out (fast initial velocity decelerating smoothly to rest)
         const eased = 1 - Math.pow(1 - t, 4);
         window.scrollTo(0, startY + deltaY * eased);
         if (t < 1) {
@@ -1494,7 +1470,7 @@
 
     function engageDiscStack(startIdx) {
       isStageIntercepted = true;
-      ratchetedIndex = startIdx;
+      setActiveScrollDisc(startIdx);
       accumulatedDiscDelta = 0;
       const targetScroll = getCenteredStageScrollY();
       smoothScrollToY(targetScroll, 720);
@@ -1504,31 +1480,27 @@
       const stageRect = stageEl.getBoundingClientRect();
       const stageCenterY = stageRect.top + stageRect.height * 0.5;
       const bottomPlane = planes[planes.length - 1];
-      // Calculate current screen Y of the bottom-most disc (#24)
       return stageCenterY + (bottomPlane.y - currentPanY) * currentZoom;
     }
 
     function releaseDiscStack(direction) {
       isStageIntercepted = false;
-      ratchetedIndex = null;
+      setActiveScrollDisc(null);
       accumulatedDiscDelta = 0;
       boundaryExitCooldownUntil = performance.now() + 900;
 
       if (direction === "down") {
-        // Scroll smoothly down to Page 2 using a fast-to-slow ease-out curve so Page 2 sits at the top of the screen
         const pageBottomEl = document.getElementById("page-bottom");
         const pageBottomTop = pageBottomEl
           ? pageBottomEl.getBoundingClientRect().top + window.scrollY
           : getCenteredStageScrollY() + window.innerHeight * 0.9;
         smoothScrollToY(pageBottomTop, 1150);
       } else if (direction === "up") {
-        // Scroll smoothly back up to the top header
         smoothScrollToY(0, 950);
       }
     }
 
     function processDiscScrollDelta(deltaY) {
-      if (selectedIndex !== null) return true;
       if (Math.abs(deltaY) < 0.5) return isStageIntercepted;
 
       const now = performance.now();
@@ -1537,17 +1509,14 @@
       const stageCenterY = rect.top + rect.height * 0.5;
       const distFromViewportCenter = stageCenterY - vh * 0.5;
 
-      // Capture scroll into the 3D stack only when scrolling toward it from the appropriate boundary
       if (!isStageIntercepted) {
         if (now < boundaryExitCooldownUntil) {
           return false;
         }
-        // Entering from Page 1 (scrolling down as stage center crosses viewport mid)
         if (deltaY > 0 && distFromViewportCenter <= 120 && distFromViewportCenter >= -220) {
           engageDiscStack(0);
           return true;
         }
-        // Entering from Page 2 (scrolling up when the bottom-most disc #24 reaches the vertical center of the screen)
         if (deltaY < 0) {
           const bottomDiscScreenY = getBottomDiscScreenY();
           const distBottomDiscFromCenter = bottomDiscScreenY - vh * 0.5;
@@ -1559,32 +1528,26 @@
         return false;
       }
 
-      // Reset accumulated delta if user reverses scroll direction mid-step
       if ((accumulatedDiscDelta > 0 && deltaY < 0) || (accumulatedDiscDelta < 0 && deltaY > 0)) {
         accumulatedDiscDelta = 0;
       }
 
       accumulatedDiscDelta += deltaY;
 
-      // Advance forward (downward) through discs #01 -> #24
       if (accumulatedDiscDelta >= DISC_SCROLL_THRESHOLD) {
         accumulatedDiscDelta = 0;
-        const current = ratchetedIndex !== null ? ratchetedIndex : 0;
+        const current = activeDiscIndex !== null ? activeDiscIndex : 0;
         if (current < planes.length - 1) {
-          ratchetedIndex = current + 1;
+          setActiveScrollDisc(current + 1);
         } else {
-          // Only release to Page 2 after Disc #24 is open and its scroll threshold is met
           releaseDiscStack("down");
         }
-      }
-      // Step backward (upward) through discs #24 -> #01
-      else if (accumulatedDiscDelta <= -DISC_SCROLL_THRESHOLD) {
+      } else if (accumulatedDiscDelta <= -DISC_SCROLL_THRESHOLD) {
         accumulatedDiscDelta = 0;
-        const current = ratchetedIndex !== null ? ratchetedIndex : planes.length - 1;
+        const current = activeDiscIndex !== null ? activeDiscIndex : planes.length - 1;
         if (current > 0) {
-          ratchetedIndex = current - 1;
+          setActiveScrollDisc(current - 1);
         } else {
-          // Only release to top header after Disc #01 is open and its upward threshold is met
           releaseDiscStack("up");
         }
       }
@@ -1595,15 +1558,12 @@
     window.addEventListener(
       "wheel",
       (e) => {
-        if (selectedIndex !== null) {
-          if (inspectorEl.contains(e.target)) {
-            return;
-          }
+        if (activeDiscIndex !== null && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 1) {
+          ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle - e.deltaX * 0.0024));
           e.preventDefault();
           return;
         }
 
-        // Normalize wheel delta across pixel/line/page modes
         let dy = e.deltaY;
         if (e.deltaMode === 1) dy *= 32;
         else if (e.deltaMode === 2) dy *= window.innerHeight;
@@ -1620,6 +1580,7 @@
       (e) => {
         if (e.touches && e.touches.length > 0) {
           touchStartY = e.touches[0].clientY;
+          touchStartX = e.touches[0].clientX;
         }
       },
       { passive: true }
@@ -1628,18 +1589,20 @@
     window.addEventListener(
       "touchmove",
       (e) => {
-        if (selectedIndex !== null) {
-          if (inspectorEl.contains(e.target)) {
+        if (touchStartY !== null && touchStartX !== null && e.touches && e.touches.length > 0) {
+          const currentY = e.touches[0].clientY;
+          const currentX = e.touches[0].clientX;
+          const dy = (touchStartY - currentY) * 1.45;
+          const dx = currentX - touchStartX;
+          touchStartY = currentY;
+          touchStartX = currentX;
+
+          if (activeDiscIndex !== null && Math.abs(dx) > Math.abs(dy)) {
+            ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle + dx * 0.0068));
+            e.preventDefault();
             return;
           }
-          e.preventDefault();
-          return;
-        }
 
-        if (touchStartY !== null && e.touches && e.touches.length > 0) {
-          const currentY = e.touches[0].clientY;
-          const dy = (touchStartY - currentY) * 1.45;
-          touchStartY = currentY;
           if (processDiscScrollDelta(dy)) {
             e.preventDefault();
           }
@@ -1652,6 +1615,7 @@
       "touchend",
       () => {
         touchStartY = null;
+        touchStartX = null;
       },
       { passive: true }
     );
@@ -1659,7 +1623,6 @@
     // =========================================================================
     // 7. CENTERED CAMERA & SMOOTH ANIMATION LOOP
     // =========================================================================
-    let currentIsoSin = DEFAULT_ISO_SIN;
     let currentZoom = 1.0;
     let currentPanY = 0;
     let viewportScale = 1.0;
@@ -1668,125 +1631,127 @@
       const hRatio = window.innerHeight / 980;
       const wRatio = window.innerWidth / 1280;
       viewportScale = Math.max(0.68, Math.min(1.22, Math.min(hRatio * 0.90 + 0.08, wRatio * 0.65 + 0.35)));
+      measureAllLabels();
     }
     updateViewportScale();
     window.addEventListener("resize", updateViewportScale);
 
-    // Silky, unhurried interpolation rates for fluid motion
-    const CLICK_LERP_FACTOR = 0.075;
-    const STEP_LERP_FACTOR = 0.065;
+    const STEP_LERP_FACTOR = 0.068;
+    // Cached per-frame constants for upright curvature along the disc rim
+    const RIBBON_ANGLE_STEP = 0.78;
+    const RIBBON_ROW1_OFFSET = 0.39;
+    const RIBBON_START_THETA = -0.44;
+    const RIBBON_MAX_THETA = 0.88;
+    const RIBBON_RADIUS_X = (DISC_DIAMETER * 0.5) * 0.97;
+    const RIBBON_RADIUS_Y = RIBBON_RADIUS_X * ISO_SIN;
 
     function animate() {
       requestAnimationFrame(animate);
 
-      const anySelected = selectedIndex !== null;
-      const activeIdx = anySelected
-        ? selectedIndex
-        : hoveredIndex !== null
-          ? hoveredIndex
-          : ratchetedIndex;
-      const hasFocus = activeIdx !== null;
-
-      const motionRate = anySelected ? CLICK_LERP_FACTOR : STEP_LERP_FACTOR;
-      const goalIsoSin = anySelected ? SELECTED_ISO_SIN : DEFAULT_ISO_SIN;
-      currentIsoSin = lerp(currentIsoSin, goalIsoSin, motionRate);
-
-      // +25% zoom when stepping through discs; +44% zoom when clicked to inspect
-      const zoomMultiplier = anySelected ? 1.44 : hasFocus ? 1.25 : 1.0;
+      const hasFocus = activeDiscIndex !== null;
+      const zoomMultiplier = hasFocus ? 1.32 : 1.0;
       const goalZoom = zoomMultiplier * viewportScale;
-      currentZoom = lerp(currentZoom, goalZoom, motionRate);
+      currentZoom = lerp(currentZoom, goalZoom, STEP_LERP_FACTOR);
 
-      const targetYs = computePositionsForDiscreteIndex(activeIdx);
-
-      // Smoothly center the active disc in the viewport
-      let targetPanY = 0;
-      if (anySelected) {
-        const stageRect = stageEl.getBoundingClientRect();
-        const stageCenterY = stageRect.top + stageRect.height * 0.5;
-        const desiredScreenY = window.innerHeight * 0.5 + 112;
-        const scrollShiftInStackSpace = (stageCenterY - desiredScreenY) / Math.max(0.1, goalZoom);
-        targetPanY = targetYs[selectedIndex] + scrollShiftInStackSpace;
-      } else if (hasFocus) {
-        targetPanY = targetYs[activeIdx];
-      }
-      currentPanY = lerp(currentPanY, targetPanY, motionRate);
+      const targetYs = computePositionsForDiscreteIndex(activeDiscIndex);
+      const targetPanY = hasFocus ? targetYs[activeDiscIndex] : 0;
+      currentPanY = lerp(currentPanY, targetPanY, STEP_LERP_FACTOR);
+      ribbonScrollAngle = lerp(ribbonScrollAngle, ribbonTargetAngle, 0.14);
 
       stackCamera.style.transform = `scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
 
+      const cx = 280;
+      const cy = 121.8;
+
       for (let i = 0; i < planes.length; i++) {
         const p = planes[i];
-        const isSelected = selectedIndex === i;
-        const isFocused = activeIdx === i;
-        const planeRate = isSelected ? CLICK_LERP_FACTOR : STEP_LERP_FACTOR;
+        const isFocused = activeDiscIndex === i;
 
-        p.y = lerp(p.y, targetYs[i], planeRate);
-        p.scale = 1.0;
+        p.y = lerp(p.y, targetYs[i], STEP_LERP_FACTOR);
 
-        const goalExtrude = isSelected ? 49 : isFocused ? 38.5 : 0;
-        p.extrudePx = lerp(p.extrudePx, goalExtrude, planeRate);
+        const goalExtrude = isFocused ? 54 : 0;
+        p.extrudePx = lerp(p.extrudePx, goalExtrude, STEP_LERP_FACTOR);
 
         const goalPie = isFocused ? 1.0 : 0.0;
-        p.pieMix = lerp(p.pieMix, goalPie, planeRate);
+        p.pieMix = lerp(p.pieMix, goalPie, STEP_LERP_FACTOR);
 
         let goalOpacity = 0.75;
         if (hasFocus) {
-          goalOpacity = isFocused ? (isSelected ? 1.0 : 0.96) : 0.55;
+          goalOpacity = isFocused ? 0.98 : 0.55;
         }
-        p.opacity = lerp(p.opacity, goalOpacity, planeRate);
+        p.opacity = lerp(p.opacity, goalOpacity, STEP_LERP_FACTOR);
 
         p.unitEl.style.transform = `translate3d(0px, ${p.y.toFixed(2)}px, 0px)`;
-        p.unitEl.style.zIndex = isSelected ? "55" : isFocused ? "50" : i === 0 ? "45" : String(30 - i);
+        p.unitEl.style.zIndex = isFocused ? "50" : i === 0 ? "45" : String(30 - i);
 
         p.hitEl.style.transform = `translate3d(${(-p.canvasW * 0.5).toFixed(1)}px, ${(-p.canvasH * 0.42).toFixed(1)}px, 0px)`;
         p.hitEl.style.opacity = p.opacity.toFixed(3);
 
-        const sensorW = DISC_DIAMETER * p.scale;
-        const sensorH = Math.max(24, sensorW * currentIsoSin + p.extrudePx);
-        p.sensorEl.style.width = `${sensorW.toFixed(1)}px`;
-        p.sensorEl.style.height = `${sensorH.toFixed(1)}px`;
-        p.sensorEl.style.top = `${(p.canvasH * 0.42 + p.extrudePx * 0.5).toFixed(1)}px`;
-
-        const discVisualRadius = (DISC_DIAMETER * 0.5) * p.scale;
+        const discVisualRadius = DISC_DIAMETER * 0.5;
         const gap = 18;
-        const isLabelHighlighted = (isFocused && !isSelected) || p.labelHovered;
-        const goalLabelScale = isSelected ? 1.12 : isLabelHighlighted ? 1.07 : 1.0;
-        p.labelScale = lerp(p.labelScale, goalLabelScale, planeRate);
+        const isLabelHighlighted = isFocused || p.labelHovered;
+        const goalLabelScale = isFocused ? 1.1 : isLabelHighlighted ? 1.07 : 1.0;
+        p.labelScale = lerp(p.labelScale, goalLabelScale, STEP_LERP_FACTOR);
 
-        const scaledLabelW = p.labelEl.offsetWidth * p.labelScale;
+        const scaledLabelW = p.labelWidth * p.labelScale;
         const goalLabelX = p.isLeft
           ? -(discVisualRadius + gap + scaledLabelW)
           : (discVisualRadius + gap);
 
-        p.labelX = lerp(p.labelX, goalLabelX, planeRate);
+        p.labelX = lerp(p.labelX, goalLabelX, STEP_LERP_FACTOR);
         const goalLabelOpacity = hasFocus ? (isFocused ? 1.0 : 0.52) : 1.0;
-        p.labelOpacity = lerp(p.labelOpacity, goalLabelOpacity, planeRate);
+        p.labelOpacity = lerp(p.labelOpacity, goalLabelOpacity, STEP_LERP_FACTOR);
 
-        p.labelEl.classList.toggle("is-hovered", isLabelHighlighted && !isSelected);
-        p.labelEl.classList.toggle("is-selected", isSelected);
+        p.labelEl.classList.toggle("is-hovered", p.labelHovered && !isFocused);
+        p.labelEl.classList.toggle("is-selected", isFocused);
         p.labelEl.style.transformOrigin = "0 50%";
         p.labelEl.style.transform = `translate3d(${p.labelX.toFixed(2)}px, -50%, 0px) scale(${p.labelScale.toFixed(4)})`;
         p.labelEl.style.opacity = p.labelOpacity.toFixed(3);
 
-        renderPlaneCanvas(p, currentIsoSin, isSelected);
+        // Upright curved company names spaced along the disc rim with smooth side alpha fade
+        if (isFocused && p.rimLabelEls) {
+          const wallH = Math.max(46, p.extrudePx);
+
+          p.dragZoneEl.style.top = `${(cy + RIBBON_RADIUS_Y * 0.35).toFixed(1)}px`;
+          p.dragZoneEl.style.width = `${(DISC_DIAMETER * 0.74).toFixed(1)}px`;
+          p.dragZoneEl.style.height = `${(wallH + RIBBON_RADIUS_Y * 0.85).toFixed(1)}px`;
+          p.ribbonHintEl.style.top = `${(cy + wallH + RIBBON_RADIUS_Y + 8).toFixed(1)}px`;
+
+          for (let k = 0; k < p.rimLabelEls.length; k++) {
+            const item = p.rimLabelEls[k];
+            const theta =
+              RIBBON_START_THETA +
+              item.colIdx * RIBBON_ANGLE_STEP +
+              (item.rowIdx === 1 ? RIBBON_ROW1_OFFSET : 0) +
+              ribbonScrollAngle;
+
+            if (Math.abs(theta) >= RIBBON_MAX_THETA) {
+              item.btn.style.opacity = "0";
+              item.btn.style.pointerEvents = "none";
+              continue;
+            }
+
+            const cosTheta = Math.cos(theta);
+            const sinTheta = Math.sin(theta);
+            // Position along the curved elliptical arc beneath the disc rim
+            const x = cx + sinTheta * RIBBON_RADIUS_X;
+            const rowBaseY = cy + wallH * (item.rowIdx === 0 ? 0.24 : 0.74);
+            const y = rowBaseY + cosTheta * RIBBON_RADIUS_Y;
+
+            // Keep characters upright vertically while subtly following the arc slope (no camera-tilt roll)
+            const gentleArcTiltDeg = (-sinTheta * 7.5);
+            const foreshortenX = lerp(0.90, 1.0, cosTheta);
+            const edgeFade = Math.pow(Math.max(0, Math.cos(theta * 1.75)), 0.75);
+
+            item.btn.style.opacity = edgeFade.toFixed(3);
+            item.btn.style.pointerEvents = edgeFade > 0.32 ? "auto" : "none";
+            item.btn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px) translate(-50%, -50%) rotate(${gentleArcTiltDeg.toFixed(2)}deg) scaleX(${foreshortenX.toFixed(3)})`;
+          }
+        }
+
+        renderPlaneCanvas(p, isFocused);
       }
     }
-
-    // =========================================================================
-    // 8. BACKGROUND CLICK, ESCAPE & RESET HANDLERS
-    // =========================================================================
-    stageEl.addEventListener("click", () => {
-      if (selectedIndex !== null) {
-        setSelectedPlane(null);
-      }
-    });
-
-    btnResetEl.addEventListener("click", () => setSelectedPlane(null));
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && selectedIndex !== null) {
-        setSelectedPlane(null);
-      }
-    });
 
     animate();
   </script>
