@@ -28,7 +28,6 @@
       min-height: 100%;
       overflow-x: hidden;
       overflow-y: auto;
-      scroll-behavior: smooth;
       background:
         radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.055) 0%, rgba(24, 26, 29, 0.92) 55%, var(--bg-charcoal-deep) 100%),
         var(--bg-charcoal);
@@ -51,7 +50,7 @@
     /* Two-page scrollable editorial container bridged by the 3D stack */
     .page-section {
       position: relative;
-      z-index: 20;
+      z-index: 30;
       width: 100%;
       max-width: min(1120px, 92vw);
       margin: 0 auto;
@@ -61,15 +60,17 @@
     }
 
     #page-top {
-      min-height: 52vh;
-      padding-top: clamp(32px, 6vh, 64px);
+      min-height: auto;
+      padding-top: clamp(44px, 7vh, 80px);
+      padding-bottom: clamp(24px, 4vh, 44px);
       pointer-events: none;
     }
 
     #page-bottom {
-      min-height: 85vh;
-      padding-top: clamp(48px, 8vh, 96px);
-      padding-bottom: clamp(64px, 10vh, 120px);
+      min-height: 115vh;
+      margin-top: 22vh;
+      padding-top: clamp(56px, 8vh, 88px);
+      padding-bottom: clamp(80px, 12vh, 140px);
     }
 
     .editorial-card {
@@ -83,19 +84,18 @@
     #stage {
       position: relative;
       width: 100%;
-      height: clamp(920px, 114vh, 1340px);
+      height: clamp(1040px, 122vh, 1440px);
       display: grid;
       place-items: center;
-      padding-top: 0;
-      margin-top: -12vh;
-      margin-bottom: -6vh;
+      margin-top: 0;
+      margin-bottom: 0;
       overflow: visible;
       background: transparent;
       border: none;
       z-index: 10;
     }
 
-    /* Subtle architectural grid matching reference framing */
+    /* Subtle architectural grid */
     #backdrop-grid {
       position: fixed;
       inset: 0;
@@ -107,7 +107,7 @@
       z-index: 1;
     }
 
-    /* Zero-size origin at exact mathematical center of screen */
+    /* Zero-size origin at exact mathematical center of stage */
     #stack-camera {
       position: relative;
       width: 0;
@@ -125,7 +125,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(80px, 14vh, 150px) clamp(16px, 2.5vw, 32px) clamp(56px, 10vh, 110px);
+      padding: clamp(24px, 4vh, 48px) clamp(16px, 2.5vw, 32px) clamp(24px, 4vh, 48px);
     }
 
     .hud-btn {
@@ -159,7 +159,7 @@
       pointer-events: none;
     }
 
-    /* Plain floating sector text alternating left & right — no tiles or boxes */
+    /* Plain floating sector text alternating left & right */
     .sector-label {
       position: absolute;
       left: 0;
@@ -334,27 +334,6 @@
       background: rgba(249, 115, 22, 0.16);
     }
 
-    /* Subtle tactile tension progress bar inside bottom HUD during scroll ratchet */
-    .ratchet-meter {
-      display: inline-block;
-      width: 54px;
-      height: 3px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-      vertical-align: middle;
-      margin-left: 8px;
-    }
-
-    .ratchet-meter-fill {
-      display: block;
-      height: 100%;
-      width: 0%;
-      background: #7dd3fc;
-      border-radius: 9999px;
-      transition: width 0.08s ease-out;
-    }
-
     @media (max-width: 768px) {
       #sector-inspector {
         top: calc(50% - 68px);
@@ -370,13 +349,13 @@
   <div id="backdrop-grid"></div>
 
   <!-- PAGE 1: CAPITAL ARCHITECTURE & MACRO OVERVIEW -->
-  <section id="page-top" class="page-section flex flex-col items-center justify-start pb-0">
+  <section id="page-top" class="page-section flex flex-col items-center justify-start">
     <div class="flex flex-col items-center justify-center text-center">
       <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">
         INVEST INDIA
       </h1>
       <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mt-3">
-        An interactive architectural cross-section of India’s 24 primary economic sectors ranked by market capitalization and GDP contribution. Scroll into the isometric stack below to ratchet through sectors or click any disc to inspect its company composition.
+        An interactive architectural cross-section of India’s 24 primary economic sectors ranked by market capitalization and GDP contribution. Scroll into the isometric stack below to step through sectors or click any disc to inspect its company composition.
       </p>
     </div>
   </section>
@@ -395,14 +374,8 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between text-[11px] mono text-slate-400 flex-wrap gap-2">
-        <div class="flex items-center">
-          <span id="hud-angle">ISOMETRIC VIEW: 10.0° · UNCOMPRESSED STACK</span>
-          <span class="ratchet-meter" aria-hidden="true">
-            <span id="ratchet-meter-fill" class="ratchet-meter-fill"></span>
-          </span>
-        </div>
-        <span>SCROLL TO RATCHET DISCS · CLICK TO INSPECT</span>
+      <div class="flex items-center justify-end text-[11px] mono text-slate-400 flex-wrap gap-2">
+        <span>SCROLL TO STEP DISCS · CLICK TO INSPECT</span>
       </div>
     </div>
   </main>
@@ -457,7 +430,6 @@
     </div>
   </aside>
 
-  <script src="./data.js"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED DATA FOR ALL 24 INDIAN SECTORS (TOP 10 + CUMULATIVE OTHERS)
@@ -954,26 +926,23 @@
     // =========================================================================
     const DEFAULT_ISO_DEG = 10;
     const SELECTED_ISO_DEG = 10;
-    const DEFAULT_ISO_SIN = Math.sin((DEFAULT_ISO_DEG * Math.PI) / 180); // ~0.1736
-    const SELECTED_ISO_SIN = Math.sin((SELECTED_ISO_DEG * Math.PI) / 180); // ~0.1736
+    const DEFAULT_ISO_SIN = Math.sin((DEFAULT_ISO_DEG * Math.PI) / 180);
+    const SELECTED_ISO_SIN = Math.sin((SELECTED_ISO_DEG * Math.PI) / 180);
 
-    // Uncompressed uniform vertical spacing scaled proportionally for 75% larger discs
     const UNCOMPRESSED_SPACING = 34.0;
-    // 75% larger default disc diameter (266px * 1.75 = 465.5px)
     const DISC_DIAMETER = 465.5;
 
-    // Strictly monotone white/slate-silver scale for Top 10 + Others
     const SLICE_PALETTE = [
-      "#f8fafc", // #1 Bright alabaster
-      "#cbd5e1", // #2 Light slate
-      "#94a3b8", // #3 Cool slate
-      "#64748b", // #4 Medium slate
-      "#e2e8f0", // #5 Frosted silver
-      "#475569", // #6 Deep slate
-      "#b0bec5", // #7 Ash silver
-      "#334155", // #8 Charcoal slate
-      "#78909c", // #9 Muted steel
-      "#1e293b"  // #10 Obsidian slate
+      "#f8fafc",
+      "#cbd5e1",
+      "#94a3b8",
+      "#64748b",
+      "#e2e8f0",
+      "#475569",
+      "#b0bec5",
+      "#334155",
+      "#78909c",
+      "#1e293b"
     ];
     const OTHERS_SLICE_COLOR = "rgba(100, 116, 139, 0.36)";
     const HIGHLIGHT_ORANGE = "#f97316";
@@ -984,14 +953,12 @@
     const slicesWrapEl = document.getElementById("slices-scroll-wrap");
     const slicesListEl = document.getElementById("insp-slices");
     const btnResetEl = document.getElementById("btn-reset");
-    const hudAngleEl = document.getElementById("hud-angle");
-    const ratchetMeterFillEl = document.getElementById("ratchet-meter-fill");
 
     function lerp(a, b, t) {
       return a + (b - a) * t;
     }
 
-    // Pre-generate subtle frosted grain pattern once before cylinder & disc canvas setup
+    // Subtle frosted grain pattern
     const grainCanvas = document.createElement("canvas");
     grainCanvas.width = 96;
     grainCanvas.height = 96;
@@ -1040,7 +1007,6 @@
           <span class="mcap-tag mono">₹${sector.mcapCr.toFixed(1)}L Cr</span>
         `;
 
-      // Canvas accommodates 465.5px disc width + 3D cylinder extrusion skirt below top ellipse
       const canvasW = 560;
       const canvasH = 290;
 
@@ -1063,7 +1029,6 @@
       unitEl.appendChild(hitEl);
       stackCamera.appendChild(unitEl);
 
-      // Top 10 companies + 11th cumulative 'Others' slice
       const slices = [
         ...sector.top10.map((co, idx) => ({
           label: co.name,
@@ -1108,30 +1073,6 @@
         labelHovered: false
       };
       plane.grainPattern = plane.ctx.createPattern(grainCanvas, "repeat");
-
-      const handleDiscEnter = () => {
-        if (selectedIndex !== null && selectedIndex !== i) return;
-        plane.hovered = true;
-        hoveredIndex = i;
-        ratchetedIndex = null;
-      };
-
-      const handleDiscLeave = () => {
-        plane.hovered = false;
-        if (hoveredIndex === i) hoveredIndex = null;
-      };
-
-      const handleLabelEnter = () => {
-        if (selectedIndex !== null && selectedIndex !== i) return;
-        plane.labelHovered = true;
-        hoveredIndex = i;
-        ratchetedIndex = null;
-      };
-
-      const handleLabelLeave = () => {
-        plane.labelHovered = false;
-        if (hoveredIndex === i) hoveredIndex = null;
-      };
 
       const handleClick = (ev) => {
         if (selectedIndex !== null && selectedIndex !== i) return;
@@ -1197,13 +1138,11 @@
         if (wasSelected) lockPageScroll(false);
         btnResetEl.classList.add("hidden");
         inspectorEl.classList.remove("visible");
-        hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · UNCOMPRESSED STACK";
       } else {
         if (!wasSelected) lockPageScroll(true);
         btnResetEl.classList.remove("hidden");
         renderInspector(planes[idx]);
         inspectorEl.classList.add("visible");
-        hudAngleEl.textContent = `SECTOR #${String(idx + 1).padStart(2, "0")} · SCROLL LOCKED`;
       }
     }
 
@@ -1254,56 +1193,36 @@
     }
 
     // =========================================================================
-    // 4. ANCHORED ASYMMETRIC COMPRESSION (TOP #0 & BOTTOM #23 FIXED, ZERO BOUNCE)
+    // 4. DOWNWARD DISC EXPANSION LAYOUT
     // =========================================================================
-    function computeTargetPositions() {
+    function computePositionsForDiscreteIndex(activeIdx) {
       const count = planes.length;
+      // Shift the uncompressed stack slightly downward (~155px) so Disc #01 sits near mid-center on load
+      const stackOffsetY = 155;
       const halfSpan = ((count - 1) * UNCOMPRESSED_SPACING) * 0.5;
-      const topAnchorY = -halfSpan;
-      const bottomAnchorY = halfSpan;
-
+      const topAnchorY = -halfSpan + stackOffsetY;
+      const bottomAnchorY = halfSpan + stackOffsetY;
       const baseYs = planes.map((_, idx) => topAnchorY + idx * UNCOMPRESSED_SPACING);
-      const activeIdx = selectedIndex !== null
-        ? selectedIndex
-        : hoveredIndex !== null
-          ? hoveredIndex
-          : ratchetedIndex;
 
-      if (activeIdx === null) {
+      if (activeIdx === null || activeIdx === undefined) {
         return baseYs;
       }
 
-      const openAbove = selectedIndex !== null ? 64 : 46;
-      const openBelow = selectedIndex !== null ? 96 : 68;
-
-      const nominalY = baseYs[activeIdx];
-      const minAllowedY = topAnchorY + activeIdx * 11.5;
-      const maxAllowedY = bottomAnchorY - (count - 1 - activeIdx) * 11.5 - openBelow;
-      const activeTopY = activeIdx === 0
-        ? topAnchorY
-        : activeIdx === count - 1
-          ? bottomAnchorY - openBelow * 0.55
-          : Math.max(minAllowedY, Math.min(maxAllowedY, nominalY - openAbove * 0.35));
-
-      const upperBoundY = activeIdx === 0 ? topAnchorY : activeTopY - openAbove * 0.65;
-      const lowerBoundY = activeIdx === count - 1 ? bottomAnchorY : activeTopY + openBelow;
+      const openBelow = selectedIndex !== null ? 112 : 96;
+      const activeTopY = baseYs[activeIdx];
+      // Allow the bottom-most discs to expand smoothly downward past bottomAnchorY so #23 and #24 never collide
+      const extendedBottomAnchorY = Math.max(bottomAnchorY, activeTopY + openBelow + (count - 1 - activeIdx) * 14);
+      const lowerBoundY = activeTopY + openBelow;
 
       return planes.map((_, idx) => {
-        if (idx === 0) return topAnchorY;
-        if (idx === count - 1) return bottomAnchorY;
-        if (idx === activeIdx) return activeTopY;
-
-        if (idx < activeIdx) {
-          const t = idx / activeIdx;
-          return topAnchorY + t * (upperBoundY - topAnchorY);
-        } else {
-          const t = (idx - activeIdx) / (count - 1 - activeIdx);
-          return lowerBoundY + t * (bottomAnchorY - lowerBoundY);
-        }
+        if (idx <= activeIdx) return baseYs[idx];
+        if (idx === count - 1) return extendedBottomAnchorY;
+        const t = (idx - activeIdx) / (count - 1 - activeIdx);
+        return lowerBoundY + t * (extendedBottomAnchorY - lowerBoundY);
       });
     }
 
-    const initialYs = computeTargetPositions();
+    const initialYs = computePositionsForDiscreteIndex(null);
     planes.forEach((p, i) => {
       p.y = initialYs[i];
     });
@@ -1377,7 +1296,7 @@
       ctx.fill();
       ctx.restore();
 
-      // 2. Monotone Top-10 Companies + Cumulative 'Others' Pie Chart (Orange on Selected Company)
+      // 2. Monotone Top-10 Companies + Cumulative 'Others' Pie Chart
       if (pieMix > 0.01) {
         const pieRadius = rx * (0.86 + 0.14 * pieMix);
         const pieRy = pieRadius * isoSin;
@@ -1399,7 +1318,6 @@
           return geom;
         });
 
-        // Draw non-selected monotone slices flat on the disc plane
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(1, isoSin);
@@ -1421,7 +1339,6 @@
         });
         ctx.restore();
 
-        // Draw selected company slice extruded vertically UPWARD and highlighted in orange
         const activeGeom = sliceGeoms.find((g) => g.isSliceActive && g.sliceAngle > 0.001);
         if (activeGeom) {
           const { startAngle: a0, endAngle: a1 } = activeGeom;
@@ -1439,7 +1356,6 @@
           ctx.save();
           ctx.globalAlpha = 0.96 * pieMix;
 
-          // Left/Start radial vertical wall
           ctx.beginPath();
           ctx.moveTo(cx, topCy);
           ctx.lineTo(x0, y0Top);
@@ -1451,7 +1367,6 @@
           ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
           ctx.fill();
 
-          // Right/End radial vertical wall
           ctx.beginPath();
           ctx.moveTo(cx, topCy);
           ctx.lineTo(x1, y1Top);
@@ -1463,7 +1378,6 @@
           ctx.fillStyle = "rgba(15, 23, 42, 0.44)";
           ctx.fill();
 
-          // Curved outer perimeter wall of the extruded wedge
           ctx.beginPath();
           ctx.ellipse(cx, topCy, pieRadius, pieRy, 0, a0, a1, false);
           ctx.lineTo(x1, y1Base);
@@ -1477,7 +1391,6 @@
           ctx.strokeStyle = "rgba(251, 146, 60, 0.85)";
           ctx.stroke();
 
-          // Elevated top face of the extruded orange slice
           ctx.save();
           ctx.translate(cx, topCy);
           ctx.scale(1, isoSin);
@@ -1496,7 +1409,7 @@
         }
       }
 
-      // 3. Cut out any area visually overlapped by higher rings (strictly alpha = 0)
+      // 3. Cut out any area visually overlapped by higher rings
       const activeIdx = selectedIndex !== null
         ? selectedIndex
         : hoveredIndex !== null
@@ -1538,56 +1451,178 @@
     }
 
     // =========================================================================
-    // 6. SMOOTH SCROLL-LINKED DISK PROGRESSION ACROSS THE PAGE
+    // 6. THRESHOLD-LOCKED DISC SCROLLING (NO BOUNDARY WRAP-AROUND)
     // =========================================================================
-    function updateScrollLinkedFocus() {
-      if (selectedIndex !== null) return;
+    const DISC_SCROLL_THRESHOLD = 210;
+    let isStageIntercepted = false;
+    let accumulatedDiscDelta = 0;
+    let boundaryExitCooldownUntil = 0;
+    let touchStartY = null;
+    let pageScrollAnimId = null;
 
-      const rect = stageEl.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const scrollY = window.scrollY;
+    function smoothScrollToY(targetY, durationMs = 1100) {
+      if (pageScrollAnimId !== null) {
+        cancelAnimationFrame(pageScrollAnimId);
+        pageScrollAnimId = null;
+      }
+      const startY = window.scrollY;
+      const deltaY = targetY - startY;
+      if (Math.abs(deltaY) < 1) return;
+      const startTime = performance.now();
 
-      // Before reaching the stack at the very top of Page 1, keep uncompressed stack
-      if (scrollY < 16 && rect.top > vh * 0.28) {
-        ratchetedIndex = null;
-        if (ratchetMeterFillEl) ratchetMeterFillEl.style.width = "0%";
-        return;
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        // Quartic ease-out (fast initial velocity decelerating smoothly to rest)
+        const eased = 1 - Math.pow(1 - t, 4);
+        window.scrollTo(0, startY + deltaY * eased);
+        if (t < 1) {
+          pageScrollAnimId = requestAnimationFrame(step);
+        } else {
+          pageScrollAnimId = null;
+        }
       }
 
-      // Past the stack into Page 2, release focus smoothly
-      if (rect.bottom < vh * 0.35) {
-        ratchetedIndex = null;
-        if (ratchetMeterFillEl) ratchetMeterFillEl.style.width = "100%";
-        return;
-      }
+      pageScrollAnimId = requestAnimationFrame(step);
+    }
 
-      // Map the viewport center line smoothly across the full height of #stage (#01 -> #24)
-      const activeTop = rect.top + rect.height * 0.14;
-      const activeBottom = rect.bottom - rect.height * 0.14;
-      const span = Math.max(1, activeBottom - activeTop);
-      const progress = Math.max(0, Math.min(1, (vh * 0.52 - activeTop) / span));
+    function getCenteredStageScrollY() {
+      const stageTopDoc = stageEl.getBoundingClientRect().top + window.scrollY;
+      const stageHeight = stageEl.offsetHeight;
+      return Math.max(0, stageTopDoc + (stageHeight - window.innerHeight) * 0.5);
+    }
 
-      ratchetedIndex = Math.min(planes.length - 1, Math.floor(progress * planes.length));
-      if (ratchetMeterFillEl) {
-        ratchetMeterFillEl.style.width = `${Math.round(progress * 100)}%`;
+    function engageDiscStack(startIdx) {
+      isStageIntercepted = true;
+      ratchetedIndex = startIdx;
+      accumulatedDiscDelta = 0;
+      const targetScroll = getCenteredStageScrollY();
+      smoothScrollToY(targetScroll, 720);
+    }
+
+    function getBottomDiscScreenY() {
+      const stageRect = stageEl.getBoundingClientRect();
+      const stageCenterY = stageRect.top + stageRect.height * 0.5;
+      const bottomPlane = planes[planes.length - 1];
+      // Calculate current screen Y of the bottom-most disc (#24)
+      return stageCenterY + (bottomPlane.y - currentPanY) * currentZoom;
+    }
+
+    function releaseDiscStack(direction) {
+      isStageIntercepted = false;
+      ratchetedIndex = null;
+      accumulatedDiscDelta = 0;
+      boundaryExitCooldownUntil = performance.now() + 900;
+
+      if (direction === "down") {
+        // Scroll smoothly down to Page 2 using a fast-to-slow ease-out curve so Page 2 sits at the top of the screen
+        const pageBottomEl = document.getElementById("page-bottom");
+        const pageBottomTop = pageBottomEl
+          ? pageBottomEl.getBoundingClientRect().top + window.scrollY
+          : getCenteredStageScrollY() + window.innerHeight * 0.9;
+        smoothScrollToY(pageBottomTop, 1150);
+      } else if (direction === "up") {
+        // Scroll smoothly back up to the top header
+        smoothScrollToY(0, 950);
       }
     }
 
-    window.addEventListener("scroll", updateScrollLinkedFocus, { passive: true });
+    function processDiscScrollDelta(deltaY) {
+      if (selectedIndex !== null) return true;
+      if (Math.abs(deltaY) < 0.5) return isStageIntercepted;
+
+      const now = performance.now();
+      const rect = stageEl.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const stageCenterY = rect.top + rect.height * 0.5;
+      const distFromViewportCenter = stageCenterY - vh * 0.5;
+
+      // Capture scroll into the 3D stack only when scrolling toward it from the appropriate boundary
+      if (!isStageIntercepted) {
+        if (now < boundaryExitCooldownUntil) {
+          return false;
+        }
+        // Entering from Page 1 (scrolling down as stage center crosses viewport mid)
+        if (deltaY > 0 && distFromViewportCenter <= 120 && distFromViewportCenter >= -220) {
+          engageDiscStack(0);
+          return true;
+        }
+        // Entering from Page 2 (scrolling up when the bottom-most disc #24 reaches the vertical center of the screen)
+        if (deltaY < 0) {
+          const bottomDiscScreenY = getBottomDiscScreenY();
+          const distBottomDiscFromCenter = bottomDiscScreenY - vh * 0.5;
+          if (Math.abs(distBottomDiscFromCenter) <= 95) {
+            engageDiscStack(planes.length - 1);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // Reset accumulated delta if user reverses scroll direction mid-step
+      if ((accumulatedDiscDelta > 0 && deltaY < 0) || (accumulatedDiscDelta < 0 && deltaY > 0)) {
+        accumulatedDiscDelta = 0;
+      }
+
+      accumulatedDiscDelta += deltaY;
+
+      // Advance forward (downward) through discs #01 -> #24
+      if (accumulatedDiscDelta >= DISC_SCROLL_THRESHOLD) {
+        accumulatedDiscDelta = 0;
+        const current = ratchetedIndex !== null ? ratchetedIndex : 0;
+        if (current < planes.length - 1) {
+          ratchetedIndex = current + 1;
+        } else {
+          // Only release to Page 2 after Disc #24 is open and its scroll threshold is met
+          releaseDiscStack("down");
+        }
+      }
+      // Step backward (upward) through discs #24 -> #01
+      else if (accumulatedDiscDelta <= -DISC_SCROLL_THRESHOLD) {
+        accumulatedDiscDelta = 0;
+        const current = ratchetedIndex !== null ? ratchetedIndex : planes.length - 1;
+        if (current > 0) {
+          ratchetedIndex = current - 1;
+        } else {
+          // Only release to top header after Disc #01 is open and its upward threshold is met
+          releaseDiscStack("up");
+        }
+      }
+
+      return true;
+    }
 
     window.addEventListener(
       "wheel",
       (e) => {
-        // When a disc is clicked/selected, completely block page and stack scrolling
-        // (allow scrolling only inside the company list inside #sector-inspector)
         if (selectedIndex !== null) {
           if (inspectorEl.contains(e.target)) {
             return;
           }
           e.preventDefault();
+          return;
+        }
+
+        // Normalize wheel delta across pixel/line/page modes
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 32;
+        else if (e.deltaMode === 2) dy *= window.innerHeight;
+
+        if (processDiscScrollDelta(dy)) {
+          e.preventDefault();
         }
       },
       { passive: false }
+    );
+
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches && e.touches.length > 0) {
+          touchStartY = e.touches[0].clientY;
+        }
+      },
+      { passive: true }
     );
 
     window.addEventListener(
@@ -1598,9 +1633,27 @@
             return;
           }
           e.preventDefault();
+          return;
+        }
+
+        if (touchStartY !== null && e.touches && e.touches.length > 0) {
+          const currentY = e.touches[0].clientY;
+          const dy = (touchStartY - currentY) * 1.45;
+          touchStartY = currentY;
+          if (processDiscScrollDelta(dy)) {
+            e.preventDefault();
+          }
         }
       },
       { passive: false }
+    );
+
+    window.addEventListener(
+      "touchend",
+      () => {
+        touchStartY = null;
+      },
+      { passive: true }
     );
 
     // =========================================================================
@@ -1619,31 +1672,33 @@
     updateViewportScale();
     window.addEventListener("resize", updateViewportScale);
 
-    const LERP_FACTOR = 0.14;
-    const HOVER_LERP_FACTOR = 0.075;
+    // Silky, unhurried interpolation rates for fluid motion
+    const CLICK_LERP_FACTOR = 0.075;
+    const STEP_LERP_FACTOR = 0.065;
 
     function animate() {
       requestAnimationFrame(animate);
 
       const anySelected = selectedIndex !== null;
-      const focusIdx = anySelected
+      const activeIdx = anySelected
         ? selectedIndex
         : hoveredIndex !== null
           ? hoveredIndex
           : ratchetedIndex;
-      const hasFocus = focusIdx !== null;
+      const hasFocus = activeIdx !== null;
 
-      const activeRate = anySelected ? LERP_FACTOR : HOVER_LERP_FACTOR;
+      const motionRate = anySelected ? CLICK_LERP_FACTOR : STEP_LERP_FACTOR;
       const goalIsoSin = anySelected ? SELECTED_ISO_SIN : DEFAULT_ISO_SIN;
-      currentIsoSin = lerp(currentIsoSin, goalIsoSin, activeRate);
+      currentIsoSin = lerp(currentIsoSin, goalIsoSin, motionRate);
 
-      // +44% centered zoom when clicked, scaled proportionally to current screen size
-      const goalZoom = (anySelected ? 1.44 : 1.0) * viewportScale;
-      currentZoom = lerp(currentZoom, goalZoom, LERP_FACTOR);
+      // +25% zoom when stepping through discs; +44% zoom when clicked to inspect
+      const zoomMultiplier = anySelected ? 1.44 : hasFocus ? 1.25 : 1.0;
+      const goalZoom = zoomMultiplier * viewportScale;
+      currentZoom = lerp(currentZoom, goalZoom, motionRate);
 
-      const targetYs = computeTargetPositions();
+      const targetYs = computePositionsForDiscreteIndex(activeIdx);
 
-      // When clicked, align selected disc slightly lower than mid-center so the dialogue tile + disc sit centered together
+      // Smoothly center the active disc in the viewport
       let targetPanY = 0;
       if (anySelected) {
         const stageRect = stageEl.getBoundingClientRect();
@@ -1651,35 +1706,28 @@
         const desiredScreenY = window.innerHeight * 0.5 + 112;
         const scrollShiftInStackSpace = (stageCenterY - desiredScreenY) / Math.max(0.1, goalZoom);
         targetPanY = targetYs[selectedIndex] + scrollShiftInStackSpace;
+      } else if (hasFocus) {
+        targetPanY = targetYs[activeIdx];
       }
-      currentPanY = lerp(currentPanY, targetPanY, LERP_FACTOR);
+      currentPanY = lerp(currentPanY, targetPanY, motionRate);
 
       stackCamera.style.transform = `scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
-
-      if (!anySelected && ratchetedIndex !== null) {
-        hudAngleEl.textContent = `SECTOR #${String(ratchetedIndex + 1).padStart(2, "0")} / 24 · SCROLLING STACK`;
-      } else if (!anySelected) {
-        hudAngleEl.textContent = "ISOMETRIC VIEW: 10.0° · UNCOMPRESSED STACK";
-      }
 
       for (let i = 0; i < planes.length; i++) {
         const p = planes[i];
         const isSelected = selectedIndex === i;
-        const isFocused = focusIdx === i;
-        const planeRate = isSelected ? LERP_FACTOR : HOVER_LERP_FACTOR;
+        const isFocused = activeIdx === i;
+        const planeRate = isSelected ? CLICK_LERP_FACTOR : STEP_LERP_FACTOR;
 
         p.y = lerp(p.y, targetYs[i], planeRate);
         p.scale = 1.0;
 
-        // 3D cylinder extrusion depth when focused or clicked
         const goalExtrude = isSelected ? 49 : isFocused ? 38.5 : 0;
         p.extrudePx = lerp(p.extrudePx, goalExtrude, planeRate);
 
-        // Top-10 + Others pie chart blend
         const goalPie = isFocused ? 1.0 : 0.0;
         p.pieMix = lerp(p.pieMix, goalPie, planeRate);
 
-        // Smooth 20% dimming of all other discs on scroll-focus or click (0.75 -> 0.55)
         let goalOpacity = 0.75;
         if (hasFocus) {
           goalOpacity = isFocused ? (isSelected ? 1.0 : 0.96) : 0.55;
@@ -1698,7 +1746,6 @@
         p.sensorEl.style.height = `${sensorH.toFixed(1)}px`;
         p.sensorEl.style.top = `${(p.canvasH * 0.42 + p.extrudePx * 0.5).toFixed(1)}px`;
 
-        // Frame-synced alternating left/right plain-text sector labels
         const discVisualRadius = (DISC_DIAMETER * 0.5) * p.scale;
         const gap = 18;
         const isLabelHighlighted = (isFocused && !isSelected) || p.labelHovered;
