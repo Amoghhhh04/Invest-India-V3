@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg-charcoal: #181a1d;
-      --bg-charcoal-deep: #111316;
+      --bg-charcoal-deep: #0b0d10;
       --ink-primary: #f8fafc;
       --ink-secondary: #cbd5e1;
       --ink-muted: #94a3b8;
@@ -29,12 +29,32 @@
       overflow-x: hidden;
       overflow-y: auto;
       background:
-        radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.055) 0%, rgba(24, 26, 29, 0.92) 55%, var(--bg-charcoal-deep) 100%),
+        radial-gradient(ellipse 72% 48% at 50% 42%, rgba(148, 163, 184, 0.13) 0%, rgba(71, 85, 105, 0.05) 38%, transparent 72%),
+        radial-gradient(ellipse 95% 65% at 50% 50%, rgba(30, 36, 44, 0.85) 0%, rgba(15, 17, 21, 0.96) 62%, var(--bg-charcoal-deep) 100%),
         var(--bg-charcoal);
       color: var(--ink-primary);
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
       user-select: none;
+    }
+
+    /* Atmospheric misty depth layers */
+    #mist-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 46%, rgba(226, 232, 240, 0.065) 0%, rgba(148, 163, 184, 0.025) 32%, transparent 62%),
+        radial-gradient(ellipse 110% 42% at 50% 82%, rgba(100, 116, 139, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 120% 50% at 50% 10%, rgba(15, 23, 42, 0.55) 0%, transparent 75%);
+    }
+
+    #mist-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(7, 9, 12, 0.68) 100%);
     }
 
     .mono {
@@ -94,9 +114,11 @@
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
       background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.85) 20%, rgba(0, 0, 0, 0.15) 75%, transparent 100%);
+      -webkit-mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.85) 20%, rgba(0, 0, 0, 0.15) 75%, transparent 100%);
       pointer-events: none;
       z-index: 1;
     }
@@ -258,12 +280,15 @@
       );
     }
 
+    /* Full-disc & rim drag/scroll region for smooth horizontal company browsing */
     .ribbon-drag-zone {
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
+      border-radius: 9999px;
       pointer-events: auto;
       cursor: grab;
+      touch-action: pan-y;
     }
     .ribbon-drag-zone:active {
       cursor: grabbing;
@@ -283,9 +308,10 @@
       color: #e2e8f0;
       background: transparent;
       border: none;
-      padding: 2px 4px;
+      padding: 4px 6px;
       cursor: pointer;
       pointer-events: auto;
+      touch-action: pan-y;
       transform-origin: 50% 50%;
       will-change: transform, opacity;
       text-shadow:
@@ -328,6 +354,7 @@
 </head>
 <body>
   <div id="backdrop-grid"></div>
+  <div id="mist-backdrop"></div>
 
   <!-- PAGE 1: CAPITAL ARCHITECTURE & MACRO OVERVIEW -->
   <section id="page-top" class="page-section flex flex-col items-center justify-start">
@@ -883,7 +910,6 @@
     const ISO_SIN = Math.sin((ISO_DEG * Math.PI) / 180);
 
     const UNCOMPRESSED_SPACING = 34.0;
-    const COMPRESSED_TOP_SPACING = 11.5;
     const DISC_DIAMETER = 465.5;
 
     const SLICE_PALETTE = [
@@ -925,14 +951,15 @@
 
     let activeDiscIndex = null;
     let highlightedSliceIdx = 0;
+
+    // Horizontal angular rotation state for the curved company labels
     let ribbonScrollAngle = 0;
     let ribbonTargetAngle = 0;
-    let isDraggingRibbon = false;
-    let ribbonDragLastX = 0;
-    let ribbonDidDrag = false;
+    const RIBBON_MIN_ANGLE = -3.65;
+    const RIBBON_MAX_ANGLE = 0.25;
 
     // =========================================================================
-    // 3. BUILD 24 UNIFORM CIRCULAR DISCS + CENTERED 4-ITEM CURVED RIM WINDOW
+    // 3. BUILD 24 UNIFORM CIRCULAR DISCS + TRANSPARENT CURVED RIM LISTS
     // =========================================================================
     const planes = SECTORS.map((sector, i) => {
       const unitEl = document.createElement("div");
@@ -990,48 +1017,94 @@
       ];
       const sliceTotal = slices.reduce((sum, s) => sum + s.value, 0) || 1;
 
-      // Transparent floating curved company list below the active disc (4 centered items + edge alpha masks)
-      const ribbonEl = document.createElement("div");
-      ribbonEl.className = "cylinder-ribbon-overlay";
+      // Transparent floating curved company list below the active disc rim
+      const ribbonOverlayEl = document.createElement("div");
+      ribbonOverlayEl.className = "cylinder-ribbon-overlay";
 
       const dragZoneEl = document.createElement("div");
       dragZoneEl.className = "ribbon-drag-zone";
-      ribbonEl.appendChild(dragZoneEl);
+      ribbonOverlayEl.appendChild(dragZoneEl);
 
       const labelsMaskEl = document.createElement("div");
       labelsMaskEl.className = "ribbon-labels-mask";
-      ribbonEl.appendChild(labelsMaskEl);
+      ribbonOverlayEl.appendChild(labelsMaskEl);
 
-      const ribbonHintEl = document.createElement("div");
-      ribbonHintEl.className = "ribbon-scroll-hint mono";
-      ribbonHintEl.textContent = "DRAG OR SCROLL RIM FOR MORE COMPANIES · CLICK TO HIGHLIGHT";
-      ribbonEl.appendChild(ribbonHintEl);
+      // Unified pointer drag + click support across both the disc surface AND on top of company names
+      let isDraggingRim = false;
+      let didDragMove = false;
+      let dragStartX = 0;
+      let dragStartAngle = 0;
+
+      const startRimDrag = (ev) => {
+        if (activeDiscIndex !== i) return;
+        isDraggingRim = true;
+        didDragMove = false;
+        dragStartX = ev.clientX;
+        dragStartAngle = ribbonTargetAngle;
+        ev.stopPropagation();
+      };
+
+      const onWindowPointerMove = (ev) => {
+        if (!isDraggingRim) return;
+        const dx = ev.clientX - dragStartX;
+        if (Math.abs(dx) > 4) {
+          didDragMove = true;
+        }
+        ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, dragStartAngle + dx * 0.0078));
+      };
+
+      const onWindowPointerUp = () => {
+        if (!isDraggingRim) return;
+        isDraggingRim = false;
+        if (didDragMove) {
+          setTimeout(() => {
+            didDragMove = false;
+          }, 40);
+        }
+      };
+
+      dragZoneEl.addEventListener("pointerdown", startRimDrag);
+      window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
+      window.addEventListener("pointerup", onWindowPointerUp, { passive: true });
+      window.addEventListener("pointercancel", onWindowPointerUp, { passive: true });
 
       const rimLabelEls = slices.map((sl, sIdx) => {
         const pct = ((sl.value / sliceTotal) * 100).toFixed(1);
-        const rowIdx = sIdx % 2;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `curved-rim-label ${sIdx === 0 ? "active" : ""}`;
+        btn.className = `curved-rim-label${sIdx === 0 ? " active" : ""}`;
         const dotColor = sIdx === 0 ? HIGHLIGHT_ORANGE : sl.fill;
         btn.innerHTML = `
           <span class="curved-rim-dot" style="background:${dotColor}"></span>
-          <span>${sl.label} (${pct}%)</span>
+          <span class="${sl.isOther ? "italic text-slate-300" : ""}">${sl.label}</span>
+          <span class="mono text-[8.5px] opacity-80">(${pct}%)</span>
         `;
+
+        // Allow dragging directly from on top of any company label as well as clicking it
+        btn.addEventListener("pointerdown", startRimDrag);
 
         btn.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          if (ribbonDidDrag) return;
-          highlightedSliceIdx = sIdx;
-          updateRibbonPillStates(plane);
+          if (activeDiscIndex !== i || didDragMove) return;
+          setHighlightedSliceForPlane(i, sIdx);
         });
 
         labelsMaskEl.appendChild(btn);
-        return { btn, dotEl: btn.querySelector(".curved-rim-dot"), rowIdx, colIdx: Math.floor(sIdx / 2) };
+        return {
+          btn,
+          sIdx,
+          rowIdx: sIdx % 2,
+          colIdx: Math.floor(sIdx / 2)
+        };
       });
 
+      const ribbonHintEl = document.createElement("div");
+      ribbonHintEl.className = "ribbon-scroll-hint mono";
+      ribbonHintEl.textContent = "DRAG OR SCROLL DISC FOR MORE COMPANIES · CLICK TO HIGHLIGHT";
+      ribbonOverlayEl.appendChild(ribbonHintEl);
+
       hitEl.appendChild(canvas);
-      hitEl.appendChild(ribbonEl);
+      hitEl.appendChild(ribbonOverlayEl);
       unitEl.appendChild(labelEl);
       unitEl.appendChild(hitEl);
       stackCamera.appendChild(unitEl);
@@ -1047,8 +1120,9 @@
         grainPattern: null,
         unitEl,
         labelEl,
+        labelWidth: 160,
         hitEl,
-        ribbonEl,
+        ribbonOverlayEl,
         dragZoneEl,
         ribbonHintEl,
         rimLabelEls,
@@ -1057,7 +1131,6 @@
         extrudePx: 0,
         pieMix: 0,
         opacity: 0.75,
-        labelWidth: 160,
         labelX: isLeft ? -250 : 250,
         labelScale: 1,
         labelOpacity: 1,
@@ -1066,46 +1139,48 @@
       };
       plane.grainPattern = plane.ctx.createPattern(grainCanvas, "repeat");
 
-      // Clicking a sector label jumps scroll focus directly to that disc
-      labelEl.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        if (!isStageIntercepted) {
-          engageDiscStack(i);
-        } else {
-          setActiveScrollDisc(i);
-        }
-      });
-
-      // Hovering a sector name expands it slightly without scrolling
-      labelEl.addEventListener("pointerenter", () => {
+      // Hovering sector label expands it slightly without shifting the stack
+      labelEl.addEventListener("mouseenter", () => {
         plane.labelHovered = true;
       });
-      labelEl.addEventListener("pointerleave", () => {
+      labelEl.addEventListener("mouseleave", () => {
         plane.labelHovered = false;
+      });
+
+      // Clicking sector label steps directly to that sector
+      labelEl.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        isStageIntercepted = true;
+        accumulatedDiscDelta = 0;
+        lastStepTimestamp = performance.now();
+        setActiveScrollDisc(i);
+        smoothScrollToY(getCenteredStageScrollY(), 720);
       });
 
       return plane;
     });
 
     function measureAllLabels() {
-      planes.forEach((p) => {
-        p.labelWidth = p.labelEl.offsetWidth || 160;
-      });
+      for (let i = 0; i < planes.length; i++) {
+        planes[i].labelWidth = planes[i].labelEl.offsetWidth || 160;
+      }
     }
     measureAllLabels();
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(measureAllLabels);
-    }
 
-    function updateRibbonPillStates(plane) {
+    function setHighlightedSliceForPlane(planeIdx, sliceIdx) {
+      highlightedSliceIdx = sliceIdx;
+      const plane = planes[planeIdx];
       if (!plane || !plane.rimLabelEls) return;
-      plane.rimLabelEls.forEach((item, idx) => {
-        const isAct = idx === highlightedSliceIdx;
+      for (let k = 0; k < plane.rimLabelEls.length; k++) {
+        const item = plane.rimLabelEls[k];
+        const isAct = item.sIdx === sliceIdx;
         item.btn.classList.toggle("active", isAct);
-        if (item.dotEl) {
-          item.dotEl.style.background = isAct ? HIGHLIGHT_ORANGE : plane.slices[idx].fill;
+        const dot = item.btn.querySelector(".curved-rim-dot");
+        if (dot) {
+          dot.style.background = isAct ? HIGHLIGHT_ORANGE : plane.slices[item.sIdx].fill;
         }
-      });
+      }
+      plane.lastRenderSig = "";
     }
 
     function setActiveScrollDisc(idx) {
@@ -1115,49 +1190,19 @@
       ribbonScrollAngle = 0;
       ribbonTargetAngle = 0;
 
-      planes.forEach((p, i) => {
+      for (let i = 0; i < planes.length; i++) {
+        const p = planes[i];
+        const isAct = idx === i;
+        p.ribbonOverlayEl.classList.toggle("visible", isAct);
         p.lastRenderSig = "";
-        const isCurrent = idx !== null && i === idx;
-        p.ribbonEl.classList.toggle("visible", isCurrent);
-        if (isCurrent) {
-          updateRibbonPillStates(p);
+        if (isAct) {
+          setHighlightedSliceForPlane(i, 0);
         }
-      });
+      }
     }
 
-    // Horizontal drag rotation along the curved cylinder rim
-    const RIBBON_MIN_ANGLE = -3.45;
-    const RIBBON_MAX_ANGLE = 0.08;
-
-    window.addEventListener("pointerdown", (e) => {
-      if (activeDiscIndex === null) return;
-      const activePlane = planes[activeDiscIndex];
-      if (activePlane && activePlane.ribbonEl.contains(e.target)) {
-        isDraggingRibbon = true;
-        ribbonDidDrag = false;
-        ribbonDragLastX = e.clientX;
-      }
-    });
-
-    window.addEventListener("pointermove", (e) => {
-      if (!isDraggingRibbon || activeDiscIndex === null) return;
-      const dx = e.clientX - ribbonDragLastX;
-      if (Math.abs(dx) > 3) ribbonDidDrag = true;
-      ribbonDragLastX = e.clientX;
-      ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle + dx * 0.0068));
-    });
-
-    window.addEventListener("pointerup", () => {
-      if (isDraggingRibbon) {
-        isDraggingRibbon = false;
-        setTimeout(() => {
-          ribbonDidDrag = false;
-        }, 40);
-      }
-    });
-
     // =========================================================================
-    // 4. UPPER COMPRESSION (ZERO GAP ABOVE) & DOWNWARD DISC EXPANSION LAYOUT
+    // 4. LOCALIZED CLEARANCE AROUND ACTIVE DISC (TOP #01 & BOTTOM #24 FIXED)
     // =========================================================================
     function computePositionsForDiscreteIndex(activeIdx) {
       const count = planes.length;
@@ -1171,20 +1216,36 @@
         return baseYs;
       }
 
-      const activeTopY = baseYs[activeIdx];
       const openBelow = 114;
-      const extendedBottomAnchorY = Math.max(bottomAnchorY, activeTopY + openBelow + (count - 1 - activeIdx) * 14);
+      const minSpacing = 12.0;
+
+      const minAllowedActiveY = topAnchorY + activeIdx * minSpacing;
+      const maxAllowedActiveY = bottomAnchorY - openBelow - (count - 1 - activeIdx) * minSpacing;
+      const activeTopY = Math.max(minAllowedActiveY, Math.min(baseYs[activeIdx], maxAllowedActiveY));
       const lowerBoundY = activeTopY + openBelow;
 
       return planes.map((_, idx) => {
-        if (idx < activeIdx) {
-          const stepsAbove = activeIdx - idx;
-          return activeTopY - stepsAbove * COMPRESSED_TOP_SPACING;
-        }
+        if (idx === 0) return topAnchorY;
+        if (idx === count - 1) return bottomAnchorY;
         if (idx === activeIdx) return activeTopY;
-        if (idx === count - 1) return extendedBottomAnchorY;
-        const t = (idx - activeIdx) / (count - 1 - activeIdx);
-        return lowerBoundY + t * (extendedBottomAnchorY - lowerBoundY);
+
+        if (idx < activeIdx) {
+          const t = idx / activeIdx;
+          const linearY = topAnchorY + t * (activeTopY - topAnchorY);
+          const localPull = Math.pow(t, 1.35);
+          const candidateY = lerp(baseYs[idx], linearY, localPull);
+          return Math.max(topAnchorY + idx * minSpacing, Math.min(activeTopY - (activeIdx - idx) * minSpacing, candidateY));
+        } else {
+          const remainingBelow = count - 1 - activeIdx;
+          const u = (idx - activeIdx) / remainingBelow;
+          const linearY = lowerBoundY + u * (bottomAnchorY - lowerBoundY);
+          const localPush = Math.pow(1 - u, 1.35);
+          const candidateY = lerp(baseYs[idx], linearY, localPush);
+          return Math.max(
+            lowerBoundY + (idx - activeIdx - 1) * minSpacing,
+            Math.min(bottomAnchorY - (count - 1 - idx) * minSpacing, candidateY)
+          );
+        }
       });
     }
 
@@ -1427,11 +1488,17 @@
     }
 
     // =========================================================================
-    // 6. THRESHOLD-LOCKED DISC SCROLLING (NO BOUNDARY WRAP-AROUND)
+    // 6. CALIBRATED RATE-LIMITED SCROLL DAMPING (CONSTANT CADENCE AT ANY SPEED)
     // =========================================================================
-    const DISC_SCROLL_THRESHOLD = 210;
+    const DISC_SCROLL_THRESHOLD = 115;
+    const MAX_SCROLL_IMPULSE = 42;
+    const STEP_COOLDOWN_MS = 230;
+    const IMPULSE_DECAY_PER_SEC = 4.2;
+
     let isStageIntercepted = false;
     let accumulatedDiscDelta = 0;
+    let lastStepTimestamp = 0;
+    let lastDeltaTimestamp = performance.now();
     let boundaryExitCooldownUntil = 0;
     let touchStartY = null;
     let touchStartX = null;
@@ -1472,6 +1539,7 @@
       isStageIntercepted = true;
       setActiveScrollDisc(startIdx);
       accumulatedDiscDelta = 0;
+      lastStepTimestamp = performance.now();
       const targetScroll = getCenteredStageScrollY();
       smoothScrollToY(targetScroll, 720);
     }
@@ -1500,8 +1568,8 @@
       }
     }
 
-    function processDiscScrollDelta(deltaY) {
-      if (Math.abs(deltaY) < 0.5) return isStageIntercepted;
+    function processDiscScrollDelta(rawDeltaY) {
+      if (Math.abs(rawDeltaY) < 0.5) return isStageIntercepted;
 
       const now = performance.now();
       const rect = stageEl.getBoundingClientRect();
@@ -1513,11 +1581,11 @@
         if (now < boundaryExitCooldownUntil) {
           return false;
         }
-        if (deltaY > 0 && distFromViewportCenter <= 120 && distFromViewportCenter >= -220) {
+        if (rawDeltaY > 0 && distFromViewportCenter <= 120 && distFromViewportCenter >= -220) {
           engageDiscStack(0);
           return true;
         }
-        if (deltaY < 0) {
+        if (rawDeltaY < 0) {
           const bottomDiscScreenY = getBottomDiscScreenY();
           const distBottomDiscFromCenter = bottomDiscScreenY - vh * 0.5;
           if (Math.abs(distBottomDiscFromCenter) <= 95) {
@@ -1528,14 +1596,28 @@
         return false;
       }
 
-      if ((accumulatedDiscDelta > 0 && deltaY < 0) || (accumulatedDiscDelta < 0 && deltaY > 0)) {
+      const dtSec = Math.min(1.0, (now - lastDeltaTimestamp) / 1000);
+      lastDeltaTimestamp = now;
+      if (dtSec > 0.04) {
+        accumulatedDiscDelta *= Math.exp(-IMPULSE_DECAY_PER_SEC * dtSec);
+      }
+
+      const dampedDelta = Math.sign(rawDeltaY) * Math.min(MAX_SCROLL_IMPULSE, Math.abs(rawDeltaY));
+
+      if ((accumulatedDiscDelta > 0 && dampedDelta < 0) || (accumulatedDiscDelta < 0 && dampedDelta > 0)) {
         accumulatedDiscDelta = 0;
       }
 
-      accumulatedDiscDelta += deltaY;
+      if (now - lastStepTimestamp < STEP_COOLDOWN_MS) {
+        accumulatedDiscDelta = Math.sign(dampedDelta) * Math.min(DISC_SCROLL_THRESHOLD * 0.45, Math.abs(accumulatedDiscDelta + dampedDelta * 0.25));
+        return true;
+      }
+
+      accumulatedDiscDelta += dampedDelta;
 
       if (accumulatedDiscDelta >= DISC_SCROLL_THRESHOLD) {
         accumulatedDiscDelta = 0;
+        lastStepTimestamp = now;
         const current = activeDiscIndex !== null ? activeDiscIndex : 0;
         if (current < planes.length - 1) {
           setActiveScrollDisc(current + 1);
@@ -1544,6 +1626,7 @@
         }
       } else if (accumulatedDiscDelta <= -DISC_SCROLL_THRESHOLD) {
         accumulatedDiscDelta = 0;
+        lastStepTimestamp = now;
         const current = activeDiscIndex !== null ? activeDiscIndex : planes.length - 1;
         if (current > 0) {
           setActiveScrollDisc(current - 1);
@@ -1555,11 +1638,30 @@
       return true;
     }
 
+    function isPointerOverActiveDiscRegion(e) {
+      if (activeDiscIndex === null) return false;
+      const activePlane = planes[activeDiscIndex];
+      if (!activePlane) return false;
+      if (e.target && activePlane.ribbonOverlayEl.contains(e.target)) return true;
+
+      // Also check geometric screen-space bounds of the active disc + rim (handles wheel events directly over company names)
+      const rect = activePlane.dragZoneEl.getBoundingClientRect();
+      return (
+        rect.width > 0 &&
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      );
+    }
+
     window.addEventListener(
       "wheel",
       (e) => {
+        // Horizontal trackpad/wheel swipe anywhere rotates the active disc's company list
         if (activeDiscIndex !== null && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 1) {
-          ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle - e.deltaX * 0.0024));
+          const clampedDx = Math.sign(e.deltaX) * Math.min(56, Math.abs(e.deltaX));
+          ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle - clampedDx * 0.0032));
           e.preventDefault();
           return;
         }
@@ -1567,6 +1669,14 @@
         let dy = e.deltaY;
         if (e.deltaMode === 1) dy *= 32;
         else if (e.deltaMode === 2) dy *= window.innerHeight;
+
+        // Vertical wheel scroll directly over the active disc or on top of company names smoothly rotates the list
+        if (isPointerOverActiveDiscRegion(e) && Math.abs(dy) > 1) {
+          const clampedDy = Math.sign(dy) * Math.min(64, Math.abs(dy));
+          ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle - clampedDy * 0.0032));
+          e.preventDefault();
+          return;
+        }
 
         if (processDiscScrollDelta(dy)) {
           e.preventDefault();
@@ -1592,13 +1702,13 @@
         if (touchStartY !== null && touchStartX !== null && e.touches && e.touches.length > 0) {
           const currentY = e.touches[0].clientY;
           const currentX = e.touches[0].clientX;
-          const dy = (touchStartY - currentY) * 1.45;
+          const dy = (touchStartY - currentY) * 1.35;
           const dx = currentX - touchStartX;
           touchStartY = currentY;
           touchStartX = currentX;
 
           if (activeDiscIndex !== null && Math.abs(dx) > Math.abs(dy)) {
-            ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle + dx * 0.0068));
+            ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle + dx * 0.0078));
             e.preventDefault();
             return;
           }
@@ -1636,8 +1746,10 @@
     updateViewportScale();
     window.addEventListener("resize", updateViewportScale);
 
-    const STEP_LERP_FACTOR = 0.068;
-    // Cached per-frame constants for upright curvature along the disc rim
+    const STEP_DAMP_LAMBDA = 5.4;
+    const RIBBON_DAMP_LAMBDA = 9.5;
+    let lastFrameTime = performance.now();
+
     const RIBBON_ANGLE_STEP = 0.78;
     const RIBBON_ROW1_OFFSET = 0.39;
     const RIBBON_START_THETA = -0.44;
@@ -1645,18 +1757,23 @@
     const RIBBON_RADIUS_X = (DISC_DIAMETER * 0.5) * 0.97;
     const RIBBON_RADIUS_Y = RIBBON_RADIUS_X * ISO_SIN;
 
-    function animate() {
+    function animate(now) {
       requestAnimationFrame(animate);
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      const stepAlpha = 1 - Math.exp(-STEP_DAMP_LAMBDA * dt);
+      const ribbonAlpha = 1 - Math.exp(-RIBBON_DAMP_LAMBDA * dt);
 
       const hasFocus = activeDiscIndex !== null;
       const zoomMultiplier = hasFocus ? 1.32 : 1.0;
       const goalZoom = zoomMultiplier * viewportScale;
-      currentZoom = lerp(currentZoom, goalZoom, STEP_LERP_FACTOR);
+      currentZoom = lerp(currentZoom, goalZoom, stepAlpha);
 
       const targetYs = computePositionsForDiscreteIndex(activeDiscIndex);
       const targetPanY = hasFocus ? targetYs[activeDiscIndex] : 0;
-      currentPanY = lerp(currentPanY, targetPanY, STEP_LERP_FACTOR);
-      ribbonScrollAngle = lerp(ribbonScrollAngle, ribbonTargetAngle, 0.14);
+      currentPanY = lerp(currentPanY, targetPanY, stepAlpha);
+      ribbonScrollAngle = lerp(ribbonScrollAngle, ribbonTargetAngle, ribbonAlpha);
 
       stackCamera.style.transform = `scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
 
@@ -1667,19 +1784,19 @@
         const p = planes[i];
         const isFocused = activeDiscIndex === i;
 
-        p.y = lerp(p.y, targetYs[i], STEP_LERP_FACTOR);
+        p.y = lerp(p.y, targetYs[i], stepAlpha);
 
         const goalExtrude = isFocused ? 54 : 0;
-        p.extrudePx = lerp(p.extrudePx, goalExtrude, STEP_LERP_FACTOR);
+        p.extrudePx = lerp(p.extrudePx, goalExtrude, stepAlpha);
 
         const goalPie = isFocused ? 1.0 : 0.0;
-        p.pieMix = lerp(p.pieMix, goalPie, STEP_LERP_FACTOR);
+        p.pieMix = lerp(p.pieMix, goalPie, stepAlpha);
 
         let goalOpacity = 0.75;
         if (hasFocus) {
           goalOpacity = isFocused ? 0.98 : 0.55;
         }
-        p.opacity = lerp(p.opacity, goalOpacity, STEP_LERP_FACTOR);
+        p.opacity = lerp(p.opacity, goalOpacity, stepAlpha);
 
         p.unitEl.style.transform = `translate3d(0px, ${p.y.toFixed(2)}px, 0px)`;
         p.unitEl.style.zIndex = isFocused ? "50" : i === 0 ? "45" : String(30 - i);
@@ -1691,16 +1808,16 @@
         const gap = 18;
         const isLabelHighlighted = isFocused || p.labelHovered;
         const goalLabelScale = isFocused ? 1.1 : isLabelHighlighted ? 1.07 : 1.0;
-        p.labelScale = lerp(p.labelScale, goalLabelScale, STEP_LERP_FACTOR);
+        p.labelScale = lerp(p.labelScale, goalLabelScale, stepAlpha);
 
         const scaledLabelW = p.labelWidth * p.labelScale;
         const goalLabelX = p.isLeft
           ? -(discVisualRadius + gap + scaledLabelW)
           : (discVisualRadius + gap);
 
-        p.labelX = lerp(p.labelX, goalLabelX, STEP_LERP_FACTOR);
+        p.labelX = lerp(p.labelX, goalLabelX, stepAlpha);
         const goalLabelOpacity = hasFocus ? (isFocused ? 1.0 : 0.52) : 1.0;
-        p.labelOpacity = lerp(p.labelOpacity, goalLabelOpacity, STEP_LERP_FACTOR);
+        p.labelOpacity = lerp(p.labelOpacity, goalLabelOpacity, stepAlpha);
 
         p.labelEl.classList.toggle("is-hovered", p.labelHovered && !isFocused);
         p.labelEl.classList.toggle("is-selected", isFocused);
@@ -1712,9 +1829,10 @@
         if (isFocused && p.rimLabelEls) {
           const wallH = Math.max(46, p.extrudePx);
 
-          p.dragZoneEl.style.top = `${(cy + RIBBON_RADIUS_Y * 0.35).toFixed(1)}px`;
-          p.dragZoneEl.style.width = `${(DISC_DIAMETER * 0.74).toFixed(1)}px`;
-          p.dragZoneEl.style.height = `${(wallH + RIBBON_RADIUS_Y * 0.85).toFixed(1)}px`;
+          // Expand drag/scroll zone over the full active disc top + front curved rim
+          p.dragZoneEl.style.top = `${(cy - RIBBON_RADIUS_Y - 12).toFixed(1)}px`;
+          p.dragZoneEl.style.width = `${(DISC_DIAMETER * 1.02).toFixed(1)}px`;
+          p.dragZoneEl.style.height = `${(wallH + RIBBON_RADIUS_Y * 2 + 22).toFixed(1)}px`;
           p.ribbonHintEl.style.top = `${(cy + wallH + RIBBON_RADIUS_Y + 8).toFixed(1)}px`;
 
           for (let k = 0; k < p.rimLabelEls.length; k++) {
@@ -1733,12 +1851,10 @@
 
             const cosTheta = Math.cos(theta);
             const sinTheta = Math.sin(theta);
-            // Position along the curved elliptical arc beneath the disc rim
             const x = cx + sinTheta * RIBBON_RADIUS_X;
             const rowBaseY = cy + wallH * (item.rowIdx === 0 ? 0.24 : 0.74);
             const y = rowBaseY + cosTheta * RIBBON_RADIUS_Y;
 
-            // Keep characters upright vertically while subtly following the arc slope (no camera-tilt roll)
             const gentleArcTiltDeg = (-sinTheta * 7.5);
             const foreshortenX = lerp(0.90, 1.0, cosTheta);
             const edgeFade = Math.pow(Math.max(0, Math.cos(theta * 1.75)), 0.75);
@@ -1753,7 +1869,7 @@
       }
     }
 
-    animate();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
