@@ -35,6 +35,7 @@
       user-select: none;
     }
 
+    /* Subtle architectural grid */
     #backdrop-grid {
       position: fixed;
       inset: 0;
@@ -48,6 +49,7 @@
       z-index: 1;
     }
 
+    /* Atmospheric misty depth layers & subtle volumetric lighting */
     #mist-backdrop {
       position: fixed;
       inset: 0;
@@ -67,6 +69,7 @@
       background: radial-gradient(circle at 50% 50%, transparent 46%, rgba(5, 7, 10, 0.74) 100%);
     }
 
+    /* Sticky Top-Right Frosted Scroll Interaction Toggle */
     #scroll-toggle-btn {
       position: fixed;
       top: clamp(14px, 2.2vh, 22px);
@@ -140,6 +143,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
+    /* Two-page scrollable editorial container bridged by the 3D stack */
     .page-section {
       position: relative;
       z-index: 30;
@@ -172,6 +176,7 @@
       text-align: center;
     }
 
+    /* Bridge stage hosting the centered 3D isometric stack across all viewport sizes */
     #stage {
       position: relative;
       width: 100%;
@@ -185,6 +190,7 @@
       z-index: 10;
     }
 
+    /* Zero-size origin at exact mathematical center of stage */
     #stack-camera {
       position: relative;
       width: 0;
@@ -193,6 +199,7 @@
       will-change: transform;
     }
 
+    /* Minimal HUD framing */
     .hud-overlay {
       position: absolute;
       inset: 0;
@@ -204,6 +211,7 @@
       padding: clamp(24px, 4vh, 48px) clamp(16px, 2.5vw, 32px);
     }
 
+    /* Individual sector plane unit anchored at stack center (0, 0) */
     .plane-unit {
       position: absolute;
       left: 0;
@@ -214,6 +222,7 @@
       pointer-events: none;
     }
 
+    /* Plain floating sector text alternating left & right */
     .sector-label {
       position: absolute;
       left: 0;
@@ -278,11 +287,12 @@
       transition: color 0.16s ease;
     }
 
+    /* Non-clickable disc wrapper */
     .plane-hit {
       position: absolute;
       left: 0;
       top: 0;
-      pointer-events: auto;
+      pointer-events: none;
       will-change: transform, opacity;
     }
 
@@ -293,6 +303,7 @@
       pointer-events: none;
     }
 
+    /* Transparent floating curved company list below the active disc */
     .cylinder-ribbon-overlay {
       position: absolute;
       left: 0;
@@ -307,6 +318,7 @@
       opacity: 1;
     }
 
+    /* Centered viewport mask with smooth side alpha gradients framing 4 visible names */
     .ribbon-labels-mask {
       position: absolute;
       inset: 0;
@@ -335,6 +347,7 @@
       );
     }
 
+    /* Full-disc & rim drag/scroll region for smooth horizontal company browsing */
     .ribbon-drag-zone {
       position: absolute;
       left: 50%;
@@ -410,6 +423,7 @@
   <div id="backdrop-grid"></div>
   <div id="mist-backdrop"></div>
 
+  <!-- Sticky Top-Right Scroll Interaction Toggle (Default: ON) -->
   <button id="scroll-toggle-btn" type="button" class="is-on mono" aria-pressed="true" title="Toggle 3D stack scroll interception">
     <span id="scroll-toggle-text">SCROLL INTERACTION: ON</span>
     <span class="toggle-pill-track" aria-hidden="true">
@@ -417,6 +431,7 @@
     </span>
   </button>
 
+  <!-- PAGE 1: CAPITAL ARCHITECTURE & MACRO OVERVIEW -->
   <section id="page-top" class="page-section flex flex-col items-center justify-start">
     <div class="flex flex-col items-center justify-center text-center">
       <div class="text-[10px] font-semibold uppercase tracking-[0.26em] mono text-sky-300/80 mb-2.5">
@@ -431,9 +446,11 @@
     </div>
   </section>
 
+  <!-- BRIDGE: CENTERED 3D ISOMETRIC STACK -->
   <main id="stage">
     <div id="stack-camera"></div>
 
+    <!-- Minimal Slate-Charcoal & Frosted-White HUD -->
     <div class="hud-overlay">
       <div class="flex items-center justify-end text-[11px] mono text-slate-400 flex-wrap gap-2">
         <span>SCROLL TO STEP SECTORS · CLICK COMPANY ON RIM</span>
@@ -441,6 +458,7 @@
     </div>
   </main>
 
+  <!-- PAGE 2: GLOBAL BENCHMARKS & STRATEGIC BUILDOUTS -->
   <section id="page-bottom" class="page-section space-y-12">
     <div class="flex flex-col items-center text-center space-y-2 pb-4">
       <div class="text-[10.5px] font-bold uppercase tracking-widest mono text-slate-400">
@@ -473,6 +491,9 @@
   </section>
 
   <script>
+    // =========================================================================
+    // 1. EMBEDDED DATA FOR ALL 24 INDIAN SECTORS (TOP 10 + CUMULATIVE OTHERS)
+    // =========================================================================
     const FALLBACK_SECTORS_RAW = [
       {
         name: "Banking & Financial Services",
@@ -663,607 +684,1277 @@
           ["LIC of India", 5.85, "14.6x", "+10% YoY", "+13% YoY", "38.2%", "India's largest life insurer shifting mix toward high-margin non-par products."],
           ["SBI Life Insurance", 1.56, "72.0x", "+16% YoY", "+18% YoY", "15.4%", "Industry-low cost ratio leveraging SBI's massive bancassurance network."],
           ["HDFC Life Insurance", 1.49, "81.5x", "+15% YoY", "+16% YoY", "13.8%", "Product innovation leader across protection, annuity, and ULIPs."],
-          ["ICICI Lombard", 0.96, "41.2x", "+14% YoY", "+19% YoY", "19.2%", "Leading private general insurer across motor, health, and commercial lines."],
-          ["ICICI Prudential Life", 0.86, "78.0x", "+12% YoY", "+15% YoY", "11.6%", "Balanced protection and savings franchise with strong agency force."],
-          ["HDFC AMC", 0.84, "42.5x", "+19% YoY", "+24% YoY", "76.5%", "Premier mutual fund manager scaling SIP inflows and passive funds."],
-          ["360 ONE WAM", 0.36, "36.0x", "+21% YoY", "+25% YoY", "38.4%", "High-net-worth wealth and asset management specialist."],
-          ["Nuvama Wealth", 0.21, "28.5x", "+23% YoY", "+29% YoY", "24.6%", "Integrated wealth, asset management, and institutional equities platform."],
-          ["UTI AMC", 0.14, "19.8x", "+11% YoY", "+14% YoY", "42.0%", "Institutional and retail asset manager with EPFO mandate scale."],
-          ["Star Health", 0.26, "38.0x", "+14% YoY", "+17% YoY", "12.4%", "Dedicated retail health insurer expanding specialized medical cover."]
-        ]
-      },
-      {
-        name: "Real Estate & REITs",
-        mcapCr: 13.4,
-        gdpShare: "7.3% GDP",
-        otherMcapCr: 4.1,
-        companies: [
-          ["DLF", 2.08, "56.0x", "+22% YoY", "+31% YoY", "13.4%", "NCR luxury residential and commercial annuity real estate leader."],
-          ["Macrotech Developers (Lodha)", 1.24, "52.0x", "+25% YoY", "+34% YoY", "18.6%", "Leading MMR township developer expanding into Pune and Bengaluru."],
-          ["Prestige Estates", 0.72, "64.0x", "+24% YoY", "+29% YoY", "14.2%", "South Indian real estate major scaling office, retail, and residential."],
-          ["Godrej Properties", 0.71, "78.0x", "+32% YoY", "+40% YoY", "12.8%", "Asset-light national residential developer with strong pre-sales."],
-          ["Oberoi Realty", 0.68, "34.5x", "+18% YoY", "+22% YoY", "19.5%", "High-margin luxury residential, mall, and hospitality assets in Mumbai."],
-          ["Phoenix Mills", 0.64, "54.0x", "+21% YoY", "+26% YoY", "15.6%", "Premier retail consumption mall operator across tier-1 cities."],
-          ["Brigade Enterprises", 0.32, "44.0x", "+19% YoY", "+25% YoY", "13.8%", "Bengaluru-headquartered residential, commercial, and hospitality developer."],
-          ["Embassy Office Parks REIT", 0.36, "28.0x", "+11% YoY", "+14% YoY", "7.8%", "India's first listed REIT with Grade-A tech park offices."],
-          ["Mindspace Business Parks REIT", 0.23, "26.5x", "+12% YoY", "+15% YoY", "8.2%", "High-occupancy commercial office parks in Mumbai, Hyderabad, and Pune."],
-          ["Nexus Select Trust", 0.21, "25.0x", "+13% YoY", "+16% YoY", "8.5%", "Pan-India retail mall REIT anchored by urban discretionary spend."]
-        ]
-      },
-      {
-        name: "Chemicals & Specialty Materials",
-        mcapCr: 12.8,
-        gdpShare: "2.8% GDP",
-        otherMcapCr: 4.7,
-        companies: [
-          ["Pidilite Industries", 1.56, "76.0x", "+10% YoY", "+15% YoY", "21.8%", "Fevicol and waterproofing leader with strong pricing power."],
-          ["Solar Industries", 1.04, "84.0x", "+24% YoY", "+32% YoY", "26.4%", "Industrial explosives and defence munitions/drones manufacturer."],
-          ["SRF", 0.72, "46.0x", "+9% YoY", "+14% YoY", "14.2%", "Specialty fluorochemicals, packaging films, and technical textiles."],
-          ["PI Industries", 0.68, "42.5x", "+13% YoY", "+17% YoY", "22.6%", "Agchem CSM innovator scaling pharma CDMO adjacency."],
-          ["Deepak Nitrite", 0.39, "41.0x", "+11% YoY", "+18% YoY", "17.8%", "Phenolics, solvents, and specialty intermediates."],
-          ["Atul", 0.22, "44.0x", "+10% YoY", "+16% YoY", "12.4%", "Diversified crop protection, polymers, and bulk chemicals."],
-          ["Navin Fluorine", 0.21, "62.0x", "+14% YoY", "+21% YoY", "14.6%", "High-value fluorochemicals and contract manufacturing."],
-          ["Vinati Organics", 0.20, "48.0x", "+12% YoY", "+17% YoY", "18.2%", "Global leader in ATBS and specialty organic monomers."],
-          ["Aarti Industries", 0.19, "36.0x", "+12% YoY", "+19% YoY", "12.9%", "Benzene-based specialty chemical intermediates."],
-          ["Clean Science & Tech", 0.16, "51.0x", "+13% YoY", "+16% YoY", "24.5%", "Green catalytic processes for performance chemicals."]
+          ["ICICI Prudential Life", 1.05, "76.0x", "+14% YoY", "+17% YoY", "11.2%", "Diversified agency and digital retail protection franchise."],
+          ["ICICI Lombard", 0.99, "42.5x", "+15% YoY", "+20% YoY", "17.6%", "Largest private general insurer across motor, health, and commercial lines."],
+          ["PB Fintech (Policybazaar)", 0.79, "96.0x", "+34% YoY", "+68% YoY", "9.4%", "Dominant digital insurance marketplace and credit comparison platform."],
+          ["360 ONE WAM", 0.43, "38.4x", "+22% YoY", "+25% YoY", "23.8%", "Premier ultra-HNI wealth and alternative asset manager."],
+          ["Star Health Insurance", 0.34, "34.2x", "+16% YoY", "+19% YoY", "14.1%", "India's largest standalone retail health insurance specialist."],
+          ["Nuvama Wealth", 0.27, "28.6x", "+24% YoY", "+29% YoY", "21.5%", "Fast-growing affluent wealth management and institutional equities."],
+          ["Aditya Birla Sun Life AMC", 0.25, "24.8x", "+14% YoY", "+17% YoY", "24.6%", "Top-tier mutual fund house with strong B-30 city SIP inflows."]
         ]
       },
       {
         name: "Capital Markets & Exchanges",
-        mcapCr: 11.9,
-        gdpShare: "2.2% GDP",
-        otherMcapCr: 3.1,
+        mcapCr: 13.2,
+        gdpShare: "2.9% GDP",
+        otherMcapCr: 7.4,
         companies: [
-          ["Bajaj Holdings & Inv.", 1.24, "16.5x", "+14% YoY", "+17% YoY", "14.8%", "Investment holding company with major stakes in Bajaj Auto & Finserv."],
-          ["BSE", 0.78, "58.0x", "+48% YoY", "+64% YoY", "42.0%", "India's historic exchange scaling equity derivatives and StAR MF."],
-          ["CDSL", 0.34, "62.0x", "+36% YoY", "+44% YoY", "38.5%", "Leading securities depository benefiting from rising demat accounts."],
-          ["Angel One", 0.26, "24.5x", "+32% YoY", "+38% YoY", "34.2%", "Tech-led retail broking, wealth, and distribution platform."],
-          ["Multi Commodity Exchange (MCX)", 0.32, "54.0x", "+38% YoY", "+52% YoY", "36.8%", "Dominant commodity derivatives exchange in bullion and energy."],
-          ["Computer Age Mgmt (CAMS)", 0.22, "48.0x", "+20% YoY", "+25% YoY", "41.5%", "Largest mutual fund registrar and transfer agent in India."],
-          ["Motilal Oswal Fin.", 0.44, "26.0x", "+27% YoY", "+34% YoY", "28.4%", "Wealth management, capital markets, and AMC franchise."],
-          ["IIFL Finance", 0.18, "14.8x", "+12% YoY", "+16% YoY", "16.2%", "Retail gold, home, and MSME lending NBFC."],
-          ["KFin Technologies", 0.21, "52.0x", "+24% YoY", "+31% YoY", "35.0%", "Global issuer and fund administration software platform."],
-          ["Nuvama / Anand Rathi", 0.15, "29.0x", "+22% YoY", "+28% YoY", "26.5%", "Growing private wealth and advisory franchise."]
+          ["Bajaj Holdings", 1.29, "16.4x", "+14% YoY", "+16% YoY", "13.2%", "Core investment holding across Bajaj financial and auto leaders."],
+          ["HDFC AMC", 0.93, "41.2x", "+21% YoY", "+24% YoY", "31.8%", "Leading equity mutual fund manager powered by retail SIP compounding."],
+          ["BSE", 0.74, "52.0x", "+46% YoY", "+64% YoY", "24.5%", "Asia's oldest exchange scaling equity derivatives and Star MF."],
+          ["Motilal Oswal Financial", 0.47, "19.8x", "+28% YoY", "+35% YoY", "26.4%", "Full-service capital markets, wealth, AMC, and housing finance."],
+          ["Nippon Life India AMC", 0.42, "34.6x", "+23% YoY", "+27% YoY", "28.2%", "Largest ETF manager in India with rapid retail folio expansion."],
+          ["CDSL", 0.37, "58.5x", "+32% YoY", "+38% YoY", "30.4%", "Market-leading depository serving 13+ crore retail demat accounts."],
+          ["MCX", 0.35, "48.0x", "+38% YoY", "+52% YoY", "22.1%", "Dominant commodity derivatives exchange in bullion, energy, and metals."],
+          ["Angel One", 0.29, "21.5x", "+29% YoY", "+31% YoY", "32.6%", "Digital retail broking and super-app wealth distribution."],
+          ["NSDL", 0.24, "44.0x", "+18% YoY", "+21% YoY", "19.8%", "Institutional depository backbone of Indian capital markets."],
+          ["UTI AMC", 0.17, "20.4x", "+13% YoY", "+16% YoY", "17.4%", "Pan-India mutual fund and pension fund management franchise."]
         ]
       },
       {
-        name: "Aerospace & Defence",
-        mcapCr: 11.2,
-        gdpShare: "1.9% GDP",
-        otherMcapCr: 2.5,
+        name: "Real Estate & REITs",
+        mcapCr: 12.5,
+        gdpShare: "5.2% GDP",
+        otherMcapCr: 5.1,
         companies: [
-          ["Hindustan Aeronautics (HAL)", 3.15, "36.5x", "+18% YoY", "+22% YoY", "26.8%", "Indigenous fighter jets, helicopters, aero-engines, and avionics prime."],
-          ["Bharat Electronics (BEL)", 2.24, "44.0x", "+19% YoY", "+26% YoY", "25.4%", "Defence radars, electronic warfare, missile systems, and C4ISR."],
-          ["Mazagon Dock Shipbuilders", 0.94, "32.0x", "+22% YoY", "+29% YoY", "34.2%", "Submarines and stealth warships builder for the Indian Navy."],
-          ["Bharat Dynamics", 0.48, "46.0x", "+20% YoY", "+27% YoY", "24.6%", "Guided missiles, torpedoes, and countermeasures manufacturer."],
-          ["Cochin Shipyard", 0.44, "34.5x", "+25% YoY", "+31% YoY", "21.8%", "Aircraft carrier and commercial/defence vessel shipyard."],
-          ["Data Patterns", 0.16, "58.0x", "+24% YoY", "+30% YoY", "22.4%", "High-reliability defence avionics, radar, and satellite electronics."],
-          ["MTAR Technologies", 0.06, "54.0x", "+21% YoY", "+28% YoY", "18.5%", "Precision assemblies for space launch vehicles, defence, and clean energy."],
-          ["Astra Microwave", 0.08, "49.0x", "+19% YoY", "+25% YoY", "19.2%", "RF and microwave subsystems for radars and electronic warfare."],
-          ["Garden Reach Shipbuilders", 0.21, "31.0x", "+18% YoY", "+24% YoY", "22.0%", "Frigates, survey vessels, and naval auxiliary ships."],
-          ["Zen Technologies", 0.19, "66.0x", "+35% YoY", "+44% YoY", "32.5%", "Anti-drone systems and defence training simulators."]
-        ]
-      },
-      {
-        name: "Consumer Durables & Electronics",
-        mcapCr: 10.6,
-        gdpShare: "2.3% GDP",
-        otherMcapCr: 2.9,
-        companies: [
-          ["Titan Company", 3.12, "68.0x", "+15% YoY", "+18% YoY", "24.6%", "Jewellery, watches, and eyewear leader scaling Tanishq and CaratLane."],
-          ["Havells India", 1.08, "62.0x", "+13% YoY", "+17% YoY", "17.8%", "Switchgear, cables, lighting, and Lloyd consumer appliances."],
-          ["Dixon Technologies", 0.92, "88.0x", "+45% YoY", "+58% YoY", "26.4%", "India's leading EMS player across smartphones, TVs, and IT hardware."],
-          ["Voltas", 0.56, "54.0x", "+22% YoY", "+35% YoY", "14.2%", "Room air conditioners and MEP engineering leader."],
-          ["Polycab India", 0.98, "46.0x", "+18% YoY", "+22% YoY", "23.8%", "Wires and cables market leader expanding FMEG appliances."],
-          ["Blue Star", 0.36, "64.0x", "+24% YoY", "+32% YoY", "21.5%", "Commercial HVAC and unitary cooling products specialist."],
-          ["Crompton Greaves Cons.", 0.26, "42.0x", "+11% YoY", "+16% YoY", "16.4%", "Pumps, fans, lighting, and Butterfly kitchen appliances."],
-          ["Amber Enterprises", 0.21, "68.0x", "+26% YoY", "+38% YoY", "13.6%", "RAC components, electronics EMS, and railway subsystems."],
-          ["Kaynes Technology", 0.32, "92.0x", "+42% YoY", "+52% YoY", "18.8%", "End-to-end IoT/electronics manufacturing and OSAT packaging."],
-          ["Whirlpool of India", 0.24, "58.0x", "+9% YoY", "+15% YoY", "12.1%", "Refrigerators and washing machines household brand."]
-        ]
-      },
-      {
-        name: "Logistics, Ports & Aviation",
-        mcapCr: 9.8,
-        gdpShare: "4.5% GDP",
-        otherMcapCr: 2.3,
-        companies: [
-          ["Adani Ports & SEZ", 3.12, "28.5x", "+19% YoY", "+24% YoY", "18.4%", "India's largest private port operator and integrated logistics network."],
-          ["InterGlobe Aviation (IndiGo)", 1.78, "24.0x", "+17% YoY", "+21% YoY", "42.0%", "Dominant domestic and international aviation carrier."],
-          ["Container Corp (CONCOR)", 0.58, "34.0x", "+11% YoY", "+14% YoY", "12.8%", "Rail container logistics and multimodal ICD terminals."],
-          ["Delhivery", 0.28, "N/A", "+14% YoY", "Breakeven", "N/A", "Tech-enabled express parcel, PTL freight, and supply chain platform."],
-          ["Blue Dart Express", 0.19, "42.0x", "+10% YoY", "+14% YoY", "18.6%", "Air express and integrated logistics leader."],
-          ["JSW Infrastructure", 0.64, "48.0x", "+26% YoY", "+32% YoY", "19.2%", "Fast-growing port and terminal operator across coasts."],
-          ["GMR Airports Infra", 0.54, "N/A", "+18% YoY", "Scaling", "N/A", "Major airport operator across Delhi, Hyderabad, and Goa."],
-          ["Allcargo Logistics", 0.08, "24.0x", "+9% YoY", "+12% YoY", "9.4%", "Global LCL consolidation and domestic express/contract logistics."],
-          ["VRL Logistics", 0.09, "36.0x", "+11% YoY", "+16% YoY", "14.2%", "Pan-India surface parcel and goods transport network."],
-          ["Gateway Distriparks", 0.07, "16.5x", "+10% YoY", "+13% YoY", "13.5%", "Container freight stations and rail terminals."]
-        ]
-      },
-      {
-        name: "Retail & E-Commerce",
-        mcapCr: 9.4,
-        gdpShare: "10.2% GDP",
-        otherMcapCr: 2.4,
-        companies: [
-          ["Avenue Supermarts (DMart)", 3.18, "86.0x", "+17% YoY", "+19% YoY", "15.8%", "High-turn value retail supermarket chain with low-cost EDLP model."],
-          ["Trent", 2.48, "118.0x", "+46% YoY", "+58% YoY", "28.4%", "Zudio and Westside fashion retail growth engine."],
-          ["Zomato (Eternal)", 2.34, "142.0x", "+54% YoY", "+85% YoY", "12.6%", "Food delivery and Blinkit quick-commerce category leader."],
-          ["Info Edge (Naukri)", 0.98, "72.0x", "+14% YoY", "+20% YoY", "16.4%", "Recruitment, real estate, and matrimony classifieds platform."],
-          ["FSN E-Commerce (Nykaa)", 0.56, "124.0x", "+24% YoY", "+36% YoY", "8.4%", "Beauty and personal care omnichannel retail pioneer."],
-          ["PB Fintech (Policybazaar)", 0.78, "135.0x", "+34% YoY", "+62% YoY", "9.2%", "Online insurance and credit marketplace scaling renewal revenues."],
-          ["Vishal Mega Mart", 0.48, "74.0x", "+22% YoY", "+28% YoY", "18.2%", "Middle-income apparel, general merchandise, and FMCG chain."],
-          ["Shoppers Stop", 0.08, "64.0x", "+9% YoY", "+12% YoY", "11.5%", "Departmental store and beauty retail portfolio."],
-          ["Aditya Birla Fashion", 0.34, "N/A", "+12% YoY", "Scaling", "N/A", "Ethnic, luxury, and lifestyle apparel brands."],
-          ["Brainbees Solutions (FirstCry)", 0.28, "96.0x", "+25% YoY", "+40% YoY", "7.6%", "Mother, baby, and kids omnichannel retail platform."]
+          ["DLF", 2.06, "56.0x", "+18% YoY", "+24% YoY", "9.8%", "Premier NCR luxury residential developer and Cyber City commercial owner."],
+          ["Macrotech (Lodha)", 1.27, "52.4x", "+22% YoY", "+28% YoY", "12.4%", "Leading Mumbai Metropolitan Region residential and logistics park developer."],
+          ["Godrej Properties", 0.83, "64.0x", "+28% YoY", "+34% YoY", "10.6%", "Pan-India residential pre-sales leader across Mumbai, NCR, and Bengaluru."],
+          ["Oberoi Realty", 0.75, "34.8x", "+19% YoY", "+23% YoY", "14.8%", "High-margin luxury residential, malls, and commercial offices in Mumbai."],
+          ["Prestige Estates", 0.73, "58.0x", "+24% YoY", "+27% YoY", "11.2%", "South India's premier residential, office, and hospitality developer."],
+          ["Phoenix Mills", 0.66, "54.2x", "+21% YoY", "+26% YoY", "13.4%", "India's largest retail consumption-led Grade-A shopping mall owner."],
+          ["Embassy Office Parks REIT", 0.36, "28.4x", "+11% YoY", "+14% YoY", "7.8%", "Asia's largest office REIT by area hosting global capability centers."],
+          ["Brigade Enterprises", 0.31, "49.5x", "+20% YoY", "+25% YoY", "12.6%", "Diversified Bengaluru residential, tech parks, and hotel developer."],
+          ["Mindspace Business Parks", 0.22, "26.8x", "+10% YoY", "+13% YoY", "7.4%", "Grade-A commercial IT parks across Mumbai, Pune, and Hyderabad."],
+          ["Sobha", 0.19, "52.0x", "+17% YoY", "+22% YoY", "9.6%", "Backward-integrated luxury residential developer renowned for build quality."]
         ]
       },
       {
         name: "Cement & Building Materials",
-        mcapCr: 8.7,
+        mcapCr: 11.9,
+        gdpShare: "2.6% GDP",
+        otherMcapCr: 3.3,
+        companies: [
+          ["UltraTech Cement", 3.38, "42.5x", "+12% YoY", "+18% YoY", "12.8%", "India's largest grey and white cement producer scaling past 180 MTPA."],
+          ["Ambuja Cements", 1.43, "38.0x", "+14% YoY", "+21% YoY", "10.4%", "Adani Group cement flagship expanding coastal grinding and green power."],
+          ["Shree Cement", 0.92, "44.2x", "+10% YoY", "+15% YoY", "12.2%", "Industry-benchmark fuel efficiency and northern India market strength."],
+          ["Supreme Industries", 0.67, "52.0x", "+15% YoY", "+19% YoY", "22.4%", "Leading plastic piping systems for agriculture, housing, and plumbing."],
+          ["Astral", 0.53, "68.5x", "+16% YoY", "+21% YoY", "18.6%", "CPVC piping, water tanks, adhesives, and bathware brand."],
+          ["ACC", 0.46, "24.8x", "+11% YoY", "+17% YoY", "11.8%", "Legacy pan-India cement brand benefiting from group logistics synergies."],
+          ["JK Cement", 0.36, "39.4x", "+14% YoY", "+20% YoY", "15.2%", "Fast-growing grey cement and leading wall-putty manufacturer."],
+          ["Dalmia Bharat", 0.35, "36.8x", "+11% YoY", "+16% YoY", "8.9%", "Low-carbon cement producer with strong eastern and southern presence."],
+          ["The Ramco Cements", 0.21, "41.0x", "+10% YoY", "+14% YoY", "7.8%", "Premium southern cement producer expanding construction chemicals."],
+          ["Century Plyboards", 0.18, "44.5x", "+13% YoY", "+17% YoY", "17.4%", "Market leader in plywood, laminates, and MDF panels."]
+        ]
+      },
+      {
+        name: "Chemicals & Specialty Materials",
+        mcapCr: 11.3,
+        gdpShare: "2.5% GDP",
+        otherMcapCr: 6.1,
+        companies: [
+          ["Pidilite Industries", 1.57, "78.0x", "+11% YoY", "+18% YoY", "23.6%", "Dominant consumer and industrial adhesives franchise (Fevicol)."],
+          ["Solar Industries", 0.99, "84.0x", "+24% YoY", "+31% YoY", "27.4%", "Industrial explosives leader scaling defence propellants and rockets."],
+          ["SRF", 0.73, "46.5x", "+9% YoY", "+14% YoY", "14.8%", "Fluorochemicals, refrigerants, specialty agro-intermediates, and packaging films."],
+          ["Deepak Nitrite", 0.39, "38.2x", "+11% YoY", "+16% YoY", "18.2%", "Import-substitution leader in phenolics and fine specialty intermediates."],
+          ["Atul", 0.24, "44.0x", "+8% YoY", "+13% YoY", "9.6%", "Integrated life-science and performance specialty chemicals."],
+          ["Vinati Organics", 0.21, "48.5x", "+10% YoY", "+15% YoY", "16.4%", "Global market leader in ATBS and IBB specialty monomers."],
+          ["Aarti Industries", 0.19, "42.0x", "+12% YoY", "+18% YoY", "9.8%", "Benzene-based specialty intermediates for global agro and polymers."],
+          ["Navin Fluorine", 0.18, "56.0x", "+11% YoY", "+16% YoY", "12.4%", "High-purity fluorochemicals and CDMO contract manufacturing."],
+          ["Fine Organic Industries", 0.16, "36.4x", "+9% YoY", "+12% YoY", "21.8%", "Oleochemical-based green additives for food and polymers."],
+          ["Alkyl Amines", 0.11, "49.0x", "+8% YoY", "+13% YoY", "14.2%", "Aliphatic amines and specialty derivatives for pharma."]
+        ]
+      },
+      {
+        name: "Defence & Aerospace",
+        mcapCr: 10.7,
         gdpShare: "2.1% GDP",
-        otherMcapCr: 2.1,
+        otherMcapCr: 2.2,
         companies: [
-          ["UltraTech Cement", 3.35, "42.0x", "+12% YoY", "+16% YoY", "14.2%", "India's largest cement manufacturer with pan-India capacity leadership."],
-          ["Ambuja Cements", 1.42, "36.5x", "+15% YoY", "+21% YoY", "13.6%", "Adani Group cement major scaling via organic & inorganic expansion."],
-          ["Shree Cement", 0.94, "38.0x", "+10% YoY", "+14% YoY", "12.8%", "High-efficiency cement producer across north and east India."],
-          ["ACC", 0.44, "24.5x", "+12% YoY", "+18% YoY", "12.4%", "Iconic cement brand with strong ready-mix concrete presence."],
-          ["Dalmia Bharat", 0.35, "34.0x", "+11% YoY", "+16% YoY", "9.8%", "East and south India cement major with strong clinker base."],
-          ["JK Cement", 0.34, "35.5x", "+14% YoY", "+19% YoY", "14.6%", "Grey cement and wall putty/white cement leader."],
-          ["Ramco Cements", 0.21, "32.0x", "+9% YoY", "+14% YoY", "8.2%", "South Indian cement manufacturer."],
-          ["Astral", 0.49, "72.0x", "+14% YoY", "+19% YoY", "18.5%", "CPVC/PVC plumbing pipes and adhesives leader."],
-          ["Supreme Industries", 0.62, "54.0x", "+16% YoY", "+22% YoY", "21.4%", "Diversified plastic piping, industrial, and packaging products."],
-          ["Kajaria Ceramics", 0.21, "44.0x", "+11% YoY", "+15% YoY", "16.8%", "Largest ceramic and vitrified tiles manufacturer."]
+          ["Hindustan Aeronautics (HAL)", 2.88, "34.2x", "+15% YoY", "+21% YoY", "27.8%", "Tejas fighter jets, Prachand helicopters, and aero-engine MRO."],
+          ["Bharat Electronics (BEL)", 2.18, "46.5x", "+18% YoY", "+24% YoY", "26.4%", "Radars, electronic warfare suites, missile electronics, and avionics."],
+          ["Mazagon Dock Shipbuilders", 0.94, "36.0x", "+24% YoY", "+32% YoY", "29.2%", "Stealth destroyers, frigates, and Scorpene-class submarines."],
+          ["Bharat Dynamics (BDL)", 0.47, "58.0x", "+19% YoY", "+25% YoY", "17.6%", "Surface-to-air missiles, anti-tank guided missiles, and torpedoes."],
+          ["Cochin Shipyard", 0.43, "48.5x", "+21% YoY", "+28% YoY", "16.4%", "Indigenous aircraft carrier builder and commercial green vessels."],
+          ["Garden Reach Shipbuilders", 0.22, "41.0x", "+22% YoY", "+29% YoY", "21.2%", "Naval warships, patrol vessels, and portable steel bridges."],
+          ["Data Patterns", 0.17, "64.0x", "+23% YoY", "+27% YoY", "15.8%", "Indigenous defence radar processors and satellite electronics."],
+          ["Zen Technologies", 0.16, "56.5x", "+48% YoY", "+62% YoY", "24.6%", "Combat training simulators and anti-drone defence systems."],
+          ["Astra Microwave", 0.09, "52.0x", "+19% YoY", "+24% YoY", "13.4%", "RF and microwave subsystems for defence radars and space."],
+          ["Paras Defence", 0.06, "74.0x", "+21% YoY", "+26% YoY", "10.2%", "Defence optics, EMP protection, and drone subsystems."]
         ]
       },
       {
-        name: "Hospitality & Tourism",
-        mcapCr: 6.4,
-        gdpShare: "5.0% GDP",
-        otherMcapCr: 1.8,
+        name: "Logistics, Ports & Railways",
+        mcapCr: 9.9,
+        gdpShare: "3.1% GDP",
+        otherMcapCr: 1.5,
         companies: [
-          ["Indian Hotels (Taj)", 1.02, "68.0x", "+18% YoY", "+24% YoY", "16.2%", "India's leading hospitality chain across Taj, SeleQtions, and Ginger."],
-          ["EIH (Oberoi Hotels)", 0.25, "42.0x", "+16% YoY", "+22% YoY", "18.4%", "Luxury hotels and flight catering operator."],
-          ["Chalet Hotels", 0.19, "54.0x", "+21% YoY", "+28% YoY", "14.8%", "High-ADR business hotels and commercial office assets."],
-          ["Lemon Tree Hotels", 0.11, "56.0x", "+19% YoY", "+26% YoY", "13.5%", "Mid-scale and upper-midscale hotel chain expanding managed rooms."],
-          ["Samhi Hotels", 0.05, "48.0x", "+20% YoY", "+30% YoY", "11.2%", "Business hotel portfolio in key metro hubs."],
-          ["Mahindra Holidays", 0.09, "28.0x", "+10% YoY", "+13% YoY", "19.6%", "Vacation ownership and resort network."],
-          ["Thomas Cook India", 0.08, "34.0x", "+15% YoY", "+20% YoY", "14.4%", "Travel, foreign exchange, and corporate holiday services."],
-          ["MakeMyTrip (Global/Peer)", 1.25, "75.0x", "+24% YoY", "+35% YoY", "15.0%", "Leading online travel and holiday booking platform."],
-          ["Easy Trip Planners", 0.06, "32.0x", "+12% YoY", "+15% YoY", "24.0%", "Online air ticketing and travel services."],
-          ["TajGVK Hotels", 0.03, "26.0x", "+14% YoY", "+18% YoY", "15.2%", "Hyderabad and Chennai luxury hospitality properties."]
+          ["Adani Ports & SEZ", 3.12, "29.4x", "+16% YoY", "+22% YoY", "18.4%", "India's largest private port operator handling 27% of national cargo."],
+          ["IRFC", 2.26, "34.8x", "+11% YoY", "+13% YoY", "13.2%", "Dedicated rolling-stock financing arm for Indian Railways."],
+          ["RVNL", 1.06, "68.0x", "+14% YoY", "+18% YoY", "18.6%", "Railway electrification, metro corridors, and Vande Bharat trainsets."],
+          ["IRCTC", 0.75, "58.5x", "+13% YoY", "+16% YoY", "36.4%", "Monopoly online rail ticketing, catering, and Rail Neer tourism."],
+          ["Container Corp (CONCOR)", 0.57, "39.2x", "+10% YoY", "+14% YoY", "11.6%", "Largest multimodal container rail logistics and inland port operator."],
+          ["Delhivery", 0.29, "82.0x", "+15% YoY", "Profitable", "4.8%", "India's largest integrated express parcel and third-party supply chain network."],
+          ["Jupiter Wagons", 0.22, "44.0x", "+34% YoY", "+46% YoY", "21.4%", "Freight railway wagons, braking systems, and electric commercial vehicles."],
+          ["Blue Dart Express", 0.19, "54.0x", "+11% YoY", "+14% YoY", "22.8%", "Premier air-express cargo airline and time-definite logistics."],
+          ["Titagarh Rail Systems", 0.18, "46.5x", "+28% YoY", "+38% YoY", "16.2%", "Metro coaches, Vande Bharat propulsion, and freight wagons."],
+          ["Allcargo Logistics", 0.08, "28.0x", "+9% YoY", "+12% YoY", "9.4%", "Global LCL consolidation and domestic contract logistics."]
         ]
       },
       {
-        name: "Media, Entertainment & Gaming",
-        mcapCr: 5.2,
+        name: "Consumer Durables & Retail",
+        mcapCr: 9.4,
+        gdpShare: "3.3% GDP",
+        otherMcapCr: 0.8,
+        companies: [
+          ["Titan Company", 3.16, "84.0x", "+18% YoY", "+17% YoY", "32.8%", "Tanishq jewellery, watches, and eyewear powerhouse."],
+          ["Avenue Supermarts (DMart)", 2.66, "94.0x", "+19% YoY", "+18% YoY", "14.6%", "High-turnover value supermarket chain across urban India."],
+          ["Trent", 2.48, "128.0x", "+44% YoY", "+58% YoY", "28.4%", "Zudio and Westside fast-fashion retail compounding engine."],
+          ["Havells India", 1.06, "68.5x", "+14% YoY", "+19% YoY", "18.2%", "Fast-moving electrical goods, cables, switchgear, and Lloyd appliances."],
+          ["Kalyan Jewellers", 0.73, "76.0x", "+29% YoY", "+36% YoY", "16.4%", "Asset-light FOCO showroom expansion across non-south India."],
+          ["Voltas", 0.59, "64.0x", "+24% YoY", "+38% YoY", "11.8%", "Market leader in room air conditioners and MEP engineering."],
+          ["Page Industries", 0.52, "68.0x", "+9% YoY", "+12% YoY", "38.6%", "Exclusive Jockey innerwear and athleisure licensee in India."],
+          ["Blue Star", 0.39, "66.5x", "+22% YoY", "+29% YoY", "19.4%", "Commercial refrigeration and fast-growing residential air conditioning."],
+          ["Crompton Greaves Cons.", 0.26, "46.0x", "+11% YoY", "+15% YoY", "16.8%", "Market leader in fans, residential pumps, and Butterfly kitchen appliances."],
+          ["Whirlpool of India", 0.24, "62.0x", "+10% YoY", "+16% YoY", "8.4%", "Refrigerators, washing machines, and home kitchen appliances."]
+        ]
+      },
+      {
+        name: "Electronics & EMS",
+        mcapCr: 8.6,
+        gdpShare: "2.0% GDP",
+        otherMcapCr: 6.3,
+        companies: [
+          ["Dixon Technologies", 0.94, "98.0x", "+64% YoY", "+72% YoY", "24.8%", "India's largest electronics contract manufacturer for smartphones and laptops."],
+          ["Kaynes Technology", 0.37, "94.0x", "+48% YoY", "+62% YoY", "18.6%", "High-margin industrial ESDM and Sanand OSAT semiconductor packaging."],
+          ["Amber Enterprises", 0.25, "68.0x", "+24% YoY", "+34% YoY", "10.4%", "RAC components, bare PCBs, and railway HVAC subsystems."],
+          ["PG Electroplast", 0.22, "76.0x", "+42% YoY", "+56% YoY", "16.2%", "ODM leader in washing machines, room ACs, and plastic moulding."],
+          ["Syrma SGS Technology", 0.12, "58.0x", "+29% YoY", "+32% YoY", "11.2%", "Automotive, healthcare, and industrial PCB assemblies."],
+          ["Avalon Technologies", 0.06, "64.0x", "+18% YoY", "+26% YoY", "9.8%", "Box-build electronics manufacturing for US clean energy and aerospace."],
+          ["Cyient DLM", 0.05, "62.0x", "+26% YoY", "+31% YoY", "10.6%", "Safety-critical aerospace, defence, and medical electronics."],
+          ["RIR Power Electronics", 0.04, "72.0x", "+24% YoY", "+28% YoY", "12.4%", "Silicon carbide power semiconductors and high-power rectifiers."],
+          ["Optiemus Infracom", 0.03, "48.0x", "+32% YoY", "+41% YoY", "14.2%", "Telecom hardware, wearables, and tempered glass manufacturing."],
+          ["MIC Electronics", 0.02, "54.0x", "+28% YoY", "+35% YoY", "11.8%", "LED video displays and railway passenger information systems."]
+        ]
+      },
+      {
+        name: "Agri, Fertilizers & Food",
+        mcapCr: 8.0,
+        gdpShare: "6.4% GDP",
+        otherMcapCr: 4.8,
+        companies: [
+          ["PI Industries", 0.66, "36.4x", "+14% YoY", "+18% YoY", "19.8%", "Global agrochemical CSM innovator expanding pharma CRDMO."],
+          ["Coromandel International", 0.55, "26.8x", "+11% YoY", "+15% YoY", "18.4%", "Largest private phosphatic fertilizer and crop protection provider."],
+          ["FACT", 0.52, "64.0x", "+12% YoY", "+14% YoY", "21.2%", "Complex NPK fertilizers and caprolactam producer in southern India."],
+          ["UPL", 0.45, "28.5x", "+7% YoY", "Recovery", "7.4%", "Global crop protection and sustainable biosolutions leader."],
+          ["Agro Tech & Dairy Foods", 0.42, "44.0x", "+13% YoY", "+16% YoY", "18.6%", "Value-added dairy, edible oils, and branded staples."],
+          ["Chambal Fertilisers", 0.22, "13.2x", "+9% YoY", "+14% YoY", "17.8%", "Highly efficient urea plants serving northern agricultural belts."],
+          ["LT Foods", 0.15, "19.4x", "+14% YoY", "+18% YoY", "17.2%", "Daawat global basmati rice and organic specialty foods."],
+          ["RCF", 0.09, "24.0x", "+8% YoY", "+11% YoY", "8.6%", "Industrial chemicals and urea supplier across western India."],
+          ["KRBL", 0.08, "14.8x", "+9% YoY", "+12% YoY", "12.4%", "India Gate basmati rice exporter and domestic market leader."],
+          ["Kaveri Seed Company", 0.06, "17.6x", "+11% YoY", "+15% YoY", "19.4%", "Hybrid cotton, maize, and paddy seed R&D leader."]
+        ]
+      },
+      {
+        name: "Textiles & Apparel",
+        mcapCr: 6.9,
+        gdpShare: "2.3% GDP",
+        otherMcapCr: 5.1,
+        companies: [
+          ["Apparel & Innerwear Brands", 0.46, "56.0x", "+12% YoY", "+15% YoY", "22.4%", "Branded menswear, womenswear, and athleisure retail."],
+          ["KPR Mill", 0.35, "34.2x", "+13% YoY", "+16% YoY", "19.8%", "Vertically integrated knitted garments, yarn, and ethanol producer."],
+          ["Trident", 0.19, "42.0x", "+9% YoY", "+14% YoY", "9.6%", "Global home textiles (terry towels, bedsheets) and wheat-straw paper."],
+          ["Welspun Living", 0.16, "22.4x", "+14% YoY", "+21% YoY", "15.2%", "Global home textiles leader supplying top US and European retailers."],
+          ["Raymond Lifestyle", 0.15, "28.6x", "+12% YoY", "+17% YoY", "14.8%", "Iconic suiting, shirting, and Ethnix wedding apparel retail."],
+          ["Vardhman Textiles", 0.14, "18.4x", "+10% YoY", "+16% YoY", "9.4%", "India's largest spinning and woven fabric manufacturer."],
+          ["Arvind", 0.11, "24.2x", "+11% YoY", "+18% YoY", "10.8%", "Denim, woven fabrics, and advanced technical textiles."],
+          ["Gokaldas Exports", 0.08, "36.5x", "+19% YoY", "+24% YoY", "13.6%", "Apparel exporter benefiting from global China+1 sourcing shifts."],
+          ["Kitex Garments", 0.05, "32.0x", "+22% YoY", "+28% YoY", "14.2%", "World's second-largest infantwear manufacturer expanding in Telangana."],
+          ["Nitin Spinners", 0.04, "14.6x", "+14% YoY", "+19% YoY", "13.8%", "Cotton yarn and knitted fabrics exporter."]
+        ]
+      },
+      {
+        name: "Hospitality & Aviation",
+        mcapCr: 6.3,
+        gdpShare: "2.2% GDP",
+        otherMcapCr: 2.5,
+        companies: [
+          ["InterGlobe Aviation (IndiGo)", 1.78, "22.4x", "+19% YoY", "+24% YoY", "48.0%", "60%+ domestic aviation market share with 900+ Airbus aircraft on order."],
+          ["Indian Hotels (IHCL / Taj)", 1.10, "68.5x", "+17% YoY", "+23% YoY", "15.2%", "Iconic Taj luxury hotels, Ginger, and high-margin management contracts."],
+          ["EIH (Oberoi Hotels)", 0.27, "38.0x", "+14% YoY", "+19% YoY", "16.8%", "Ultra-luxury Oberoi and Trident hotels with record occupancy."],
+          ["Chalet Hotels", 0.21, "54.0x", "+21% YoY", "+28% YoY", "14.4%", "High-end metro business hotels paired with commercial office towers."],
+          ["Lemon Tree Hotels", 0.13, "48.5x", "+18% YoY", "+24% YoY", "15.6%", "Mid-market hotel leader scaling Aurika upscale properties."],
+          ["Thomas Cook India", 0.10, "34.2x", "+22% YoY", "+29% YoY", "13.2%", "Omnichannel leisure travel, corporate MICE, and Sterling resorts."],
+          ["Mahindra Holidays (MHRIL)", 0.09, "46.0x", "+12% YoY", "+16% YoY", "18.4%", "Vacation ownership resorts across India and Europe."],
+          ["SpiceJet", 0.08, "N/A", "+11% YoY", "Restructuring", "N/A", "Regional UDAN connectivity and fleet revival program."],
+          ["Samhi Hotels", 0.05, "42.0x", "+24% YoY", "Turnaround", "9.4%", "Institutional hotel owner operating Marriott and Hyatt assets."],
+          ["TajGVK Hotels", 0.03, "26.4x", "+14% YoY", "+18% YoY", "15.8%", "Premier luxury hospitality properties in Hyderabad and Chennai."]
+        ]
+      },
+      {
+        name: "New-Age Tech & Internet",
+        mcapCr: 5.7,
+        gdpShare: "1.9% GDP",
+        otherMcapCr: 0.7,
+        companies: [
+          ["Eternal (Zomato & Blinkit)", 2.38, "118.0x", "+54% YoY", "+140% YoY", "8.6%", "Food delivery duopoly leader and Blinkit quick-commerce pioneer."],
+          ["MakeMyTrip", 1.16, "68.0x", "+26% YoY", "+42% YoY", "16.4%", "Dominant online travel agency across flights, hotels, and buses."],
+          ["Info Edge (Naukri)", 1.06, "76.5x", "+12% YoY", "+18% YoY", "11.2%", "Cash-cow recruitment portal plus 99acres and Jeevansathi."],
+          ["PB Fintech", 0.79, "94.0x", "+34% YoY", "+68% YoY", "9.4%", "Digital insurance and credit origination platform."],
+          ["Delhivery", 0.29, "82.0x", "+15% YoY", "Profitable", "4.8%", "Tech-enabled e-commerce logistics network."],
+          ["Affle India", 0.25, "48.5x", "+21% YoY", "+25% YoY", "15.8%", "Consumer intelligence mobile ad-tech platform."],
+          ["IndiaMART InterMESH", 0.16, "36.4x", "+16% YoY", "+21% YoY", "18.4%", "India's largest B2B online procurement marketplace."],
+          ["Nazara Technologies", 0.08, "64.0x", "+18% YoY", "+22% YoY", "7.8%", "Diversified gaming, e-sports, and gamified early learning."],
+          ["EaseMyTrip", 0.06, "34.0x", "+15% YoY", "+19% YoY", "24.2%", "Zero-convenience-fee online travel booking platform."],
+          ["Fino Payments Bank", 0.03, "31.5x", "+19% YoY", "+24% YoY", "14.6%", "Asset-light merchant banking and rural cash-digitization network."]
+        ]
+      },
+      {
+        name: "Space, CleanTech & Frontier",
+        mcapCr: 5.0,
         gdpShare: "1.4% GDP",
-        otherMcapCr: 1.7,
+        otherMcapCr: 2.6,
         companies: [
-          ["Sun TV Network", 0.29, "15.5x", "+8% YoY", "+10% YoY", "19.4%", "South Indian television broadcast, OTT, and IPL franchise cash flows."],
-          ["PVR INOX", 0.15, "38.0x", "+14% YoY", "+28% YoY", "9.8%", "India's largest multiplex cinema exhibition circuit."],
-          ["Zee Entertainment", 0.13, "18.0x", "+4% YoY", "+8% YoY", "8.6%", "Television entertainment channels and ZEE5 digital platform."],
-          ["Nazara Technologies", 0.08, "68.0x", "+22% YoY", "+32% YoY", "11.4%", "Diversified gaming, esports, and kids interactive media."],
-          ["Saregama India", 0.10, "46.0x", "+18% YoY", "+22% YoY", "15.8%", "Music catalog licensing, films, and artist management."],
-          ["PVR / Multiplex Peers", 0.06, "32.0x", "+10% YoY", "+15% YoY", "9.2%", "Regional cinema and live entertainment screens."],
-          ["TV18 Broadcast", 0.07, "28.0x", "+9% YoY", "+12% YoY", "10.4%", "News and entertainment broadcast network."],
-          ["Prime Focus", 0.05, "36.0x", "+15% YoY", "+20% YoY", "12.0%", "Global VFX, animation, and post-production services."],
-          ["Tips Music", 0.08, "42.0x", "+24% YoY", "+28% YoY", "44.0%", "High-margin music streaming monetization."],
-          ["Dish TV", 0.02, "N/A", "-4% YoY", "Transition", "N/A", "DTH and Watcho OTT content aggregation."]
-        ]
-      },
-      {
-        name: "Agriculture, Fertilizers & Agri-Tech",
-        mcapCr: 5.8,
-        gdpShare: "17.8% GDP",
-        otherMcapCr: 1.9,
-        companies: [
-          ["Coromandel International", 0.54, "24.5x", "+11% YoY", "+15% YoY", "18.6%", "Crop nutrients, specialty fertilizers, and crop protection leader."],
-          ["UPL", 0.44, "22.0x", "+7% YoY", "+16% YoY", "11.2%", "Global crop protection and post-harvest solutions provider."],
-          ["Bayer CropScience", 0.28, "36.0x", "+9% YoY", "+12% YoY", "24.5%", "Seeds and crop protection solutions for Indian farmers."],
-          ["Kaveri Seed Company", 0.06, "18.5x", "+12% YoY", "+16% YoY", "21.0%", "Hybrid seeds across cotton, maize, rice, and vegetables."],
-          ["Chambal Fertilisers", 0.22, "12.4x", "+10% YoY", "+14% YoY", "16.8%", "Urea manufacturing and specialty crop nutrients."],
-          ["Fact / RCF / NFL", 0.25, "19.5x", "+11% YoY", "+15% YoY", "14.2%", "PSU fertilizer producers supporting agricultural supply."],
-          ["Sumitomo Chemical India", 0.27, "44.0x", "+12% YoY", "+16% YoY", "19.8%", "Agrochemicals and specialty formulations."],
-          ["Dhanuka Agritech", 0.07, "24.0x", "+10% YoY", "+13% YoY", "18.4%", "Domestic crop protection distribution network."],
-          ["Rallis India", 0.06, "34.0x", "+8% YoY", "+12% YoY", "9.6%", "Crop care and seeds subsidiary of Tata Chemicals."],
-          ["Jain Irrigation", 0.05, "21.0x", "+14% YoY", "+20% YoY", "11.8%", "Micro-irrigation systems and agro-processing."]
-        ]
-      },
-      {
-        name: "Semiconductors, EMS & Deep-Tech",
-        mcapCr: 7.6,
-        gdpShare: "1.6% GDP",
-        otherMcapCr: 2.1,
-        companies: [
-          ["Tata Electronics / Tech", 1.45, "72.0x", "+28% YoY", "+36% YoY", "22.4%", "Semiconductor fab/OSAT & engineering digital transformation."],
-          ["CG Power (OSAT)", 1.16, "82.0x", "+22% YoY", "+28% YoY", "29.4%", "Outsourced semiconductor assembly & test joint venture."],
-          ["Dixon Technologies", 0.92, "88.0x", "+45% YoY", "+58% YoY", "26.4%", "Electronics manufacturing services scale across devices."],
-          ["Kaynes Technology", 0.32, "92.0x", "+42% YoY", "+52% YoY", "18.8%", "High-reliability electronics and OSAT packaging."],
-          ["Syrma SGS Technology", 0.09, "54.0x", "+26% YoY", "+34% YoY", "14.6%", "Precision box-build and PCBA electronics manufacturing."],
-          ["Netweb Technologies", 0.15, "78.0x", "+38% YoY", "+46% YoY", "28.5%", "High-performance computing, AI systems, and data center servers."],
-          ["Moschip Technologies", 0.03, "64.0x", "+25% YoY", "+32% YoY", "15.0%", "Semiconductor and embedded IP design services."],
-          ["ASM Technologies", 0.02, "52.0x", "+20% YoY", "+26% YoY", "16.2%", "Semiconductor equipment and engineering design."],
-          ["RIR Power Electronics", 0.02, "58.0x", "+30% YoY", "+40% YoY", "17.5%", "Silicon carbide and power semiconductor devices."],
-          ["Avalon Technologies", 0.05, "66.0x", "+24% YoY", "+30% YoY", "16.8%", "Integrated electronics manufacturing and exports."]
+          ["Waaree Energies", 0.78, "46.0x", "+38% YoY", "+54% YoY", "24.2%", "India's largest solar PV module manufacturer with 13+ GW capacity."],
+          ["Premier Energies", 0.49, "52.0x", "+44% YoY", "+68% YoY", "22.8%", "Integrated solar cell and module manufacturer for utility projects."],
+          ["Inox Wind", 0.29, "48.5x", "+62% YoY", "Profitable", "14.6%", "Turnkey wind energy solutions and 3 MW turbine manufacturing."],
+          ["KPI Green Energy", 0.22, "42.0x", "+46% YoY", "+58% YoY", "21.4%", "Captive and IPP solar-wind hybrid power developer in Gujarat."],
+          ["Acme Solar Holdings", 0.18, "38.0x", "+24% YoY", "+32% YoY", "12.8%", "Utility-scale solar and firm dispatchable renewable energy (FDRE)."],
+          ["Sterling & Wilson Renewable", 0.15, "54.0x", "+48% YoY", "Profitable", "11.4%", "Global utility-scale solar EPC contractor."],
+          ["Olectra Greentech", 0.12, "68.0x", "+32% YoY", "+41% YoY", "13.2%", "Pure electric buses and composite power insulators."],
+          ["Borosil Renewables", 0.07, "64.0x", "+16% YoY", "+22% YoY", "9.6%", "India's sole domestic manufacturer of low-iron solar tempered glass."],
+          ["MTAR Technologies", 0.06, "68.0x", "+21% YoY", "+26% YoY", "14.2%", "Precision liquid propulsion engines for ISRO and clean-energy fuel cells."],
+          ["Gensol Engineering", 0.03, "34.0x", "+52% YoY", "+64% YoY", "18.8%", "Solar EPC engineering and electric mobility fleet leasing."]
         ]
       }
     ];
 
-    const SECTORS = FALLBACK_SECTORS_RAW.map((s, idx) => {
-      const topSum = s.companies.reduce((acc, c) => acc + c[1], 0);
-      const otherVal = Math.max(0.5, Number((s.mcapCr - topSum).toFixed(2)) || s.otherMcapCr);
-      const companies = s.companies.map((c, cIdx) => ({
-        rank: cIdx + 1,
-        name: c[0],
-        mcapCr: c[1],
-        pe: c[2],
-        revGrowth: c[3],
-        patGrowth: c[4],
-        roe: c[5],
-        summary: c[6],
-        isOther: false
-      }));
-      companies.push({
-        rank: 11,
-        name: "Other Listed Peers",
-        mcapCr: otherVal,
-        pe: "Sector Avg",
-        revGrowth: "+12% YoY",
-        patGrowth: "+15% YoY",
-        roe: "14.5%",
-        summary: `Cumulative market cap of remaining listed ${s.name.toLowerCase()} constituents.`,
-        isOther: true
-      });
-      const totalSliceMcap = companies.reduce((acc, item) => acc + item.mcapCr, 0);
-      return {
-        id: idx + 1,
-        rank: idx + 1,
-        name: s.name,
-        mcapCr: s.mcapCr,
-        gdpShare: s.gdpShare,
-        totalSliceMcap,
-        companies
-      };
-    });
+    function loadSectorSource() {
+      const ext = window.INVEST_INDIA_DATA;
+      if (ext && Array.isArray(ext.sectorSeeds) && ext.sectorSeeds.length >= 24) {
+        return ext.sectorSeeds.slice(0, 24).map((s, idx) => {
+          const leaders = Array.isArray(s.leaders) ? s.leaders.slice(0, 10) : [];
+          const top10 = leaders.map(([name, _ticker, mcapCr, pe, rev, pat, roe, thesis]) => ({
+            name,
+            mcapCr: Number(mcapCr) || 0.25,
+            pe: pe || "N/A",
+            rev: rev || "N/A",
+            pat: pat || "N/A",
+            roe: roe || "N/A",
+            thesis: thesis || "Sector leader across Indian markets."
+          }));
+          const topSum = top10.reduce((acc, c) => acc + c.mcapCr, 0);
+          const total = Number(s.mcapCr) || (topSum + 2.0);
+          const otherMcapCr = Math.max(0.25, +(total - topSum).toFixed(2));
+          return {
+            name: s.name || `Sector ${idx + 1}`,
+            gdpShare: s.gdpShare || `${(1.2 + idx * 0.3).toFixed(1)}% GDP`,
+            top10,
+            otherMcapCr,
+            mcapCr: +(topSum + otherMcapCr).toFixed(2)
+          };
+        });
+      }
 
-    const N = SECTORS.length;
-    const DISC_RADIUS = 132;
-    const ISOMETRIC_SCALE_Y = 0.52;
-    const STACK_PITCH_Y = 26;
-    const FOCUS_GAP_Y = 128;
-
-    const stageEl = document.getElementById("stage");
-    const cameraEl = document.getElementById("stack-camera");
-    const scrollToggleBtn = document.getElementById("scroll-toggle-btn");
-    const scrollToggleText = document.getElementById("scroll-toggle-text");
-
-    let scrollInterceptEnabled = true;
-    let selectedSectorIdx = 0;
-    let hoveredSectorIdx = null;
-    let selectedCompanyBySector = {};
-    let scrollFocusFloat = 0;
-    let targetFocusFloat = 0;
-    let ribbonOffset = 0;
-    let targetRibbonOffset = 0;
-    const hoverExpandValues = new Array(N).fill(0);
-
-    scrollToggleBtn.addEventListener("click", () => {
-      scrollInterceptEnabled = !scrollInterceptEnabled;
-      scrollToggleBtn.classList.toggle("is-on", scrollInterceptEnabled);
-      scrollToggleBtn.setAttribute("aria-pressed", String(scrollInterceptEnabled));
-      scrollToggleText.textContent = scrollInterceptEnabled
-        ? "SCROLL INTERACTION: ON"
-        : "SCROLL INTERACTION: OFF";
-    });
-
-    const PALETTE = [
-      "#38bdf8", "#818cf8", "#34d399", "#fbbf24", "#f472b6",
-      "#22d3ee", "#a78bfa", "#4ade80", "#fb923c", "#60a5fa", "#94a3b8"
-    ];
-
-    const planeUnits = [];
-
-    function buildStack() {
-      cameraEl.innerHTML = "";
-      planeUnits.length = 0;
-
-      SECTORS.forEach((sector, idx) => {
-        const unit = document.createElement("div");
-        unit.className = "plane-unit";
-
-        const labelBtn = document.createElement("button");
-        labelBtn.type = "button";
-        labelBtn.className = "sector-label mono";
-        const isLeft = idx % 2 === 0;
-        labelBtn.innerHTML = isLeft
-          ? `<span class="rank-tag">${String(sector.rank).padStart(2, "0")}</span><span>${sector.name}</span><span class="mcap-tag">₹${sector.mcapCr.toFixed(1)}L Cr</span><span class="leader-line"></span>`
-          : `<span class="leader-line"></span><span class="rank-tag">${String(sector.rank).padStart(2, "0")}</span><span>${sector.name}</span><span class="mcap-tag">₹${sector.mcapCr.toFixed(1)}L Cr</span>`;
-
-        const setHover = (active) => {
-          hoveredSectorIdx = active ? idx : (hoveredSectorIdx === idx ? null : hoveredSectorIdx);
-          updateLabelStates();
+      return FALLBACK_SECTORS_RAW.map((s) => {
+        const top10 = s.companies.slice(0, 10).map(([name, mcapCr, pe, rev, pat, roe, thesis]) => ({
+          name,
+          mcapCr,
+          pe,
+          rev,
+          pat,
+          roe,
+          thesis
+        }));
+        const topSum = top10.reduce((acc, c) => acc + c.mcapCr, 0);
+        const otherMcapCr = Math.max(0.25, +s.otherMcapCr.toFixed(2));
+        return {
+          name: s.name,
+          gdpShare: s.gdpShare,
+          top10,
+          otherMcapCr,
+          mcapCr: +(topSum + otherMcapCr).toFixed(2)
         };
-
-        labelBtn.addEventListener("mouseenter", () => setHover(true));
-        labelBtn.addEventListener("mouseleave", () => setHover(false));
-        labelBtn.addEventListener("click", () => {
-          selectedSectorIdx = idx;
-          targetFocusFloat = idx;
-          updateLabelStates();
-        });
-
-        const hitWrapper = document.createElement("div");
-        hitWrapper.className = "plane-hit";
-        const size = DISC_RADIUS * 2 + 24;
-        hitWrapper.style.width = `${size}px`;
-        hitWrapper.style.height = `${size}px`;
-
-        hitWrapper.addEventListener("mouseenter", () => setHover(true));
-        hitWrapper.addEventListener("mouseleave", () => setHover(false));
-
-        const canvas = document.createElement("canvas");
-        canvas.className = "plane-canvas";
-        canvas.width = size * 2;
-        canvas.height = size * 2;
-        hitWrapper.appendChild(canvas);
-
-        const overlay = document.createElement("div");
-        overlay.className = "cylinder-ribbon-overlay";
-
-        const maskDiv = document.createElement("div");
-        maskDiv.className = "ribbon-labels-mask";
-
-        const dragZone = document.createElement("div");
-        dragZone.className = "ribbon-drag-zone";
-        dragZone.style.width = `${DISC_RADIUS * 1.9}px`;
-        dragZone.style.height = `${DISC_RADIUS * 1.9 * ISOMETRIC_SCALE_Y + 36}px`;
-        dragZone.style.top = `${size / 2 - (DISC_RADIUS * 0.95 * ISOMETRIC_SCALE_Y + 18)}px`;
-
-        let isDragging = false;
-        let dragStartX = 0;
-        let dragStartOffset = 0;
-
-        dragZone.addEventListener("pointerdown", (e) => {
-          isDragging = true;
-          dragStartX = e.clientX;
-          dragStartOffset = targetRibbonOffset;
-          dragZone.setPointerCapture(e.pointerId);
-        });
-        dragZone.addEventListener("pointermove", (e) => {
-          if (!isDragging) return;
-          const dx = e.clientX - dragStartX;
-          targetRibbonOffset = dragStartOffset + dx * 0.025;
-        });
-        dragZone.addEventListener("pointerup", () => {
-          isDragging = false;
-        });
-
-        const rimButtons = sector.companies.map((comp, cIdx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "curved-rim-label mono";
-          const dot = document.createElement("span");
-          dot.className = "curved-rim-dot";
-          dot.style.backgroundColor = PALETTE[cIdx % PALETTE.length];
-          const txt = document.createElement("span");
-          txt.textContent = comp.name;
-          btn.appendChild(dot);
-          btn.appendChild(txt);
-
-          btn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            selectedSectorIdx = idx;
-            targetFocusFloat = idx;
-            selectedCompanyBySector[idx] = cIdx;
-            renderDisc(idx);
-            updateLabelStates();
-          });
-
-          maskDiv.appendChild(btn);
-          return btn;
-        });
-
-        const hint = document.createElement("div");
-        hint.className = "ribbon-scroll-hint mono";
-        hint.textContent = "DRAG OR CLICK COMPANY TO HIGHLIGHT SLICE";
-        hint.style.top = `${size / 2 + DISC_RADIUS * ISOMETRIC_SCALE_Y + 26}px`;
-
-        overlay.appendChild(maskDiv);
-        overlay.appendChild(dragZone);
-        overlay.appendChild(hint);
-        hitWrapper.appendChild(overlay);
-
-        unit.appendChild(hitWrapper);
-        unit.appendChild(labelBtn);
-        cameraEl.appendChild(unit);
-
-        planeUnits.push({
-          idx,
-          sector,
-          unit,
-          labelBtn,
-          isLeft,
-          hitWrapper,
-          canvas,
-          overlay,
-          rimButtons,
-          size
-        });
-
-        renderDisc(idx);
       });
-
-      updateLabelStates();
     }
 
-    function renderDisc(sectorIdx) {
-      const p = planeUnits[sectorIdx];
-      if (!p) return;
-      const ctx = p.canvas.getContext("2d");
-      const dpr = 2;
-      const cx = p.canvas.width / 2;
-      const cy = p.canvas.height / 2;
-      const rx = DISC_RADIUS * dpr;
-      const ry = DISC_RADIUS * ISOMETRIC_SCALE_Y * dpr;
-      const thickness = 8 * dpr;
+    // Strict market cap / GDP hierarchy (#01 at top -> #24 at bottom)
+    const SECTORS = loadSectorSource().sort((a, b) => b.mcapCr - a.mcapCr);
 
-      ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
+    // =========================================================================
+    // 2. ISOMETRIC PROJECTION & MONOTONE PIE PALETTE (+ ORANGE SELECTION)
+    // =========================================================================
+    const ISO_DEG = 10;
+    const ISO_SIN = Math.sin((ISO_DEG * Math.PI) / 180);
 
-      const activeCompIdx = selectedCompanyBySector[sectorIdx] ?? null;
-      const total = p.sector.totalSliceMcap || 1;
-      let startAngle = -Math.PI / 2;
+    const UNCOMPRESSED_SPACING = 34.0;
+    const DISC_DIAMETER = 465.5;
+
+    const SLICE_PALETTE = [
+      "#f8fafc",
+      "#cbd5e1",
+      "#94a3b8",
+      "#64748b",
+      "#e2e8f0",
+      "#475569",
+      "#b0bec5",
+      "#334155",
+      "#78909c",
+      "#1e293b"
+    ];
+    const OTHERS_SLICE_COLOR = "rgba(100, 116, 139, 0.36)";
+    const HIGHLIGHT_ORANGE = "#f97316";
+
+    const stageEl = document.getElementById("stage");
+    const stackCamera = document.getElementById("stack-camera");
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    // Subtle frosted grain pattern
+    const grainCanvas = document.createElement("canvas");
+    grainCanvas.width = 96;
+    grainCanvas.height = 96;
+    const gCtx = grainCanvas.getContext("2d");
+    const gImg = gCtx.createImageData(96, 96);
+    for (let i = 0; i < gImg.data.length; i += 4) {
+      const v = Math.random() > 0.48 ? 255 : 210;
+      gImg.data[i] = v;
+      gImg.data[i + 1] = v;
+      gImg.data[i + 2] = v;
+      gImg.data[i + 3] = Math.floor(Math.random() * 28);
+    }
+    gCtx.putImageData(gImg, 0, 0);
+
+    let activeDiscIndex = null;
+    let highlightedSliceIdx = 0;
+
+    // Horizontal angular rotation state for the curved company labels
+    let ribbonScrollAngle = 0;
+    let ribbonTargetAngle = 0;
+    const RIBBON_MIN_ANGLE = -3.65;
+    const RIBBON_MAX_ANGLE = 0.25;
+
+    // =========================================================================
+    // 3. BUILD 24 UNIFORM CIRCULAR DISCS + TRANSPARENT CURVED RIM LISTS
+    // =========================================================================
+    const planes = SECTORS.map((sector, i) => {
+      const unitEl = document.createElement("div");
+      unitEl.className = "plane-unit";
+      unitEl.style.zIndex = String(30 - i);
+
+      const isLeft = i % 2 === 0;
+      const labelEl = document.createElement("button");
+      labelEl.type = "button";
+      labelEl.className = "sector-label";
+      const rankStr = String(i + 1).padStart(2, "0");
+
+      labelEl.innerHTML = isLeft
+        ? `
+          <span class="mcap-tag mono">₹${sector.mcapCr.toFixed(1)}L Cr</span>
+          <span>${sector.name}</span>
+          <span class="rank-tag mono">#${rankStr}</span>
+          <span class="leader-line"></span>
+        `
+        : `
+          <span class="leader-line"></span>
+          <span class="rank-tag mono">#${rankStr}</span>
+          <span>${sector.name}</span>
+          <span class="mcap-tag mono">₹${sector.mcapCr.toFixed(1)}L Cr</span>
+        `;
+
+      const canvasW = 560;
+      const canvasH = 290;
+
+      const hitEl = document.createElement("div");
+      hitEl.className = "plane-hit";
+      hitEl.style.width = `${canvasW}px`;
+      hitEl.style.height = `${canvasH}px`;
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "plane-canvas";
+      canvas.width = canvasW * 2;
+      canvas.height = canvasH * 2;
+
+      const slices = [
+        ...sector.top10.map((co, idx) => ({
+          label: co.name,
+          value: co.mcapCr,
+          company: co,
+          fill: SLICE_PALETTE[idx % SLICE_PALETTE.length],
+          isOther: false
+        })),
+        {
+          label: "Others",
+          value: sector.otherMcapCr,
+          company: null,
+          fill: OTHERS_SLICE_COLOR,
+          isOther: true
+        }
+      ];
+      const sliceTotal = slices.reduce((sum, s) => sum + s.value, 0) || 1;
+
+      // Transparent floating curved company list below the active disc rim
+      const ribbonOverlayEl = document.createElement("div");
+      ribbonOverlayEl.className = "cylinder-ribbon-overlay";
+
+      const dragZoneEl = document.createElement("div");
+      dragZoneEl.className = "ribbon-drag-zone";
+      ribbonOverlayEl.appendChild(dragZoneEl);
+
+      const labelsMaskEl = document.createElement("div");
+      labelsMaskEl.className = "ribbon-labels-mask";
+      ribbonOverlayEl.appendChild(labelsMaskEl);
+
+      // Unified pointer drag + click support across both the disc surface AND on top of company names
+      let isDraggingRim = false;
+      let didDragMove = false;
+      let dragStartX = 0;
+      let dragStartAngle = 0;
+
+      const startRimDrag = (ev) => {
+        if (activeDiscIndex !== i) return;
+        isDraggingRim = true;
+        didDragMove = false;
+        dragStartX = ev.clientX;
+        dragStartAngle = ribbonTargetAngle;
+        ev.stopPropagation();
+      };
+
+      const onWindowPointerMove = (ev) => {
+        if (!isDraggingRim) return;
+        const dx = ev.clientX - dragStartX;
+        if (Math.abs(dx) > 4) {
+          didDragMove = true;
+        }
+        ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, dragStartAngle + dx * 0.0078));
+      };
+
+      const onWindowPointerUp = () => {
+        if (!isDraggingRim) return;
+        isDraggingRim = false;
+        if (didDragMove) {
+          setTimeout(() => {
+            didDragMove = false;
+          }, 40);
+        }
+      };
+
+      dragZoneEl.addEventListener("pointerdown", startRimDrag);
+      window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
+      window.addEventListener("pointerup", onWindowPointerUp, { passive: true });
+      window.addEventListener("pointercancel", onWindowPointerUp, { passive: true });
+
+      const rimLabelEls = slices.map((sl, sIdx) => {
+        const pct = ((sl.value / sliceTotal) * 100).toFixed(1);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `curved-rim-label${sIdx === 0 ? " active" : ""}`;
+        const dotColor = sIdx === 0 ? HIGHLIGHT_ORANGE : sl.fill;
+        btn.innerHTML = `
+          <span class="curved-rim-dot" style="background:${dotColor}"></span>
+          <span class="${sl.isOther ? "italic text-slate-300" : ""}">${sl.label}</span>
+          <span class="mono text-[8.5px] opacity-80">(${pct}%)</span>
+        `;
+
+        // Allow dragging directly from on top of any company label as well as clicking it
+        btn.addEventListener("pointerdown", startRimDrag);
+
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (activeDiscIndex !== i || didDragMove) return;
+          setHighlightedSliceForPlane(i, sIdx);
+        });
+
+        labelsMaskEl.appendChild(btn);
+        return {
+          btn,
+          sIdx,
+          rowIdx: sIdx % 2,
+          colIdx: Math.floor(sIdx / 2)
+        };
+      });
+
+      const ribbonHintEl = document.createElement("div");
+      ribbonHintEl.className = "ribbon-scroll-hint mono";
+      ribbonHintEl.textContent = "DRAG OR SCROLL DISC FOR MORE COMPANIES · CLICK TO HIGHLIGHT";
+      ribbonOverlayEl.appendChild(ribbonHintEl);
+
+      hitEl.appendChild(canvas);
+      hitEl.appendChild(ribbonOverlayEl);
+      unitEl.appendChild(labelEl);
+      unitEl.appendChild(hitEl);
+      stackCamera.appendChild(unitEl);
+
+      const plane = {
+        index: i,
+        sector,
+        slices,
+        sliceTotal,
+        canvasW,
+        canvasH,
+        ctx: canvas.getContext("2d"),
+        grainPattern: null,
+        unitEl,
+        labelEl,
+        labelWidth: 160,
+        hitEl,
+        ribbonOverlayEl,
+        dragZoneEl,
+        ribbonHintEl,
+        rimLabelEls,
+        isLeft,
+        y: 0,
+        extrudePx: 0,
+        pieMix: 0,
+        opacity: 0.75,
+        labelX: isLeft ? -250 : 250,
+        labelScale: 1,
+        labelOpacity: 1,
+        labelHovered: false,
+        lastRenderSig: ""
+      };
+      plane.grainPattern = plane.ctx.createPattern(grainCanvas, "repeat");
+
+      // Hovering sector label expands it slightly without shifting the stack
+      labelEl.addEventListener("mouseenter", () => {
+        plane.labelHovered = true;
+      });
+      labelEl.addEventListener("mouseleave", () => {
+        plane.labelHovered = false;
+      });
+
+      // Clicking sector label steps directly to that sector
+      labelEl.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        isStageIntercepted = true;
+        accumulatedDiscDelta = 0;
+        lastStepTimestamp = performance.now();
+        setActiveScrollDisc(i);
+        smoothScrollToY(getCenteredStageScrollY(), 720);
+      });
+
+      return plane;
+    });
+
+    function measureAllLabels() {
+      for (let i = 0; i < planes.length; i++) {
+        planes[i].labelWidth = planes[i].labelEl.offsetWidth || 160;
+      }
+    }
+    measureAllLabels();
+
+    function setHighlightedSliceForPlane(planeIdx, sliceIdx) {
+      highlightedSliceIdx = sliceIdx;
+      const plane = planes[planeIdx];
+      if (!plane || !plane.rimLabelEls) return;
+      for (let k = 0; k < plane.rimLabelEls.length; k++) {
+        const item = plane.rimLabelEls[k];
+        const isAct = item.sIdx === sliceIdx;
+        item.btn.classList.toggle("active", isAct);
+        const dot = item.btn.querySelector(".curved-rim-dot");
+        if (dot) {
+          dot.style.background = isAct ? HIGHLIGHT_ORANGE : plane.slices[item.sIdx].fill;
+        }
+      }
+      plane.lastRenderSig = "";
+    }
+
+    function setActiveScrollDisc(idx) {
+      if (activeDiscIndex === idx) return;
+      activeDiscIndex = idx;
+      highlightedSliceIdx = 0;
+      ribbonScrollAngle = 0;
+      ribbonTargetAngle = 0;
+
+      for (let i = 0; i < planes.length; i++) {
+        const p = planes[i];
+        const isAct = idx === i;
+        p.ribbonOverlayEl.classList.toggle("visible", isAct);
+        p.lastRenderSig = "";
+        if (isAct) {
+          setHighlightedSliceForPlane(i, 0);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. LOCALIZED CLEARANCE AROUND ACTIVE DISC (TOP #01 & BOTTOM #24 FIXED)
+    // =========================================================================
+    function computePositionsForDiscreteIndex(activeIdx) {
+      const count = planes.length;
+      const stackOffsetY = 155;
+      const halfSpan = ((count - 1) * UNCOMPRESSED_SPACING) * 0.5;
+      const topAnchorY = -halfSpan + stackOffsetY;
+      const bottomAnchorY = halfSpan + stackOffsetY;
+      const baseYs = planes.map((_, idx) => topAnchorY + idx * UNCOMPRESSED_SPACING);
+
+      if (activeIdx === null || activeIdx === undefined) {
+        return baseYs;
+      }
+
+      const openBelow = 114;
+      const minSpacing = 12.0;
+
+      const minAllowedActiveY = topAnchorY + activeIdx * minSpacing;
+      const maxAllowedActiveY = bottomAnchorY - openBelow - (count - 1 - activeIdx) * minSpacing;
+      const activeTopY = Math.max(minAllowedActiveY, Math.min(baseYs[activeIdx], maxAllowedActiveY));
+      const lowerBoundY = activeTopY + openBelow;
+
+      return planes.map((_, idx) => {
+        if (idx === 0) return topAnchorY;
+        if (idx === count - 1) return bottomAnchorY;
+        if (idx === activeIdx) return activeTopY;
+
+        if (idx < activeIdx) {
+          const t = idx / activeIdx;
+          const linearY = topAnchorY + t * (activeTopY - topAnchorY);
+          const localPull = Math.pow(t, 1.35);
+          const candidateY = lerp(baseYs[idx], linearY, localPull);
+          return Math.max(topAnchorY + idx * minSpacing, Math.min(activeTopY - (activeIdx - idx) * minSpacing, candidateY));
+        } else {
+          const remainingBelow = count - 1 - activeIdx;
+          const u = (idx - activeIdx) / remainingBelow;
+          const linearY = lowerBoundY + u * (bottomAnchorY - lowerBoundY);
+          const localPush = Math.pow(1 - u, 1.35);
+          const candidateY = lerp(baseYs[idx], linearY, localPush);
+          return Math.max(
+            lowerBoundY + (idx - activeIdx - 1) * minSpacing,
+            Math.min(bottomAnchorY - (count - 1 - idx) * minSpacing, candidateY)
+          );
+        }
+      });
+    }
+
+    const initialYs = computePositionsForDiscreteIndex(null);
+    planes.forEach((p, i) => {
+      p.y = initialYs[i];
+    });
+
+    // =========================================================================
+    // 5. 3D ISOMETRIC CYLINDER & MONOTONE PIE CHART (+ ORANGE SELECTION)
+    // =========================================================================
+    function renderPlaneCanvas(plane, isFocused) {
+      const prevDy = plane.index > 0 ? (planes[plane.index - 1].y - plane.y).toFixed(2) : "0";
+      const actDy = activeDiscIndex !== null && activeDiscIndex !== plane.index
+        ? (planes[activeDiscIndex].y - plane.y).toFixed(2)
+        : "none";
+      const renderSig = [
+        plane.extrudePx.toFixed(2),
+        plane.pieMix.toFixed(3),
+        isFocused ? `1:${highlightedSliceIdx}` : "0",
+        activeDiscIndex,
+        prevDy,
+        actDy
+      ].join("|");
+
+      if (plane.lastRenderSig === renderSig) return;
+      plane.lastRenderSig = renderSig;
+
+      const { ctx, canvasW, canvasH, extrudePx, pieMix, slices, sliceTotal, grainPattern } = plane;
 
       ctx.save();
-      for (let t = thickness; t >= 1; t -= 1) {
-        let a = startAngle;
-        p.sector.companies.forEach((comp, cIdx) => {
-          const sweep = (comp.mcapCr / total) * Math.PI * 2;
-          const endAngle = a + sweep;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy + t);
-          ctx.ellipse(cx, cy + t, rx, ry, 0, a, endAngle);
-          ctx.closePath();
-          ctx.fillStyle = PALETTE[cIdx % PALETTE.length];
-          ctx.globalAlpha = 0.22;
-          ctx.fill();
-          a = endAngle;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvasW * 2, canvasH * 2);
+      ctx.scale(2, 2);
+
+      const cx = canvasW * 0.5;
+      const cy = canvasH * 0.42;
+      const rx = DISC_DIAMETER * 0.5;
+      const ry = rx * ISO_SIN;
+
+      // 0. Transparent rimless frosted-glass vertical glow skirt beneath every disc
+      const defaultDrop = 28;
+      const skirtH = Math.max(defaultDrop, extrudePx);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, cy);
+      ctx.lineTo(cx - rx, cy + skirtH);
+      ctx.ellipse(cx, cy + skirtH, rx, ry, 0, Math.PI, 0, true);
+      ctx.lineTo(cx + rx, cy);
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI, false);
+      ctx.closePath();
+
+      const gradBottomY = cy + skirtH + ry * 0.92;
+      const skirtGrad = ctx.createLinearGradient(0, cy, 0, gradBottomY);
+      const topAlpha = extrudePx > 0.5 ? lerp(0.30, 0.44, Math.min(1, extrudePx / 54)) : 0.28;
+      skirtGrad.addColorStop(0, `rgba(241, 245, 249, ${topAlpha.toFixed(3)})`);
+      skirtGrad.addColorStop(0.34, "rgba(148, 163, 184, 0.14)");
+      skirtGrad.addColorStop(0.76, "rgba(24, 26, 29, 0.04)");
+      skirtGrad.addColorStop(1, "rgba(24, 26, 29, 0.0)");
+      ctx.fillStyle = skirtGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // 1. Top disc surface: frosted-glass radial gradient + luminous bevel rim
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, ISO_SIN);
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+
+      const discGrad = ctx.createRadialGradient(0, -rx * 0.12, 0, 0, 0, rx);
+      discGrad.addColorStop(0, "rgba(20, 23, 28, 0.56)");
+      discGrad.addColorStop(0.52, "rgba(148, 163, 184, 0.25)");
+      discGrad.addColorStop(0.84, "rgba(226, 232, 240, 0.44)");
+      discGrad.addColorStop(1, "rgba(255, 255, 255, 0.62)");
+      ctx.fillStyle = discGrad;
+      ctx.fill();
+
+      if (grainPattern) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = grainPattern;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.lineWidth = isFocused ? 1.8 : 1.1;
+      ctx.strokeStyle = isFocused ? "rgba(186, 230, 253, 0.78)" : "rgba(255, 255, 255, 0.28)";
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Monotone Pie Chart Overlay on focused disc (Selected slice in 3D Orange)
+      if (pieMix > 0.01) {
+        const pieRadius = rx * 0.99;
+        const pieRy = pieRadius * ISO_SIN;
+        let startAngle = -Math.PI * 0.5;
+
+        const sliceGeoms = slices.map((sl, sIdx) => {
+          const sliceAngle = (sl.value / sliceTotal) * Math.PI * 2;
+          const endAngle = startAngle + sliceAngle;
+          const isSliceActive = isFocused && sIdx === highlightedSliceIdx;
+          const geom = { sl, sIdx, startAngle, endAngle, sliceAngle, isSliceActive };
+          startAngle = endAngle;
+          return geom;
         });
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, ISO_SIN);
+        sliceGeoms.forEach(({ sl, startAngle: a0, endAngle: a1, sliceAngle, isSliceActive }) => {
+          if (sliceAngle <= 0.001 || isSliceActive) return;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, pieRadius, a0, a1);
+          ctx.closePath();
+
+          ctx.globalAlpha = 0.92 * pieMix;
+          ctx.fillStyle = sl.fill;
+          ctx.fill();
+
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = "rgba(24, 26, 29, 0.72)";
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        const activeGeom = sliceGeoms.find((g) => g.isSliceActive && g.sliceAngle > 0.001);
+        if (activeGeom) {
+          const { startAngle: a0, endAngle: a1 } = activeGeom;
+          const liftY = 10 * pieMix;
+          const topCy = cy - liftY;
+
+          const x0 = cx + Math.cos(a0) * pieRadius;
+          const y0Base = cy + Math.sin(a0) * pieRy;
+          const y0Top = topCy + Math.sin(a0) * pieRy;
+
+          const x1 = cx + Math.cos(a1) * pieRadius;
+          const y1Base = cy + Math.sin(a1) * pieRy;
+          const y1Top = topCy + Math.sin(a1) * pieRy;
+
+          ctx.save();
+          ctx.globalAlpha = 0.96 * pieMix;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, topCy);
+          ctx.lineTo(x0, y0Top);
+          ctx.lineTo(x0, y0Base);
+          ctx.lineTo(cx, cy);
+          ctx.closePath();
+          ctx.fillStyle = HIGHLIGHT_ORANGE;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(cx, topCy);
+          ctx.lineTo(x1, y1Top);
+          ctx.lineTo(x1, y1Base);
+          ctx.lineTo(cx, cy);
+          ctx.closePath();
+          ctx.fillStyle = HIGHLIGHT_ORANGE;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.44)";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.ellipse(cx, topCy, pieRadius, pieRy, 0, a0, a1, false);
+          ctx.lineTo(x1, y1Base);
+          ctx.ellipse(cx, cy, pieRadius, pieRy, 0, a1, a0, true);
+          ctx.closePath();
+          ctx.fillStyle = HIGHLIGHT_ORANGE;
+          ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+          ctx.fill();
+          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.85)";
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, topCy);
+          ctx.scale(1, ISO_SIN);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, pieRadius, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = HIGHLIGHT_ORANGE;
+          ctx.fill();
+          ctx.lineWidth = 2.0;
+          ctx.strokeStyle = "#fdba74";
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.restore();
+        }
+      }
+
+      // 3. Cut out any area visually overlapped by higher rings
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0, 0, 0, 1)";
+      for (let j = 0; j < planes.length; j++) {
+        if (j === plane.index) continue;
+        const other = planes[j];
+        const occludes =
+          (activeDiscIndex === j) ||
+          (activeDiscIndex !== plane.index && j < plane.index);
+        if (!occludes) continue;
+
+        const dy = other.y - plane.y;
+        const oRx = DISC_DIAMETER * 0.5;
+        const oRy = oRx * ISO_SIN;
+        const oH = other.extrudePx;
+
+        if (cy + dy - oRy > canvasH || cy + dy + oH + oRy < 0) continue;
+
+        ctx.beginPath();
+        if (oH > 0.5) {
+          ctx.ellipse(cx, cy + dy, oRx, oRy, 0, Math.PI, 0, false);
+          ctx.lineTo(cx + oRx, cy + dy + oH);
+          ctx.ellipse(cx, cy + dy + oH, oRx, oRy, 0, 0, Math.PI, false);
+          ctx.closePath();
+        } else {
+          ctx.ellipse(cx, cy + dy, oRx, oRy, 0, 0, Math.PI * 2);
+        }
+        ctx.fill();
       }
       ctx.restore();
 
-      let angle = startAngle;
-      p.sector.companies.forEach((comp, cIdx) => {
-        const sweep = (comp.mcapCr / total) * Math.PI * 2;
-        const endAngle = angle + sweep;
-        const isSelected = activeCompIdx === cIdx;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.ellipse(cx, cy, rx, ry, 0, angle, endAngle);
-        ctx.closePath();
-
-        ctx.fillStyle = PALETTE[cIdx % PALETTE.length];
-        ctx.globalAlpha = activeCompIdx === null ? 0.78 : (isSelected ? 0.98 : 0.35);
-        ctx.fill();
-
-        ctx.lineWidth = isSelected ? 3 * dpr : 1.2 * dpr;
-        ctx.strokeStyle = isSelected ? "#ffffff" : "rgba(15, 23, 42, 0.75)";
-        ctx.stroke();
-        ctx.restore();
-
-        angle = endAngle;
-      });
+      ctx.restore();
     }
 
-    function updateLabelStates() {
-      planeUnits.forEach((p, idx) => {
-        const isSel = idx === selectedSectorIdx;
-        const isHov = idx === hoveredSectorIdx;
-        p.labelBtn.classList.toggle("is-selected", isSel);
-        p.labelBtn.classList.toggle("is-hovered", isHov);
-      });
-    }
+    // =========================================================================
+    // 6. CALIBRATED RATE-LIMITED SCROLL DAMPING + STICKY TOGGLE
+    // =========================================================================
+    const DISC_SCROLL_THRESHOLD = 115;
+    const MAX_SCROLL_IMPULSE = 42;
+    const STEP_COOLDOWN_MS = 230;
+    const IMPULSE_DECAY_PER_SEC = 4.2;
 
-    function positionRimLabels(p, isExpanded) {
-      p.overlay.classList.toggle("visible", isExpanded);
-      if (!isExpanded) return;
+    let isScrollInteractionEnabled = true;
+    let isStageIntercepted = false;
+    let accumulatedDiscDelta = 0;
+    let lastStepTimestamp = 0;
+    let lastDeltaTimestamp = performance.now();
+    let boundaryExitCooldownUntil = 0;
+    let touchStartY = null;
+    let touchStartX = null;
+    let pageScrollAnimId = null;
 
-      const count = p.sector.companies.length;
-      const cx = p.size / 2;
-      const cy = p.size / 2 + DISC_RADIUS * ISOMETRIC_SCALE_Y + 12;
-      const arcRx = DISC_RADIUS * 1.06;
-      const arcRy = 18;
-      const activeCompIdx = selectedCompanyBySector[p.idx] ?? null;
+    const scrollToggleBtn = document.getElementById("scroll-toggle-btn");
+    const scrollToggleText = document.getElementById("scroll-toggle-text");
 
-      p.rimButtons.forEach((btn, cIdx) => {
-        const normPos = ((cIdx - count / 2 + ribbonOffset) % count + count) % count - count / 2;
-        const spread = Math.min(1, Math.abs(normPos) / 2.6);
-        const angle = (normPos / 3.2) * (Math.PI * 0.42);
-        const x = cx + Math.sin(angle) * arcRx;
-        const y = cy + Math.cos(angle) * arcRy;
-        const opacity = Math.max(0, 1 - Math.pow(spread, 1.5));
+    scrollToggleBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      isScrollInteractionEnabled = !isScrollInteractionEnabled;
+      scrollToggleBtn.classList.toggle("is-on", isScrollInteractionEnabled);
+      scrollToggleBtn.setAttribute("aria-pressed", String(isScrollInteractionEnabled));
+      scrollToggleText.textContent = isScrollInteractionEnabled
+        ? "SCROLL INTERACTION: ON"
+        : "SCROLL INTERACTION: OFF";
 
-        btn.classList.toggle("active", activeCompIdx === cIdx);
-        btn.style.opacity = opacity.toFixed(3);
-        btn.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      });
-    }
+      if (!isScrollInteractionEnabled) {
+        isStageIntercepted = false;
+        accumulatedDiscDelta = 0;
+        setActiveScrollDisc(null);
+      }
+    });
 
-    function layoutFrame() {
-      scrollFocusFloat += (targetFocusFloat - scrollFocusFloat) * 0.14;
-      ribbonOffset += (targetRibbonOffset - ribbonOffset) * 0.16;
+    function smoothScrollToY(targetY, durationMs = 1100) {
+      if (pageScrollAnimId !== null) {
+        cancelAnimationFrame(pageScrollAnimId);
+        pageScrollAnimId = null;
+      }
+      const startY = window.scrollY;
+      const deltaY = targetY - startY;
+      if (Math.abs(deltaY) < 1) return;
+      const startTime = performance.now();
 
-      if (scrollInterceptEnabled) {
-        const activeIdx = Math.max(0, Math.min(N - 1, Math.round(scrollFocusFloat)));
-        if (activeIdx !== selectedSectorIdx) {
-          selectedSectorIdx = activeIdx;
-          updateLabelStates();
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - t, 4);
+        window.scrollTo(0, startY + deltaY * eased);
+        if (t < 1) {
+          pageScrollAnimId = requestAnimationFrame(step);
+        } else {
+          pageScrollAnimId = null;
         }
       }
 
-      for (let i = 0; i < N; i++) {
-        const goal = !scrollInterceptEnabled && hoveredSectorIdx === i ? 1 : 0;
-        hoverExpandValues[i] += (goal - hoverExpandValues[i]) * 0.16;
-      }
-
-      const stageWidth = stageEl.clientWidth || window.innerWidth;
-      const labelOffsetX = Math.min(260, Math.max(165, stageWidth * 0.22));
-
-      planeUnits.forEach((p, idx) => {
-        const delta = idx - scrollFocusFloat;
-        const absDelta = Math.abs(delta);
-        const scrollExpansion = scrollInterceptEnabled ? Math.max(0, 1 - absDelta / 1.35) : 0;
-
-        let hoverPush = 0;
-        for (let h = 0; h < N; h++) {
-          if (h === idx) continue;
-          const dist = idx - h;
-          const falloff = Math.max(0, 1 - Math.abs(dist) / 2.2);
-          hoverPush += Math.sign(dist) * hoverExpandValues[h] * falloff * FOCUS_GAP_Y * 0.55;
-        }
-
-        const yOffset =
-          delta * STACK_PITCH_Y +
-          Math.sign(delta) * scrollExpansion * FOCUS_GAP_Y * 0.5 +
-          hoverPush;
-
-        p.unit.style.transform = `translate3d(0px, ${yOffset.toFixed(1)}px, 0)`;
-        p.unit.style.zIndex = String(100 + idx);
-
-        p.hitWrapper.style.transform = `translate3d(${(-p.size / 2).toFixed(1)}px, ${(-p.size / 2).toFixed(1)}px, 0)`;
-
-        const lx = p.isLeft ? -labelOffsetX : labelOffsetX;
-        const lTransform = p.isLeft
-          ? `translate3d(calc(-100% + ${lx}px), -50%, 0)`
-          : `translate3d(${lx}px, -50%, 0)`;
-        p.labelBtn.style.transform = lTransform;
-
-        const showRim = scrollInterceptEnabled
-          ? absDelta < 0.55
-          : hoverExpandValues[idx] > 0.25;
-        positionRimLabels(p, showRim);
-      });
-
-      requestAnimationFrame(layoutFrame);
+      pageScrollAnimId = requestAnimationFrame(step);
     }
 
-    window.addEventListener("wheel", (e) => {
-      if (!scrollInterceptEnabled) return;
+    function getCenteredStageScrollY() {
+      const stageTopDoc = stageEl.getBoundingClientRect().top + window.scrollY;
+      const stageHeight = stageEl.offsetHeight;
+      return Math.max(0, stageTopDoc + (stageHeight - window.innerHeight) * 0.5);
+    }
+
+    function engageDiscStack(startIdx) {
+      isStageIntercepted = true;
+      setActiveScrollDisc(startIdx);
+      accumulatedDiscDelta = 0;
+      lastStepTimestamp = performance.now();
+      const targetScroll = getCenteredStageScrollY();
+      smoothScrollToY(targetScroll, 720);
+    }
+
+    function getBottomDiscScreenY() {
+      const stageRect = stageEl.getBoundingClientRect();
+      const stageCenterY = stageRect.top + stageRect.height * 0.5;
+      const bottomPlane = planes[planes.length - 1];
+      return stageCenterY + (bottomPlane.y - currentPanY) * currentZoom;
+    }
+
+    function releaseDiscStack(direction) {
+      isStageIntercepted = false;
+      setActiveScrollDisc(null);
+      accumulatedDiscDelta = 0;
+      boundaryExitCooldownUntil = performance.now() + 900;
+
+      if (direction === "down") {
+        const pageBottomEl = document.getElementById("page-bottom");
+        const pageBottomTop = pageBottomEl
+          ? pageBottomEl.getBoundingClientRect().top + window.scrollY
+          : getCenteredStageScrollY() + window.innerHeight * 0.9;
+        smoothScrollToY(pageBottomTop, 1150);
+      } else if (direction === "up") {
+        smoothScrollToY(0, 950);
+      }
+    }
+
+    function processDiscScrollDelta(rawDeltaY) {
+      if (!isScrollInteractionEnabled) return false;
+      if (Math.abs(rawDeltaY) < 0.5) return isStageIntercepted;
+
+      const now = performance.now();
       const rect = stageEl.getBoundingClientRect();
-      const inStageBand = rect.top < window.innerHeight * 0.72 && rect.bottom > window.innerHeight * 0.28;
-      if (!inStageBand) return;
+      const vh = window.innerHeight;
+      const stageCenterY = rect.top + rect.height * 0.5;
+      const distFromViewportCenter = stageCenterY - vh * 0.5;
 
-      const nextTarget = targetFocusFloat + (e.deltaY > 0 ? 0.65 : -0.65);
-      if (nextTarget >= -0.25 && nextTarget <= N - 0.75) {
-        e.preventDefault();
-        targetFocusFloat = Math.max(0, Math.min(N - 1, nextTarget));
+      if (!isStageIntercepted) {
+        if (now < boundaryExitCooldownUntil) {
+          return false;
+        }
+        if (rawDeltaY > 0 && distFromViewportCenter <= 120 && distFromViewportCenter >= -220) {
+          engageDiscStack(0);
+          return true;
+        }
+        if (rawDeltaY < 0) {
+          const bottomDiscScreenY = getBottomDiscScreenY();
+          const distBottomDiscFromCenter = bottomDiscScreenY - vh * 0.5;
+          if (Math.abs(distBottomDiscFromCenter) <= 95) {
+            engageDiscStack(planes.length - 1);
+            return true;
+          }
+        }
+        return false;
       }
-    }, { passive: false });
 
-    buildStack();
-    requestAnimationFrame(layoutFrame);
+      const dtSec = Math.min(1.0, (now - lastDeltaTimestamp) / 1000);
+      lastDeltaTimestamp = now;
+      if (dtSec > 0.04) {
+        accumulatedDiscDelta *= Math.exp(-IMPULSE_DECAY_PER_SEC * dtSec);
+      }
+
+      const dampedDelta = Math.sign(rawDeltaY) * Math.min(MAX_SCROLL_IMPULSE, Math.abs(rawDeltaY));
+
+      if ((accumulatedDiscDelta > 0 && dampedDelta < 0) || (accumulatedDiscDelta < 0 && dampedDelta > 0)) {
+        accumulatedDiscDelta = 0;
+      }
+
+      if (now - lastStepTimestamp < STEP_COOLDOWN_MS) {
+        accumulatedDiscDelta = Math.sign(dampedDelta) * Math.min(DISC_SCROLL_THRESHOLD * 0.45, Math.abs(accumulatedDiscDelta + dampedDelta * 0.25));
+        return true;
+      }
+
+      accumulatedDiscDelta += dampedDelta;
+
+      if (accumulatedDiscDelta >= DISC_SCROLL_THRESHOLD) {
+        accumulatedDiscDelta = 0;
+        lastStepTimestamp = now;
+        const current = activeDiscIndex !== null ? activeDiscIndex : 0;
+        if (current < planes.length - 1) {
+          setActiveScrollDisc(current + 1);
+        } else {
+          releaseDiscStack("down");
+        }
+      } else if (accumulatedDiscDelta <= -DISC_SCROLL_THRESHOLD) {
+        accumulatedDiscDelta = 0;
+        lastStepTimestamp = now;
+        const current = activeDiscIndex !== null ? activeDiscIndex : planes.length - 1;
+        if (current > 0) {
+          setActiveScrollDisc(current - 1);
+        } else {
+          releaseDiscStack("up");
+        }
+      }
+
+      return true;
+    }
+
+    function isPointerOverActiveDiscRegion(e) {
+      if (activeDiscIndex === null) return false;
+      const activePlane = planes[activeDiscIndex];
+      if (!activePlane) return false;
+      if (e.target && activePlane.ribbonOverlayEl.contains(e.target)) return true;
+
+      const rect = activePlane.dragZoneEl.getBoundingClientRect();
+      return (
+        rect.width > 0 &&
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      );
+    }
+
+    window.addEventListener(
+      "wheel",
+      (e) => {
+        if (activeDiscIndex !== null && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 1) {
+          const clampedDx = Math.sign(e.deltaX) * Math.min(56, Math.abs(e.deltaX));
+          ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle - clampedDx * 0.0032));
+          e.preventDefault();
+          return;
+        }
+
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 32;
+        else if (e.deltaMode === 2) dy *= window.innerHeight;
+
+        if (isPointerOverActiveDiscRegion(e) && Math.abs(dy) > 1) {
+          const clampedDy = Math.sign(dy) * Math.min(64, Math.abs(dy));
+          ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle - clampedDy * 0.0032));
+          e.preventDefault();
+          return;
+        }
+
+        if (processDiscScrollDelta(dy)) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches && e.touches.length > 0) {
+          touchStartY = e.touches[0].clientY;
+          touchStartX = e.touches[0].clientX;
+        }
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      (e) => {
+        if (touchStartY !== null && touchStartX !== null && e.touches && e.touches.length > 0) {
+          const currentY = e.touches[0].clientY;
+          const currentX = e.touches[0].clientX;
+          const dy = (touchStartY - currentY) * 1.35;
+          const dx = currentX - touchStartX;
+          touchStartY = currentY;
+          touchStartX = currentX;
+
+          if (activeDiscIndex !== null && Math.abs(dx) > Math.abs(dy)) {
+            ribbonTargetAngle = Math.max(RIBBON_MIN_ANGLE, Math.min(RIBBON_MAX_ANGLE, ribbonTargetAngle + dx * 0.0078));
+            e.preventDefault();
+            return;
+          }
+
+          if (processDiscScrollDelta(dy)) {
+            e.preventDefault();
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      "touchend",
+      () => {
+        touchStartY = null;
+        touchStartX = null;
+      },
+      { passive: true }
+    );
+
+    // =========================================================================
+    // 7. CENTERED CAMERA & SMOOTH ANIMATION LOOP
+    // =========================================================================
+    let currentZoom = 1.0;
+    let currentPanY = 0;
+    let viewportScale = 1.0;
+
+    function updateViewportScale() {
+      const hRatio = window.innerHeight / 980;
+      const wRatio = window.innerWidth / 1280;
+      viewportScale = Math.max(0.68, Math.min(1.22, Math.min(hRatio * 0.90 + 0.08, wRatio * 0.65 + 0.35)));
+      measureAllLabels();
+    }
+    updateViewportScale();
+    window.addEventListener("resize", updateViewportScale);
+
+    const STEP_DAMP_LAMBDA = 5.4;
+    const RIBBON_DAMP_LAMBDA = 9.5;
+    let lastFrameTime = performance.now();
+
+    const RIBBON_ANGLE_STEP = 0.78;
+    const RIBBON_ROW1_OFFSET = 0.39;
+    const RIBBON_START_THETA = -0.44;
+    const RIBBON_MAX_THETA = 0.88;
+    const RIBBON_RADIUS_X = (DISC_DIAMETER * 0.5) * 0.97;
+    const RIBBON_RADIUS_Y = RIBBON_RADIUS_X * ISO_SIN;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+      const stepAlpha = 1 - Math.exp(-STEP_DAMP_LAMBDA * dt);
+      const ribbonAlpha = 1 - Math.exp(-RIBBON_DAMP_LAMBDA * dt);
+
+      const hasFocus = activeDiscIndex !== null;
+      const zoomMultiplier = hasFocus ? 1.32 : 1.0;
+      const goalZoom = zoomMultiplier * viewportScale;
+      currentZoom = lerp(currentZoom, goalZoom, stepAlpha);
+
+      const targetYs = computePositionsForDiscreteIndex(activeDiscIndex);
+      const targetPanY = hasFocus ? targetYs[activeDiscIndex] : 0;
+      currentPanY = lerp(currentPanY, targetPanY, stepAlpha);
+      ribbonScrollAngle = lerp(ribbonScrollAngle, ribbonTargetAngle, ribbonAlpha);
+
+      stackCamera.style.transform = `scale(${currentZoom.toFixed(4)}) translate3d(0px, ${(-currentPanY).toFixed(2)}px, 0px)`;
+
+      const cx = 280;
+      const cy = 121.8;
+
+      for (let i = 0; i < planes.length; i++) {
+        const p = planes[i];
+        const isFocused = activeDiscIndex === i;
+
+        p.y = lerp(p.y, targetYs[i], stepAlpha);
+
+        const goalExtrude = isFocused ? 54 : 0;
+        p.extrudePx = lerp(p.extrudePx, goalExtrude, stepAlpha);
+
+        const goalPie = isFocused ? 1.0 : 0.0;
+        p.pieMix = lerp(p.pieMix, goalPie, stepAlpha);
+
+        let goalOpacity = 0.75;
+        if (hasFocus) {
+          goalOpacity = isFocused ? 0.98 : 0.55;
+        }
+        p.opacity = lerp(p.opacity, goalOpacity, stepAlpha);
+
+        p.unitEl.style.transform = `translate3d(0px, ${p.y.toFixed(2)}px, 0px)`;
+        p.unitEl.style.zIndex = isFocused ? "50" : i === 0 ? "45" : String(30 - i);
+
+        p.hitEl.style.transform = `translate3d(${(-p.canvasW * 0.5).toFixed(1)}px, ${(-p.canvasH * 0.42).toFixed(1)}px, 0px)`;
+        p.hitEl.style.opacity = p.opacity.toFixed(3);
+
+        const discVisualRadius = DISC_DIAMETER * 0.5;
+        const gap = 18;
+        const isLabelHighlighted = isFocused || p.labelHovered;
+        const goalLabelScale = isFocused ? 1.1 : isLabelHighlighted ? 1.07 : 1.0;
+        p.labelScale = lerp(p.labelScale, goalLabelScale, stepAlpha);
+
+        const scaledLabelW = p.labelWidth * p.labelScale;
+        const goalLabelX = p.isLeft
+          ? -(discVisualRadius + gap + scaledLabelW)
+          : (discVisualRadius + gap);
+
+        p.labelX = lerp(p.labelX, goalLabelX, stepAlpha);
+        const goalLabelOpacity = hasFocus ? (isFocused ? 1.0 : 0.52) : 1.0;
+        p.labelOpacity = lerp(p.labelOpacity, goalLabelOpacity, stepAlpha);
+
+        p.labelEl.classList.toggle("is-hovered", p.labelHovered && !isFocused);
+        p.labelEl.classList.toggle("is-selected", isFocused);
+        p.labelEl.style.transformOrigin = "0 50%";
+        p.labelEl.style.transform = `translate3d(${p.labelX.toFixed(2)}px, -50%, 0px) scale(${p.labelScale.toFixed(4)})`;
+        p.labelEl.style.opacity = p.labelOpacity.toFixed(3);
+
+        if (isFocused && p.rimLabelEls) {
+          const wallH = Math.max(46, p.extrudePx);
+
+          p.dragZoneEl.style.top = `${(cy - RIBBON_RADIUS_Y - 12).toFixed(1)}px`;
+          p.dragZoneEl.style.width = `${(DISC_DIAMETER * 1.02).toFixed(1)}px`;
+          p.dragZoneEl.style.height = `${(wallH + RIBBON_RADIUS_Y * 2 + 22).toFixed(1)}px`;
+          p.ribbonHintEl.style.top = `${(cy + wallH + RIBBON_RADIUS_Y + 8).toFixed(1)}px`;
+
+          for (let k = 0; k < p.rimLabelEls.length; k++) {
+            const item = p.rimLabelEls[k];
+            const theta =
+              RIBBON_START_THETA +
+              item.colIdx * RIBBON_ANGLE_STEP +
+              (item.rowIdx === 1 ? RIBBON_ROW1_OFFSET : 0) +
+              ribbonScrollAngle;
+
+            if (Math.abs(theta) >= RIBBON_MAX_THETA) {
+              item.btn.style.opacity = "0";
+              item.btn.style.pointerEvents = "none";
+              continue;
+            }
+
+            const cosTheta = Math.cos(theta);
+            const sinTheta = Math.sin(theta);
+            const x = cx + sinTheta * RIBBON_RADIUS_X;
+            const rowBaseY = cy + wallH * (item.rowIdx === 0 ? 0.24 : 0.74);
+            const y = rowBaseY + cosTheta * RIBBON_RADIUS_Y;
+
+            const gentleArcTiltDeg = (-sinTheta * 7.5);
+            const foreshortenX = lerp(0.90, 1.0, cosTheta);
+            const edgeFade = Math.pow(Math.max(0, Math.cos(theta * 1.75)), 0.75);
+
+            item.btn.style.opacity = edgeFade.toFixed(3);
+            item.btn.style.pointerEvents = edgeFade > 0.32 ? "auto" : "none";
+            item.btn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px) translate(-50%, -50%) rotate(${gentleArcTiltDeg.toFixed(2)}deg) scaleX(${foreshortenX.toFixed(3)})`;
+          }
+        }
+
+        renderPlaneCanvas(p, isFocused);
+      }
+    }
+
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
